@@ -15,6 +15,27 @@
    "endorsement": false
   },
   {
+   "id": "vocab3",
+   "title": "Vocabulary: Upper-Intermediate",
+   "subtitle": "Academic verbs, adjectives and collocations with Turkish meanings",
+   "icon": "auto_stories",
+   "endorsement": false
+  },
+  {
+   "id": "vocab4",
+   "title": "Vocabulary: Exam Words",
+   "subtitle": "High-frequency exam words with Turkish meanings",
+   "icon": "quiz",
+   "endorsement": false
+  },
+  {
+   "id": "vocab5",
+   "title": "Vocabulary: Mastery",
+   "subtitle": "Advanced exam set with Turkish meanings",
+   "icon": "workspace_premium",
+   "endorsement": false
+  },
+  {
    "id": "grammar",
    "title": "Grammar",
    "subtitle": "Tenses, prepositions, conjunctions, inversion",

@@ -20,6 +20,9 @@ class HomePage extends ConsumerWidget {
     'menu_book': Icons.menu_book,
     'school': Icons.school,
     'edit_note': Icons.edit_note,
+    'auto_stories': Icons.auto_stories,
+    'quiz': Icons.quiz,
+    'workspace_premium': Icons.workspace_premium,
     'hearing': Icons.hearing,
   };
 

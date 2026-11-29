@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import content_vocab1, content_vocab2, content_grammar
+import content_vocab1, content_vocab2, content_grammar, content_vocab3, content_vocab4, content_vocab5
 CATS = [
  ("vocab1","Vocabulary: Core","Frequency-ranked academic words with Turkish meanings","menu_book",content_vocab1.QUESTIONS),
  ("vocab2","Vocabulary: Advanced","Harder YDS/YÖKDİL words with Turkish meanings","school",content_vocab2.QUESTIONS),
+ ("vocab3","Vocabulary: Upper-Intermediate","Academic verbs, adjectives and collocations with Turkish meanings","auto_stories",content_vocab3.QUESTIONS),
+ ("vocab4","Vocabulary: Exam Words","High-frequency exam words with Turkish meanings","quiz",content_vocab4.QUESTIONS),
+ ("vocab5","Vocabulary: Mastery","Advanced exam set with Turkish meanings","workspace_premium",content_vocab5.QUESTIONS),
  ("grammar","Grammar","Tenses, prepositions, conjunctions, inversion","edit_note",content_grammar.QUESTIONS),
 ]
 os.makedirs('../assets/questions', exist_ok=True)
