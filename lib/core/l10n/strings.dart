@@ -454,8 +454,8 @@ class Strings {
 extension Tr on BuildContext {
   /// Localised category title, falling back to the manifest title.
   String cat(String id, String fallback) {
-    final v = Strings.of(this).t('cat_\$id');
-    return v == 'cat_\$id' ? fallback : v;
+    final v = Strings.of(this).t('cat_$id');
+    return v == 'cat_$id' ? fallback : v;
   }
 
   String tr(String key, [Map<String, String> args = const {}]) =>
