@@ -4,12 +4,12 @@
    "id": "x001",
    "q": "The disease is ______ in the region; almost every family is affected.",
    "choices": [
-    "rare",
-    "endemic",
     "imported",
-    "harmless"
+    "harmless",
+    "rare",
+    "endemic"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "endemic = yöreye özgü, yaygın. The disease is constantly present there.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -19,11 +19,11 @@
    "q": "His ______ spending habits left him deep in debt.",
    "choices": [
     "frugal",
-    "extravagant",
     "cautious",
+    "extravagant",
     "modest"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "extravagant = savurgan. He spent money wastefully.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -32,10 +32,10 @@
    "id": "x003",
    "q": "The general's strategy was ______; the enemy never saw the attack coming.",
    "choices": [
-    "predictable",
-    "ingenious",
     "clumsy",
-    "timid"
+    "ingenious",
+    "timid",
+    "predictable"
    ],
    "answer": 1,
    "explanation": "ingenious = dahice, ustaca. The plan was clever and original.",
@@ -46,10 +46,10 @@
    "id": "x004",
    "q": "The lawyer tried to ______ the witness by asking confusing questions.",
    "choices": [
-    "support",
-    "discredit",
     "comfort",
-    "praise"
+    "discredit",
+    "praise",
+    "support"
    ],
    "answer": 1,
    "explanation": "discredit = itibarını zedelemek. He wanted the jury to doubt the witness.",
@@ -60,12 +60,12 @@
    "id": "x005",
    "q": "The two reports gave ______ accounts of the same event.",
    "choices": [
+    "brief",
     "identical",
     "conflicting",
-    "detailed",
-    "brief"
+    "detailed"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "conflicting = çelişkili. The reports disagreed with each other.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -75,11 +75,11 @@
    "q": "The king's power was ______ by the rise of an elected parliament.",
    "choices": [
     "strengthened",
-    "curtailed",
     "celebrated",
-    "extended"
+    "extended",
+    "curtailed"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "curtail = kısıtlamak, azaltmak. Parliament reduced the king's power.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -89,11 +89,11 @@
    "q": "Her ______ memory allows her to recall entire pages after one reading.",
    "choices": [
     "ordinary",
-    "phenomenal",
     "failing",
+    "phenomenal",
     "selective"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "phenomenal = olağanüstü. Her memory is extraordinary.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -102,12 +102,12 @@
    "id": "x008",
    "q": "The company's accounts were ______ to hide the losses from investors.",
    "choices": [
+    "simplified",
     "audited",
     "falsified",
-    "published",
-    "simplified"
+    "published"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "falsify = tahrif etmek, sahtesini yapmak. The records were altered dishonestly.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -145,9 +145,9 @@
    "q": "The soldiers showed ______ courage in defending the town.",
    "choices": [
     "exemplary",
+    "average",
     "cowardly",
-    "reluctant",
-    "average"
+    "reluctant"
    ],
    "answer": 0,
    "explanation": "exemplary = örnek niteliğinde. Their courage was a model for others.",
@@ -158,12 +158,12 @@
    "id": "x012",
    "q": "The new evidence may ______ the prisoner, who has always claimed innocence.",
    "choices": [
-    "convict",
     "exonerate",
-    "accuse",
-    "silence"
+    "silence",
+    "convict",
+    "accuse"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "exonerate = aklamak. The evidence may clear him of blame.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -200,12 +200,12 @@
    "id": "x015",
    "q": "The patient's condition is ______; doctors say he may not survive the night.",
    "choices": [
+    "minor",
     "stable",
     "critical",
-    "improving",
-    "minor"
+    "improving"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "critical = kritik, hayati. His condition is extremely serious.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -214,12 +214,12 @@
    "id": "x016",
    "q": "The treaty ______ the borders that had been disputed for a century.",
    "choices": [
-    "blurred",
     "ratified",
     "ignored",
-    "widened"
+    "widened",
+    "blurred"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "ratify = resmen onaylamak. The treaty formally confirmed the borders.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -228,12 +228,12 @@
    "id": "x017",
    "q": "His apology sounded ______; nobody believed he was truly sorry.",
    "choices": [
+    "repeated",
     "heartfelt",
     "insincere",
-    "lengthy",
-    "repeated"
+    "lengthy"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "insincere = samimiyetsiz. The apology did not feel genuine.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -242,12 +242,12 @@
    "id": "x018",
    "q": "The government tried to ______ inflation by raising interest rates.",
    "choices": [
-    "fuel",
-    "curb",
     "measure",
-    "export"
+    "export",
+    "fuel",
+    "curb"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "curb = dizginlemek, kontrol altına almak. Higher rates were meant to slow inflation.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -256,12 +256,12 @@
    "id": "x019",
    "q": "The spy operated under an ______ name for twenty years.",
    "choices": [
-    "assumed",
+    "honourable",
     "official",
     "ancient",
-    "honourable"
+    "assumed"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "assumed name = takma isim. He lived under a false identity.",
    "source": "RoidNet original, YDS-style",
    "sample": false

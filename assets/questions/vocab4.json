@@ -4,10 +4,10 @@
    "id": "v101",
    "q": "The earthquake ______ several villages along the fault line.",
    "choices": [
-    "spared",
+    "built",
     "devastated",
-    "enriched",
-    "built"
+    "spared",
+    "enriched"
    ],
    "answer": 1,
    "explanation": "devastate = harap etmek, yıkmak. The villages were destroyed.",
@@ -18,12 +18,12 @@
    "id": "v102",
    "q": "The lawyer presented ______ evidence that her client was abroad that night.",
    "choices": [
-    "conclusive",
-    "shaky",
     "false",
-    "old"
+    "old",
+    "shaky",
+    "conclusive"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "conclusive = kesin, inandırıcı. The evidence settles the matter.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -33,11 +33,11 @@
    "q": "Small shops find it hard to ______ with large supermarket chains.",
    "choices": [
     "cooperate",
-    "compete",
     "merge",
+    "compete",
     "agree"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "compete = rekabet etmek. They struggle against big chains.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -46,12 +46,12 @@
    "id": "v104",
    "q": "The patient's fever ______ after two days of treatment.",
    "choices": [
-    "rose",
     "subsided",
-    "spread",
-    "returned"
+    "returned",
+    "rose",
+    "spread"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "subside = dinmek, azalmak. The fever went down.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -74,12 +74,12 @@
    "id": "v106",
    "q": "The government promised to ______ taxes for low-income families.",
    "choices": [
-    "raise",
     "lower",
+    "raise",
     "collect",
     "double"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "lower = düşürmek. Taxes will be reduced for those families.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -102,12 +102,12 @@
    "id": "v108",
    "q": "Her ______ smile hid the disappointment she felt inside.",
    "choices": [
-    "forced",
     "warm",
     "wide",
+    "forced",
     "rare"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "forced = zoraki, yapay. The smile was not genuine.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -116,12 +116,12 @@
    "id": "v109",
    "q": "The new policy is likely to ______ young people from studying abroad.",
    "choices": [
-    "encourage",
-    "discourage",
     "force",
-    "invite"
+    "invite",
+    "encourage",
+    "discourage"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "discourage = cesaretini kırmak, caydırmak. The policy works against it.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -131,9 +131,9 @@
    "q": "The desert is a ______ environment where few plants can survive.",
    "choices": [
     "harsh",
-    "gentle",
     "fertile",
-    "humid"
+    "humid",
+    "gentle"
    ],
    "answer": 0,
    "explanation": "harsh = sert, çetin. Desert conditions are severe.",
@@ -145,11 +145,11 @@
    "q": "The committee will ______ the applications and select five candidates.",
    "choices": [
     "ignore",
-    "review",
     "burn",
-    "sell"
+    "sell",
+    "review"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "review = incelemek, gözden geçirmek. They will examine the files.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -158,12 +158,12 @@
    "id": "v112",
    "q": "His speech was full of ______ promises that nobody believed.",
    "choices": [
-    "hollow",
+    "careful",
     "sincere",
     "modest",
-    "careful"
+    "hollow"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "hollow = boş, içi boş. The promises had no substance.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -172,10 +172,10 @@
    "id": "v113",
    "q": "Regular maintenance can ______ the life of a car by many years.",
    "choices": [
-    "shorten",
+    "risk",
     "prolong",
-    "waste",
-    "risk"
+    "shorten",
+    "waste"
    ],
    "answer": 1,
    "explanation": "prolong = uzatmak. Maintenance makes the car last longer.",
@@ -186,12 +186,12 @@
    "id": "v114",
    "q": "The reporter was praised for her ______ coverage of the war.",
    "choices": [
-    "biased",
-    "fearless",
     "late",
-    "brief"
+    "brief",
+    "fearless",
+    "biased"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "fearless = korkusuz, cesur. She reported despite the danger.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -200,12 +200,12 @@
    "id": "v115",
    "q": "The company had to ______ 500 employees when sales collapsed.",
    "choices": [
+    "promote",
     "hire",
-    "lay off",
     "train",
-    "promote"
+    "lay off"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "lay off = işten çıkarmak. The workers lost their jobs.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -214,12 +214,12 @@
    "id": "v116",
    "q": "The witness's statement was ______ with the video recording.",
    "choices": [
-    "consistent",
-    "familiar",
     "angry",
-    "short"
+    "short",
+    "familiar",
+    "consistent"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "consistent with = ile tutarlı. Both told the same story.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -228,10 +228,10 @@
    "id": "v117",
    "q": "Doctors advise people to ______ salt in their diet.",
    "choices": [
-    "add",
+    "taste",
     "cut down on",
-    "collect",
-    "taste"
+    "add",
+    "collect"
    ],
    "answer": 1,
    "explanation": "cut down on = azaltmak. Less salt is healthier.",
@@ -242,12 +242,12 @@
    "id": "v118",
    "q": "The ancient temple attracts thousands of ______ visitors every year.",
    "choices": [
+    "young",
     "local",
     "foreign",
-    "noisy",
-    "young"
+    "noisy"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "foreign = yabancı, yurt dışından. Tourists come from abroad.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -256,12 +256,12 @@
    "id": "v119",
    "q": "The two countries have ______ diplomatic relations after ten years.",
    "choices": [
-    "broken off",
-    "resumed",
     "invented",
-    "filmed"
+    "filmed",
+    "broken off",
+    "resumed"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "resume = yeniden başlatmak. Relations started again.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -270,12 +270,12 @@
    "id": "v120",
    "q": "His argument lacked ______ evidence, so the jury rejected it.",
    "choices": [
-    "credible",
+    "old",
     "colourful",
     "written",
-    "old"
+    "credible"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "credible = inandırıcı, güvenilir. Nothing convincing supported him.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -284,10 +284,10 @@
    "id": "v121",
    "q": "The flood ______ hundreds of families to leave their homes.",
    "choices": [
-    "allowed",
-    "forced",
     "invited",
-    "taught"
+    "forced",
+    "taught",
+    "allowed"
    ],
    "answer": 1,
    "explanation": "force = zorlamak, mecbur bırakmak. They had no choice.",
@@ -298,10 +298,10 @@
    "id": "v122",
    "q": "The novel's ______ plot kept me reading until dawn.",
    "choices": [
-    "predictable",
-    "intricate",
     "flat",
-    "short"
+    "intricate",
+    "short",
+    "predictable"
    ],
    "answer": 1,
    "explanation": "intricate = karmaşık, örgülü. The plot was richly woven.",
@@ -312,12 +312,12 @@
    "id": "v123",
    "q": "The new manager promised to ______ corruption in the department.",
    "choices": [
-    "tolerate",
     "root out",
+    "tolerate",
     "ignore",
     "fund"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "root out = kökünü kazımak. He pledged to eliminate corruption.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -326,12 +326,12 @@
    "id": "v124",
    "q": "The child's ______ questions showed a natural curiosity about science.",
    "choices": [
-    "endless",
     "rare",
+    "endless",
     "polite",
     "silent"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "endless = bitmek bilmeyen. He never stopped asking.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -340,12 +340,12 @@
    "id": "v125",
    "q": "The company apologized for the ______ caused by the system failure.",
    "choices": [
-    "inconvenience",
     "celebration",
     "profit",
-    "silence"
+    "silence",
+    "inconvenience"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "inconvenience = rahatsızlık, zahmet. Customers were troubled.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -354,12 +354,12 @@
    "id": "v126",
    "q": "The scientist ______ that climate change is speeding up.",
    "choices": [
+    "jokes",
     "doubts",
-    "warns",
     "hopes",
-    "jokes"
+    "warns"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "warn = uyarmak. She alerts the public to the risk.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -382,12 +382,12 @@
    "id": "v128",
    "q": "Her ______ performance in the final exam saved her scholarship.",
    "choices": [
-    "poor",
     "outstanding",
+    "poor",
     "average",
     "late"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "outstanding = olağanüstü, mükemmel. She did exceptionally well.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -396,10 +396,10 @@
    "id": "v129",
    "q": "The rebels ______ control of the northern region last week.",
    "choices": [
-    "lost",
-    "seized",
     "offered",
-    "sold"
+    "seized",
+    "sold",
+    "lost"
    ],
    "answer": 1,
    "explanation": "seize = ele geçirmek. They took control by force.",
@@ -410,12 +410,12 @@
    "id": "v130",
    "q": "The medicine has some unpleasant ______ effects such as nausea.",
    "choices": [
-    "side",
-    "main",
     "sweet",
-    "hidden"
+    "hidden",
+    "main",
+    "side"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "side effect = yan etki. Nausea is an unwanted effect.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -424,12 +424,12 @@
    "id": "v131",
    "q": "The two witnesses gave ______ accounts of what happened.",
    "choices": [
-    "identical",
     "conflicting",
+    "identical",
     "written",
     "silent"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "conflicting = çelişkili. Their stories did not match.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -438,12 +438,12 @@
    "id": "v132",
    "q": "The government plans to ______ heavy fines on polluting factories.",
    "choices": [
-    "impose",
-    "forgive",
     "hide",
-    "lower"
+    "lower",
+    "forgive",
+    "impose"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "impose = uygulamak, koymak (ceza). Fines will be enforced.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -452,12 +452,12 @@
    "id": "v133",
    "q": "The teacher's ______ explanations helped even the weakest students.",
    "choices": [
+    "rapid",
     "confusing",
-    "patient",
     "harsh",
-    "rapid"
+    "patient"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "patient = sabırlı. She explained calmly and repeatedly.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -466,12 +466,12 @@
    "id": "v134",
    "q": "The ship ______ in the storm but all the crew were rescued.",
    "choices": [
-    "sank",
-    "sailed",
     "landed",
-    "floated"
+    "floated",
+    "sailed",
+    "sank"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "sink = batmak. The ship went down.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -480,10 +480,10 @@
    "id": "v135",
    "q": "The judge found the evidence ______ and dismissed the case.",
    "choices": [
-    "convincing",
-    "insufficient",
     "digital",
-    "new"
+    "insufficient",
+    "new",
+    "convincing"
    ],
    "answer": 1,
    "explanation": "insufficient = yetersiz. There was not enough proof.",
@@ -494,10 +494,10 @@
    "id": "v136",
    "q": "The company ______ a large profit despite the economic crisis.",
    "choices": [
-    "lost",
+    "feared",
     "posted",
-    "hid",
-    "feared"
+    "lost",
+    "hid"
    ],
    "answer": 1,
    "explanation": "post a profit = kâr açıklamak. It reported strong earnings.",
@@ -509,11 +509,11 @@
    "q": "The ______ of the mountain was covered with snow all year.",
    "choices": [
     "base",
-    "summit",
     "shadow",
+    "summit",
     "valley"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "summit = zirve. The top stays snowy.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -523,9 +523,9 @@
    "q": "The workers went on strike to ______ higher wages.",
    "choices": [
     "demand",
+    "avoid",
     "refuse",
-    "offer",
-    "avoid"
+    "offer"
    ],
    "answer": 0,
    "explanation": "demand = talep etmek. They insisted on better pay.",
@@ -537,11 +537,11 @@
    "q": "Her voice was so ______ that everyone in the hall could hear her.",
    "choices": [
     "faint",
-    "powerful",
     "tired",
-    "low"
+    "low",
+    "powerful"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "powerful = güçlü. Her voice carried across the hall.",
    "source": "RoidNet original, YDS-style",
    "sample": false

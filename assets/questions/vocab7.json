@@ -4,12 +4,12 @@
    "id": "v221",
    "q": "The committee will ______ a final decision after reviewing all the evidence.",
    "choices": [
+    "hide",
     "postpone",
-    "reach",
     "avoid",
-    "hide"
+    "reach"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "reach a decision = karara varmak. They will decide after review.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -18,12 +18,12 @@
    "id": "v222",
    "q": "The old factory has been ______ into a modern art gallery.",
    "choices": [
+    "painted",
     "converted",
     "burned",
-    "sold",
-    "painted"
+    "sold"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "convert = dönüştürmek. The building has a new purpose.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -32,10 +32,10 @@
    "id": "v223",
    "q": "Her ______ to learn new skills kept her career moving forward.",
    "choices": [
-    "refusal",
+    "fear",
     "eagerness",
-    "inability",
-    "fear"
+    "refusal",
+    "inability"
    ],
    "answer": 1,
    "explanation": "eagerness = isteklilik, heves. She wanted to learn.",
@@ -46,12 +46,12 @@
    "id": "v224",
    "q": "The river ______ its banks after three days of heavy rain.",
    "choices": [
+    "narrowed",
     "dried",
-    "overflowed",
     "froze",
-    "narrowed"
+    "overflowed"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "overflow = taşmak. Water covered the surrounding land.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -60,12 +60,12 @@
    "id": "v225",
    "q": "The company was criticized for its ______ attitude towards safety.",
    "choices": [
-    "careful",
     "casual",
+    "careful",
     "serious",
     "strict"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "casual = laubali, umursamaz. It did not take safety seriously.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -74,12 +74,12 @@
    "id": "v226",
    "q": "The government launched a campaign to ______ smoking among teenagers.",
    "choices": [
+    "tax",
     "promote",
     "curb",
-    "ignore",
-    "tax"
+    "ignore"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "curb = dizginlemek, sınırlamak. The campaign aims to reduce it.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -88,12 +88,12 @@
    "id": "v227",
    "q": "The lawyer advised his client to remain ______ during the questioning.",
    "choices": [
-    "silent",
+    "absent",
     "angry",
     "talkative",
-    "absent"
+    "silent"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "remain silent = sessiz kalmak. Saying nothing was safer.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -103,11 +103,11 @@
    "q": "The new treatment offers hope to patients with ______ diseases.",
    "choices": [
     "curable",
-    "incurable",
     "minor",
-    "imaginary"
+    "imaginary",
+    "incurable"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "incurable = tedavi edilemez. These patients had no other hope.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -116,12 +116,12 @@
    "id": "v229",
    "q": "The company decided to ______ production to a cheaper country.",
    "choices": [
-    "stop",
-    "relocate",
     "hide",
-    "advertise"
+    "advertise",
+    "stop",
+    "relocate"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "relocate = taşımak, yerini değiştirmek. Production moves abroad.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -130,10 +130,10 @@
    "id": "v230",
    "q": "His ______ memory allows him to recall conversations word for word.",
    "choices": [
-    "poor",
-    "exceptional",
     "selective",
-    "short"
+    "exceptional",
+    "short",
+    "poor"
    ],
    "answer": 1,
    "explanation": "exceptional = olağanüstü. His memory is remarkable.",
@@ -144,12 +144,12 @@
    "id": "v231",
    "q": "The two sides failed to ______ an agreement despite long negotiations.",
    "choices": [
-    "reach",
     "break",
+    "reach",
     "sign",
     "read"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "reach an agreement = anlaşmaya varmak. No deal was made.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -158,12 +158,12 @@
    "id": "v232",
    "q": "The forest was ______ by a fire that burned for a week.",
    "choices": [
-    "planted",
     "ravaged",
     "watered",
-    "mapped"
+    "mapped",
+    "planted"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "ravage = harap etmek, tahrip etmek. The fire devastated it.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -186,12 +186,12 @@
    "id": "v234",
    "q": "The witness gave the police an ______ description of the getaway car.",
    "choices": [
+    "old",
     "inaccurate",
-    "accurate",
     "artistic",
-    "old"
+    "accurate"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "accurate = doğru, eksiksiz. The details matched reality.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -201,9 +201,9 @@
    "q": "The company ______ its success to the loyalty of its customers.",
    "choices": [
     "attributes",
+    "sells",
     "denies",
-    "lends",
-    "sells"
+    "lends"
    ],
    "answer": 0,
    "explanation": "attribute to = -e bağlamak, atfetmek. Customer loyalty caused the success.",
@@ -215,11 +215,11 @@
    "q": "The ______ of the ancient city attracts archaeologists from around the world.",
    "choices": [
     "construction",
-    "excavation",
     "destruction",
-    "painting"
+    "painting",
+    "excavation"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "excavation = kazı. Digging reveals the ancient city.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -228,10 +228,10 @@
    "id": "v237",
    "q": "The manager tried to ______ the angry customer with a free meal.",
    "choices": [
-    "provoke",
-    "appease",
     "ignore",
-    "charge"
+    "appease",
+    "charge",
+    "provoke"
    ],
    "answer": 1,
    "explanation": "appease = yatıştırmak. The free meal calmed him down.",
@@ -242,12 +242,12 @@
    "id": "v238",
    "q": "Her ______ approach to problems makes her a valuable team member.",
    "choices": [
-    "emotional",
     "systematic",
+    "emotional",
     "careless",
     "secret"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "systematic = sistematik, düzenli. She works methodically.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -271,9 +271,9 @@
    "q": "The young pianist gave a ______ performance that earned a standing ovation.",
    "choices": [
     "flawless",
-    "nervous",
     "brief",
-    "silent"
+    "silent",
+    "nervous"
    ],
    "answer": 0,
    "explanation": "flawless = kusursuz. Not a single mistake.",
@@ -284,12 +284,12 @@
    "id": "v241",
    "q": "The storm ______ the small boat against the rocks.",
    "choices": [
-    "guided",
     "hurled",
+    "guided",
     "pulled",
     "painted"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "hurl = savurmak, fırlatmak. The storm threw it violently.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -299,11 +299,11 @@
    "q": "The report ______ several weaknesses in the airport's security system.",
    "choices": [
     "hides",
-    "exposes",
     "praises",
+    "exposes",
     "creates"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "expose = ortaya çıkarmak. The weaknesses became visible.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -312,12 +312,12 @@
    "id": "v243",
    "q": "The old man lived a ______ life, far from wealth and fame.",
    "choices": [
-    "luxurious",
-    "humble",
     "public",
-    "restless"
+    "restless",
+    "humble",
+    "luxurious"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "humble = mütevazı. His life was simple.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -326,12 +326,12 @@
    "id": "v244",
    "q": "The government decided to ______ the price of basic foods.",
    "choices": [
-    "raise",
-    "subsidize",
     "ignore",
-    "advertise"
+    "advertise",
+    "subsidize",
+    "raise"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "subsidize = sübvanse etmek, desteklemek. The state helps pay.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -340,12 +340,12 @@
    "id": "v245",
    "q": "His ______ knowledge of the region made him the perfect guide.",
    "choices": [
-    "secondhand",
-    "intimate",
     "vague",
-    "theoretical"
+    "theoretical",
+    "secondhand",
+    "intimate"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "intimate = derin ve yakın. He knew the region thoroughly.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -354,12 +354,12 @@
    "id": "v246",
    "q": "The two countries agreed to ______ their long border dispute through talks.",
    "choices": [
-    "settle",
+    "map",
     "prolong",
-    "forget",
-    "map"
+    "settle",
+    "forget"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "settle = çözmek, sonuçlandırmak. Talks will end the dispute.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -368,12 +368,12 @@
    "id": "v247",
    "q": "The ______ of the drug on patients will be monitored for a year.",
    "choices": [
+    "smell",
     "colour",
-    "efficacy",
     "price",
-    "smell"
+    "efficacy"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "efficacy = etkinlik, yarar. Doctors watch how well it works.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -382,12 +382,12 @@
    "id": "v248",
    "q": "The company was forced to ______ the contract because of rising costs.",
    "choices": [
-    "sign",
-    "renegotiate",
     "honour",
-    "copy"
+    "copy",
+    "renegotiate",
+    "sign"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "renegotiate = yeniden müzakere etmek. The terms will be discussed again.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -396,12 +396,12 @@
    "id": "v249",
    "q": "Her ______ personality makes it easy for her to make friends.",
    "choices": [
-    "withdrawn",
-    "outgoing",
     "jealous",
-    "rude"
+    "rude",
+    "outgoing",
+    "withdrawn"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "outgoing = dışa dönük, girişken. She meets people easily.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -424,12 +424,12 @@
    "id": "v251",
    "q": "The company decided to ______ its older machines with robots.",
    "choices": [
-    "repair",
-    "replace",
     "hide",
-    "photograph"
+    "photograph",
+    "repair",
+    "replace"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "replace = yerine koymak, değiştirmek. Robots will do the work.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -438,12 +438,12 @@
    "id": "v252",
    "q": "The ______ of the missing sailors continued for ten days.",
    "choices": [
+    "funeral",
     "rescue",
-    "search",
     "trial",
-    "funeral"
+    "search"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "search = arama. Rescuers kept looking.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -452,10 +452,10 @@
    "id": "v253",
    "q": "His ______ comments during the interview cost him the job.",
    "choices": [
-    "witty",
-    "arrogant",
     "brief",
-    "honest"
+    "arrogant",
+    "honest",
+    "witty"
    ],
    "answer": 1,
    "explanation": "arrogant = kibirli. The interviewers disliked his pride.",
@@ -467,11 +467,11 @@
    "q": "The new medicine can ______ the symptoms but cannot cure the disease.",
    "choices": [
     "worsen",
-    "alleviate",
     "cause",
+    "alleviate",
     "ignore"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "alleviate = hafifletmek. Symptoms become milder.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -480,12 +480,12 @@
    "id": "v255",
    "q": "The company promised to ______ customer data more carefully after the breach.",
    "choices": [
-    "sell",
-    "safeguard",
     "delete",
-    "publish"
+    "publish",
+    "safeguard",
+    "sell"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "safeguard = korumak. Data will be kept safe.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -494,12 +494,12 @@
    "id": "v256",
    "q": "The ______ of the old bridge will begin next month.",
    "choices": [
-    "restoration",
+    "opening",
     "demolition sale",
     "painting",
-    "opening"
+    "restoration"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "restoration = restorasyon, onarım. The bridge will be repaired.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -508,12 +508,12 @@
    "id": "v257",
    "q": "The judge ______ the prisoner after new evidence proved his innocence.",
    "choices": [
+    "fined",
     "punished",
     "released",
-    "questioned",
-    "fined"
+    "questioned"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "release = serbest bırakmak. He was set free.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -522,12 +522,12 @@
    "id": "v258",
    "q": "Her ______ decision to quit her job and start a business surprised everyone.",
    "choices": [
+    "wise",
     "cautious",
-    "abrupt",
     "delayed",
-    "wise"
+    "abrupt"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "abrupt = ani, beklenmedik. Nobody saw it coming.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -537,11 +537,11 @@
    "q": "The report ______ the need for urgent reform in the health system.",
    "choices": [
     "hides",
-    "underlines",
     "creates",
+    "underlines",
     "ignores"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "underline = vurgulamak, altını çizmek. It stresses the urgency.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -550,12 +550,12 @@
    "id": "v260",
    "q": "The two companies decided to ______ their resources on the joint project.",
    "choices": [
-    "divide",
     "pool",
-    "waste",
-    "hide"
+    "hide",
+    "divide",
+    "waste"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "pool = birleştirmek, ortak kullanmak. Resources are shared.",
    "source": "RoidNet original, YDS-style",
    "sample": false

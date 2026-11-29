@@ -4,12 +4,12 @@
    "id": "v141",
    "q": "The museum's new exhibition ______ the life of traditional nomads.",
    "choices": [
+    "shortens",
     "conceals",
     "portrays",
-    "insults",
-    "shortens"
+    "insults"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "portray = betimlemek, yansıtmak. The exhibition depicts their life.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -19,9 +19,9 @@
    "q": "His ______ remarks during the meeting offended several colleagues.",
    "choices": [
     "tactless",
-    "polite",
     "timely",
-    "silent"
+    "silent",
+    "polite"
    ],
    "answer": 0,
    "explanation": "tactless = düşüncesiz, patavatsız. The comments were insensitive.",
@@ -32,12 +32,12 @@
    "id": "v143",
    "q": "The new drug has been ______ to reduce blood pressure effectively.",
    "choices": [
-    "rumoured",
-    "proven",
     "forbidden",
-    "expected"
+    "expected",
+    "proven",
+    "rumoured"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "proven = kanıtlanmış. Trials confirmed the effect.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -46,12 +46,12 @@
    "id": "v144",
    "q": "The village is so ______ that the nearest shop is fifty kilometres away.",
    "choices": [
-    "remote",
+    "noisy",
     "central",
-    "crowded",
-    "noisy"
+    "remote",
+    "crowded"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "remote = ücra, ıssız. It is far from everything.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -74,12 +74,12 @@
    "id": "v146",
    "q": "Her ______ devotion to her students earned her a national award.",
    "choices": [
-    "tireless",
     "occasional",
     "reluctant",
+    "tireless",
     "costly"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "tireless = yorulmak bilmez. She worked without pause.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -88,12 +88,12 @@
    "id": "v147",
    "q": "The storm ______ the whole town without electricity for two days.",
    "choices": [
-    "provided",
     "left",
-    "showered",
-    "equipped"
+    "equipped",
+    "provided",
+    "showered"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "leave without = -sız bırakmak. The town had no power.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -102,12 +102,12 @@
    "id": "v148",
    "q": "The report draws a ______ distinction between the two types of diabetes.",
    "choices": [
-    "blurred",
     "clear",
+    "blurred",
     "casual",
     "minor"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "clear distinction = net ayrım. The two types differ clearly.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -116,12 +116,12 @@
    "id": "v149",
    "q": "The refugees ______ the border at night to avoid the checkpoints.",
    "choices": [
-    "crossed",
     "guarded",
     "built",
+    "crossed",
     "mapped"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "cross = geçmek. They went over the border.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -130,10 +130,10 @@
    "id": "v150",
    "q": "His theory was ______ accepted by the scientific community at first.",
    "choices": [
-    "widely",
-    "reluctantly",
     "immediately",
-    "formally"
+    "reluctantly",
+    "formally",
+    "widely"
    ],
    "answer": 1,
    "explanation": "reluctantly = isteksizce. Scientists accepted it with hesitation.",
@@ -144,12 +144,12 @@
    "id": "v151",
    "q": "The new tax law will ______ millions of small business owners.",
    "choices": [
-    "affect",
-    "please",
     "surprise",
-    "ignore"
+    "ignore",
+    "please",
+    "affect"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "affect = etkilemek. The law touches many people.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -159,11 +159,11 @@
    "q": "The detective noticed a ______ detail that everyone else had missed.",
    "choices": [
     "obvious",
-    "crucial",
     "funny",
-    "large"
+    "large",
+    "crucial"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "crucial = çok önemli, hayati. That detail solved the case.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -172,12 +172,12 @@
    "id": "v153",
    "q": "The farmers ______ the fields twice a year with natural fertilizer.",
    "choices": [
-    "enrich",
     "empty",
     "flood",
+    "enrich",
     "burn"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "enrich = zenginleştirmek. Fertilizer feeds the soil.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -186,12 +186,12 @@
    "id": "v154",
    "q": "The old custom has almost ______ in the big cities.",
    "choices": [
+    "returned",
     "flourished",
-    "vanished",
     "spread",
-    "returned"
+    "vanished"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "vanish = yok olmak. The custom is disappearing.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -200,12 +200,12 @@
    "id": "v155",
    "q": "The manager's decision was based on ______ data rather than guesses.",
    "choices": [
-    "reliable",
-    "imaginary",
     "stolen",
-    "old"
+    "reliable",
+    "old",
+    "imaginary"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "reliable = güvenilir. The data could be trusted.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -214,12 +214,12 @@
    "id": "v156",
    "q": "The soldiers were ordered to ______ the bridge before the enemy arrived.",
    "choices": [
-    "cross",
     "destroy",
     "repair",
-    "photograph"
+    "photograph",
+    "cross"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "destroy = yok etmek. The bridge had to be demolished.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -228,12 +228,12 @@
    "id": "v157",
    "q": "Her English improved ______ after she moved to London.",
    "choices": [
-    "hardly",
     "dramatically",
-    "slowly",
-    "never"
+    "never",
+    "hardly",
+    "slowly"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "dramatically = çarpıcı biçimde. The improvement was striking.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -242,12 +242,12 @@
    "id": "v158",
    "q": "The government is under pressure to ______ unemployment among the young.",
    "choices": [
-    "increase",
     "tackle",
     "ignore",
-    "measure"
+    "measure",
+    "increase"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "tackle = ele almak, mücadele etmek. It must fight the problem.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -256,12 +256,12 @@
    "id": "v159",
    "q": "The witness ______ the thief as the man she had seen at the station.",
    "choices": [
-    "identified",
     "forgave",
     "followed",
+    "identified",
     "paid"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "identify = teşhis etmek. She picked him out.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -270,12 +270,12 @@
    "id": "v160",
    "q": "The medicine should be kept out of ______ of children.",
    "choices": [
+    "order",
     "reach",
     "sight",
-    "mind",
-    "order"
+    "mind"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "out of reach = erişemeyeceği yerde. Children must not touch it.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -284,12 +284,12 @@
    "id": "v161",
    "q": "The two countries signed a ______ agreement to end the trade dispute.",
    "choices": [
-    "secret",
     "mutual",
     "verbal",
-    "broken"
+    "broken",
+    "secret"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "mutual = karşılıklı. Both sides agreed and benefited.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -298,12 +298,12 @@
    "id": "v162",
    "q": "The volcano could ______ at any moment, so the area was evacuated.",
    "choices": [
-    "erupt",
-    "freeze",
     "collapse",
-    "move"
+    "move",
+    "erupt",
+    "freeze"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "erupt = patlamak (yanardağ). An eruption was expected.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -326,12 +326,12 @@
    "id": "v164",
    "q": "The bank will ______ interest on the loan at a fixed rate.",
    "choices": [
-    "charge",
     "cancel",
     "ignore",
-    "return"
+    "return",
+    "charge"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "charge interest = faiz uygulamak. The borrower pays interest.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -340,12 +340,12 @@
    "id": "v165",
    "q": "The ______ of the building took almost three years.",
    "choices": [
-    "destruction",
-    "construction",
     "decoration",
-    "rent"
+    "rent",
+    "construction",
+    "destruction"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "construction = inşaat. Building it lasted three years.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -354,12 +354,12 @@
    "id": "v166",
    "q": "The teacher asked the students to ______ the text before answering.",
    "choices": [
-    "scan",
-    "forget",
     "erase",
-    "sing"
+    "scan",
+    "sing",
+    "forget"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "scan = göz gezdirmek. A quick read comes first.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -368,12 +368,12 @@
    "id": "v167",
    "q": "His rude behaviour was completely ______ at a formal dinner.",
    "choices": [
+    "funny",
     "out of place",
     "well timed",
-    "polite",
-    "funny"
+    "polite"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "out of place = yersiz, uygunsuz. It did not fit the occasion.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -382,10 +382,10 @@
    "id": "v168",
    "q": "The new airport will ______ thousands of jobs for local people.",
    "choices": [
-    "destroy",
+    "count",
     "create",
-    "steal",
-    "count"
+    "destroy",
+    "steal"
    ],
    "answer": 1,
    "explanation": "create = yaratmak, oluşturmak. New jobs will appear.",
@@ -396,12 +396,12 @@
    "id": "v169",
    "q": "The disease can be ______ from person to person through the air.",
    "choices": [
-    "transmitted",
-    "hidden",
     "invented",
-    "sold"
+    "sold",
+    "hidden",
+    "transmitted"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "transmit = bulaştırmak, iletmek. It spreads through air.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -424,12 +424,12 @@
    "id": "v171",
    "q": "The company was fined for ______ false information in its advertisements.",
    "choices": [
-    "deleting",
     "spreading",
     "finding",
-    "checking"
+    "checking",
+    "deleting"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "spread false information = yanlış bilgi yaymak. The ads misled people.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -438,10 +438,10 @@
    "id": "v172",
    "q": "The soldiers fought with great ______ to defend their homeland.",
    "choices": [
-    "fear",
-    "bravery",
     "doubt",
-    "hunger"
+    "bravery",
+    "hunger",
+    "fear"
    ],
    "answer": 1,
    "explanation": "bravery = cesaret. They defended courageously.",
@@ -452,12 +452,12 @@
    "id": "v173",
    "q": "The machine can ______ a thousand bottles per hour.",
    "choices": [
-    "break",
-    "process",
     "drink",
-    "hide"
+    "hide",
+    "break",
+    "process"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "process = işlemek. It handles a thousand bottles hourly.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -466,12 +466,12 @@
    "id": "v174",
    "q": "His excuse was so ______ that nobody in the room believed him.",
    "choices": [
-    "convincing",
     "far-fetched",
     "honest",
-    "short"
+    "short",
+    "convincing"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "far-fetched = inandırıcılıktan uzak. The excuse strained belief.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -481,11 +481,11 @@
    "q": "The two friends ______ contact after the argument and never met again.",
    "choices": [
     "kept",
-    "lost",
     "enjoyed",
+    "lost",
     "forced"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "lose contact = irtibatı kesmek. They stopped communicating.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -494,10 +494,10 @@
    "id": "v176",
    "q": "The new system is far more ______ than the old one and saves two hours a day.",
    "choices": [
-    "complex",
-    "efficient",
     "expensive",
-    "noisy"
+    "efficient",
+    "noisy",
+    "complex"
    ],
    "answer": 1,
    "explanation": "efficient = verimli. It works better and faster.",
@@ -508,10 +508,10 @@
    "id": "v177",
    "q": "The police ______ the stolen car in an abandoned garage.",
    "choices": [
-    "sold",
+    "stole",
     "recovered",
-    "painted",
-    "stole"
+    "sold",
+    "painted"
    ],
    "answer": 1,
    "explanation": "recover = ele geçirmek, geri almak. The car was found.",
@@ -522,12 +522,12 @@
    "id": "v178",
    "q": "The ______ of the accident are still unknown; the investigation continues.",
    "choices": [
+    "drivers",
     "causes",
     "results",
-    "photos",
-    "drivers"
+    "photos"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "cause = sebep. Why it happened is not yet clear.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -536,12 +536,12 @@
    "id": "v179",
    "q": "The government promised to ______ the damage caused by the flood.",
    "choices": [
-    "hide",
     "compensate",
     "increase",
-    "photograph"
+    "photograph",
+    "hide"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "compensate = tazmin etmek, telafi etmek. Victims will be paid.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -550,10 +550,10 @@
    "id": "v180",
    "q": "Her ______ knowledge of first aid saved the injured driver's life.",
    "choices": [
-    "imaginary",
+    "foreign",
     "practical",
-    "ancient",
-    "foreign"
+    "imaginary",
+    "ancient"
    ],
    "answer": 1,
    "explanation": "practical = uygulamalı, pratik. She could act immediately.",

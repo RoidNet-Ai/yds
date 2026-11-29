@@ -5,9 +5,9 @@
    "q": "The government ______ a public holiday to celebrate the centenary.",
    "choices": [
     "proclaimed",
-    "cancelled",
     "forgot",
-    "sold"
+    "sold",
+    "cancelled"
    ],
    "answer": 0,
    "explanation": "proclaim = ilan etmek. The holiday became official.",
@@ -18,10 +18,10 @@
    "id": "v462",
    "q": "Her ______ to detail made her the best proofreader in the office.",
    "choices": [
-    "inattention",
-    "attention",
     "objection",
-    "indifference"
+    "attention",
+    "indifference",
+    "inattention"
    ],
    "answer": 1,
    "explanation": "attention to detail = detaylara özen. She misses nothing.",
@@ -32,12 +32,12 @@
    "id": "v463",
    "q": "The company ______ a new headquarters in the business district.",
    "choices": [
-    "leased",
     "demolished",
     "lost",
+    "leased",
     "photographed"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "lease = kiralamak. The new HQ is rented.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -47,9 +47,9 @@
    "q": "The ______ of the cave was discovered by two shepherds.",
    "choices": [
     "entrance",
-    "destruction",
     "painting",
-    "price"
+    "price",
+    "destruction"
    ],
    "answer": 0,
    "explanation": "entrance = giriş. The shepherds found the way in.",
@@ -60,10 +60,10 @@
    "id": "v465",
    "q": "The teacher ______ the students to think critically about the news.",
    "choices": [
-    "forbade",
-    "trained",
     "paid",
-    "watched"
+    "trained",
+    "watched",
+    "forbade"
    ],
    "answer": 1,
    "explanation": "train = eğitmek. Critical thinking was taught.",
@@ -74,12 +74,12 @@
    "id": "v466",
    "q": "His ______ of the company's finances revealed years of fraud.",
    "choices": [
-    "audit",
+    "photo",
     "theft",
-    "ignorance",
-    "photo"
+    "audit",
+    "ignorance"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "audit = denetim, mali inceleme. The books exposed the fraud.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -88,10 +88,10 @@
    "id": "v467",
    "q": "The company ______ its delivery times by using local warehouses.",
    "choices": [
-    "extended",
+    "doubled",
     "shortened",
-    "hid",
-    "doubled"
+    "extended",
+    "hid"
    ],
    "answer": 1,
    "explanation": "shorten = kısaltmak. Deliveries arrive faster.",
@@ -103,9 +103,9 @@
    "q": "The ______ of the mountain pass made the journey dangerous.",
    "choices": [
     "steepness",
-    "beauty",
     "length",
-    "name"
+    "name",
+    "beauty"
    ],
    "answer": 0,
    "explanation": "steepness = diklik. The pass climbs sharply.",
@@ -117,11 +117,11 @@
    "q": "The manager ______ the customer's complaint and offered a replacement.",
    "choices": [
     "ignored",
-    "resolved",
     "repeated",
+    "resolved",
     "sold"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "resolve = çözmek. The complaint was settled.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -144,12 +144,12 @@
    "id": "v471",
    "q": "The company ______ half of its workforce during the recession.",
    "choices": [
-    "hired",
     "shed",
     "trained",
-    "paid"
+    "paid",
+    "hired"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "shed = azaltmak, işten çıkarmak. Jobs were cut.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -158,12 +158,12 @@
    "id": "v472",
    "q": "The ______ of the two rivers marks the border between the countries.",
    "choices": [
-    "junction",
     "source",
     "name",
+    "junction",
     "bridge"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "junction = kavşak, birleşme yeri. The rivers meet at the border.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -172,12 +172,12 @@
    "id": "v473",
    "q": "The teacher ______ the students' essays for plagiarism.",
    "choices": [
+    "burned",
     "checked",
     "sold",
-    "hid",
-    "burned"
+    "hid"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "check = kontrol etmek. Plagiarism was screened.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -186,12 +186,12 @@
    "id": "v474",
    "q": "His ______ of the problem led to a creative solution.",
    "choices": [
-    "reframing",
     "ignorance",
     "purchase",
+    "reframing",
     "destruction"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "reframe = yeniden çerçevelemek. A new angle produced the solution.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -201,11 +201,11 @@
    "q": "The company ______ its carbon footprint by switching to rail transport.",
    "choices": [
     "increased",
-    "trimmed",
     "hid",
+    "trimmed",
     "measured"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "trim = kırpmak, azaltmak. Emissions went down.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -215,9 +215,9 @@
    "q": "The ______ of the old mill turned it into a popular restaurant.",
    "choices": [
     "makeover",
-    "demolition",
     "closure",
-    "sale"
+    "sale",
+    "demolition"
    ],
    "answer": 0,
    "explanation": "makeover = baştan yaratma, yenileme. The mill found new life.",
@@ -229,9 +229,9 @@
    "q": "The manager ______ the team's success to careful planning.",
    "choices": [
     "owed",
+    "forgot",
     "attributed wrongly",
-    "sold",
-    "forgot"
+    "sold"
    ],
    "answer": 0,
    "explanation": "owe = borçlu olmak, -e bağlamak. Planning caused the success.",
@@ -242,12 +242,12 @@
    "id": "v478",
    "q": "Her ______ of the violin concerto received a standing ovation.",
    "choices": [
-    "rendition",
+    "criticism",
     "purchase",
-    "destruction",
-    "criticism"
+    "rendition",
+    "destruction"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "rendition = icra, yorum. Her playing thrilled the audience.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -256,12 +256,12 @@
    "id": "v479",
    "q": "The company ______ a major shareholder after the stock rose.",
    "choices": [
-    "gained",
-    "lost",
     "sued",
-    "ignored"
+    "ignored",
+    "lost",
+    "gained"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "gain = kazanmak. A big investor joined.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -270,12 +270,12 @@
    "id": "v480",
    "q": "The ______ of the expedition was to map the uncharted valley.",
    "choices": [
-    "goal",
-    "cost",
     "photo",
-    "length"
+    "length",
+    "goal",
+    "cost"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "goal = amaç, hedef. Mapping was the purpose.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -285,11 +285,11 @@
    "q": "The government ______ a fund to support young entrepreneurs.",
    "choices": [
     "closed",
-    "established",
     "stole",
-    "hid"
+    "hid",
+    "established"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "establish = kurmak, oluşturmak. The fund now exists.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -298,12 +298,12 @@
    "id": "v482",
    "q": "His ______ of the rules earned him a red card.",
    "choices": [
-    "knowledge",
-    "breach",
     "defence",
-    "translation"
+    "translation",
+    "knowledge",
+    "breach"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "breach = ihlal. He broke the rules and was sent off.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -312,12 +312,12 @@
    "id": "v483",
    "q": "The company ______ its production to meet the rising demand.",
    "choices": [
+    "sold",
     "halted",
-    "stepped up",
     "hid",
-    "sold"
+    "stepped up"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "step up = artırmak, hızlandırmak. Output grew.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -326,12 +326,12 @@
    "id": "v484",
    "q": "The ______ of the old fortress offers a view of the whole bay.",
    "choices": [
-    "ramparts",
     "dungeons",
+    "ramparts",
     "gates",
     "kitchens"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "ramparts = surlar, savunma duvarları. The view is from the walls.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -341,9 +341,9 @@
    "q": "The teacher ______ the exam papers alphabetically.",
    "choices": [
     "sorted",
+    "hid",
     "burned",
-    "sold",
-    "hid"
+    "sold"
    ],
    "answer": 0,
    "explanation": "sort = sıralamak, tasnif etmek. Papers were ordered by name.",
@@ -354,12 +354,12 @@
    "id": "v486",
    "q": "Her ______ of the antique clock restored it to working order.",
    "choices": [
-    "repair",
-    "purchase",
     "destruction",
-    "photo"
+    "photo",
+    "repair",
+    "purchase"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "repair = onarım. The clock ticks again.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -369,11 +369,11 @@
    "q": "The company ______ a new advertising campaign for the summer.",
    "choices": [
     "cancelled",
-    "rolled out",
     "stole",
+    "rolled out",
     "hid"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "roll out = başlatmak, sunmak. The campaign went live.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -383,9 +383,9 @@
    "q": "The ______ of the valley is protected as a national park.",
    "choices": [
     "flora",
+    "hotel",
     "pollution",
-    "highway",
-    "hotel"
+    "highway"
    ],
    "answer": 0,
    "explanation": "flora = bitki örtüsü. The plants are protected.",
@@ -396,12 +396,12 @@
    "id": "v489",
    "q": "The manager ______ the schedule to fit the client's deadline.",
    "choices": [
-    "ignored",
     "adjusted",
-    "lost",
-    "sold"
+    "sold",
+    "ignored",
+    "lost"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "adjust = ayarlamak. The schedule was changed to fit.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -410,12 +410,12 @@
    "id": "v490",
    "q": "His ______ of the chess opening caught his opponent off guard.",
    "choices": [
-    "variation",
+    "destruction",
     "ignorance",
-    "purchase",
-    "destruction"
+    "variation",
+    "purchase"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "variation = varyasyon, değişiklik. A new move surprised the rival.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -424,12 +424,12 @@
    "id": "v491",
    "q": "The company ______ its suppliers to ensure fair labour practices.",
    "choices": [
-    "audits",
+    "sues",
     "pays",
-    "hides",
-    "sues"
+    "audits",
+    "hides"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "audit = denetlemek. Suppliers are inspected regularly.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -438,12 +438,12 @@
    "id": "v492",
    "q": "The ______ of the storm left the village without power.",
    "choices": [
-    "aftermath",
+    "forecast",
     "approach",
     "eye",
-    "forecast"
+    "aftermath"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "aftermath = sonrası, akibet. Damage remained after the storm.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -453,11 +453,11 @@
    "q": "The teacher ______ the students' creativity with open-ended tasks.",
    "choices": [
     "stifled",
-    "nurtured",
     "ignored",
+    "nurtured",
     "measured"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "nurture = beslemek, geliştirmek. Creativity was encouraged.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -466,12 +466,12 @@
    "id": "v494",
    "q": "Her ______ of the interview made her a star overnight.",
    "choices": [
-    "footage",
+    "preparation",
     "rejection",
     "absence",
-    "preparation"
+    "footage"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "footage = görüntü, kayıt. The clip went viral.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -481,11 +481,11 @@
    "q": "The company ______ its packaging to reduce plastic use.",
    "choices": [
     "enlarged",
-    "redesigned",
     "hid",
-    "sold"
+    "sold",
+    "redesigned"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "redesign = yeniden tasarlamak. Less plastic is used now.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -494,12 +494,12 @@
    "id": "v496",
    "q": "The ______ of the ancient road connected three important cities.",
    "choices": [
-    "route",
-    "destruction",
     "name",
-    "toll"
+    "route",
+    "toll",
+    "destruction"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "route = güzergâh, yol. It linked the three cities.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -508,12 +508,12 @@
    "id": "v497",
    "q": "The manager ______ the new interns around the office.",
    "choices": [
+    "charged",
     "showed",
     "lost",
-    "ignored",
-    "charged"
+    "ignored"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "show around = gezdirmek. The interns got a tour.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -536,12 +536,12 @@
    "id": "v499",
    "q": "The company ______ its best engineer to lead the new project.",
    "choices": [
-    "fired",
     "assigned",
-    "lost",
-    "sued"
+    "sued",
+    "fired",
+    "lost"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "assign = görevlendirmek. She now leads the project.",
    "source": "RoidNet original, YDS-style",
    "sample": false
@@ -551,9 +551,9 @@
    "q": "The ______ of the old quarter preserves its medieval character.",
    "choices": [
     "layout",
-    "demolition",
     "renaming",
-    "sale"
+    "sale",
+    "demolition"
    ],
    "answer": 0,
    "explanation": "layout = düzen, yerleşim. The medieval street pattern survives.",

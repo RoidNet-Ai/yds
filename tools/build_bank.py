@@ -19,6 +19,20 @@ CATS = [
  ("grammar","Grammar","Tenses, prepositions, conjunctions, inversion","edit_note",content_grammar.QUESTIONS),
 ]
 os.makedirs('../assets/questions', exist_ok=True)
+import hashlib as _hl
+def permute(q):
+    ch=q['choices']; n=len(ch)
+    if n<2: return
+    j=' '.join(ch).lower()
+    if any(k in j for k in ('all of the above','none of the above','yukaridakilerin hepsi','yukarıdakilerin hepsi','asagidakilerin hepsi','aşağıdakilerin hepsi','hicbiri','hiçbiri','both a and b','a dan b','a ve b')): return
+    correct=ch[q['answer']]
+    h=int(_hl.sha256(q['id'].encode()).hexdigest(),16)
+    target=h % n
+    rest=[c for i,c in enumerate(ch) if i!=q['answer']]
+    k=(h>>8)%len(rest)
+    rest=rest[k:]+rest[:k]
+    q['choices']=rest[:target]+[correct]+rest[target:]
+    q['answer']=target
 seen=set(); total=0; man=[]
 for cid,title,sub,icon,qs in CATS:
     for q in qs:
@@ -26,6 +40,7 @@ for cid,title,sub,icon,qs in CATS:
         assert len(q['choices'])==4 and 0<=q['answer']<4, q['id']
         q.pop('ar', None)
         q['sample']=False
+    for q in qs: permute(q)
     json.dump({"questions":qs}, open(f'../assets/questions/{cid}.json','w'), ensure_ascii=False, indent=1)
     man.append({"id":cid,"title":title,"subtitle":sub,"icon":icon,"endorsement":False})
     total+=len(qs); print(cid, len(qs))

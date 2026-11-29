@@ -17,6 +17,7 @@ void main() {
     expect(cats, isNotEmpty);
 
     var total = 0;
+    final dist = <int, int>{};
     for (final c in cats) {
       final id = (c as Map<String, dynamic>)['id'] as String;
       final raw = await rootBundle.loadString('assets/questions/$id.json');
@@ -30,10 +31,18 @@ void main() {
       for (final q in qs) {
         expect(q.choices.length, 4, reason: q.id);
         expect(q.answerIndex, inInclusiveRange(0, 3), reason: q.id);
+        dist[q.answerIndex] = (dist[q.answerIndex] ?? 0) + 1;
         expect(q.explanation, isNotEmpty, reason: q.id);
         expect(q.source, isNotEmpty, reason: q.id);
       }
       total += qs.length;
+    }
+    final maxSlot = dist.values.reduce((a, b) => a > b ? a : b);
+    expect(maxSlot / total, lessThanOrEqualTo(0.5),
+        reason: 'correct-answer slots skewed: $dist');
+    for (var i = 0; i < 4; i++) {
+      expect(dist[i] ?? 0, greaterThan(0),
+          reason: 'correct-answer slot $i is never used: $dist');
     }
     expect(total, greaterThanOrEqualTo(100),
         reason: 'bank should be rich, got $total');
