@@ -23,6 +23,8 @@ class HomePage extends ConsumerWidget {
     'auto_stories': Icons.auto_stories,
     'quiz': Icons.quiz,
     'workspace_premium': Icons.workspace_premium,
+    'psychology': Icons.psychology,
+    'military_tech': Icons.military_tech,
     'hearing': Icons.hearing,
   };
 

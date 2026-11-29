@@ -36,6 +36,20 @@
    "endorsement": false
   },
   {
+   "id": "vocab6",
+   "title": "Vocabulary: Advanced II",
+   "subtitle": "Advanced exam words set two with Turkish meanings",
+   "icon": "psychology",
+   "endorsement": false
+  },
+  {
+   "id": "vocab7",
+   "title": "Vocabulary: Expert",
+   "subtitle": "Expert-level exam set with Turkish meanings",
+   "icon": "military_tech",
+   "endorsement": false
+  },
+  {
    "id": "grammar",
    "title": "Grammar",
    "subtitle": "Tenses, prepositions, conjunctions, inversion",
