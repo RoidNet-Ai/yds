@@ -1,0 +1,564 @@
+{
+ "questions": [
+  {
+   "id": "v001",
+   "q": "The new treatment has significantly ______ the survival rate of patients.",
+   "choices": [
+    "undermined",
+    "enhanced",
+    "abolished",
+    "delayed"
+   ],
+   "answer": 1,
+   "explanation": "enhance = artırmak, geliştirmek. The treatment improved the survival rate.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v002",
+   "q": "Fresh water is an increasingly ______ resource in many parts of the world.",
+   "choices": [
+    "abundant",
+    "scarce",
+    "trivial",
+    "endless"
+   ],
+   "answer": 1,
+   "explanation": "scarce = kıt, az. Fresh water is becoming rare in many regions.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v003",
+   "q": "The committee decided to ______ the meeting until the report was ready.",
+   "choices": [
+    "postpone",
+    "hasten",
+    "condemn",
+    "resume"
+   ],
+   "answer": 0,
+   "explanation": "postpone = ertelemek. The meeting was delayed until the report arrived.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v004",
+   "q": "His argument was so ______ that even his opponents accepted it.",
+   "choices": [
+    "vague",
+    "compelling",
+    "absurd",
+    "feeble"
+   ],
+   "answer": 1,
+   "explanation": "compelling = ikna edici, güçlü. The argument convinced even opponents.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v005",
+   "q": "The government plans to ______ old factories with modern facilities.",
+   "choices": [
+    "demolish and replace",
+    "worship",
+    "conceal",
+    "scatter"
+   ],
+   "answer": 0,
+   "explanation": "demolish = yıkmak. Old factories will be torn down and replaced.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v006",
+   "q": "Regular exercise can ______ the risk of heart disease.",
+   "choices": [
+    "aggravate",
+    "alleviate",
+    "exaggerate",
+    "prohibit"
+   ],
+   "answer": 1,
+   "explanation": "alleviate = hafifletmek, azaltmak. Exercise reduces the risk.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v007",
+   "q": "The archaeologists discovered a ______ collection of coins beneath the temple.",
+   "choices": [
+    "remarkable",
+    "trivial",
+    "redundant",
+    "hostile"
+   ],
+   "answer": 0,
+   "explanation": "remarkable = dikkat çekici, olağanüstü. The collection was extraordinary.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v008",
+   "q": "The company had to ______ 200 workers after the factory closed.",
+   "choices": [
+    "recruit",
+    "dismiss",
+    "promote",
+    "accompany"
+   ],
+   "answer": 1,
+   "explanation": "dismiss = işten çıkarmak. The workers lost their jobs after the closure.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v009",
+   "q": "Her speech was full of ______ remarks that offended many listeners.",
+   "choices": [
+    "courteous",
+    "offensive",
+    "timid",
+    "sincere"
+   ],
+   "answer": 1,
+   "explanation": "offensive = saldırgan, kırıcı. The remarks insulted the audience.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v010",
+   "q": "The scientist's theory was ______ by years of careful experiments.",
+   "choices": [
+    "refuted completely",
+    "substantiated",
+    "forgotten",
+    "simplified"
+   ],
+   "answer": 1,
+   "explanation": "substantiate = kanıtlamak, doğrulamak. Experiments supported the theory.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v011",
+   "q": "Urban traffic has become a ______ problem that no single policy can solve.",
+   "choices": [
+    "momentary",
+    "persistent",
+    "superficial",
+    "harmless"
+   ],
+   "answer": 1,
+   "explanation": "persistent = kalıcı, sürekli. The problem does not go away.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v012",
+   "q": "The two countries signed a treaty to ______ their long-standing dispute.",
+   "choices": [
+    "intensify",
+    "settle",
+    "ignore",
+    "extend"
+   ],
+   "answer": 1,
+   "explanation": "settle = çözmek, uzlaşmak. The treaty ended the dispute.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v013",
+   "q": "His ______ behaviour at the ceremony surprised everyone who knew him.",
+   "choices": [
+    "predictable",
+    "erratic",
+    "typical",
+    "tedious"
+   ],
+   "answer": 1,
+   "explanation": "erratic = düzensiz, tutarsız. His behaviour was unusual and unpredictable.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v014",
+   "q": "The report ______ several flaws in the security system.",
+   "choices": [
+    "concealed",
+    "revealed",
+    "praised",
+    "repeated"
+   ],
+   "answer": 1,
+   "explanation": "reveal = ortaya çıkarmak. The report exposed the flaws.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v015",
+   "q": "Farmers ______ the drought by storing rainwater in underground tanks.",
+   "choices": [
+    "worsened",
+    "coped with",
+    "celebrated",
+    "provoked"
+   ],
+   "answer": 1,
+   "explanation": "cope with = üstesinden gelmek. Farmers managed the drought by storing water.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v016",
+   "q": "The manager gave a ______ account of what had caused the accident.",
+   "choices": [
+    "distorted",
+    "candid",
+    "vague",
+    "brief"
+   ],
+   "answer": 1,
+   "explanation": "candid = açık sözlü, dürüst. He described the cause honestly.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v017",
+   "q": "Technological advances have ______ many traditional jobs unnecessary.",
+   "choices": [
+    "rendered",
+    "borrowed",
+    "measured",
+    "postponed"
+   ],
+   "answer": 0,
+   "explanation": "render = hale getirmek, kılmak. Technology made those jobs unnecessary.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v018",
+   "q": "The drug is still ______; regulators have not approved it yet.",
+   "choices": [
+    "available everywhere",
+    "experimental",
+    "harmless",
+    "profitable"
+   ],
+   "answer": 1,
+   "explanation": "experimental = deneysel. The drug is not yet approved.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v019",
+   "q": "The teacher used games to ______ the students' interest in history.",
+   "choices": [
+    "diminish",
+    "stimulate",
+    "forbid",
+    "postpone"
+   ],
+   "answer": 1,
+   "explanation": "stimulate = canlandırmak, teşvik etmek. Games raised their interest.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v020",
+   "q": "His explanation was too ______ for anyone to follow.",
+   "choices": [
+    "lucid",
+    "obscure",
+    "brief",
+    "polite"
+   ],
+   "answer": 1,
+   "explanation": "obscure = anlaşılmaz, belirsiz. Nobody could follow it.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v021",
+   "q": "The charity relies on ______ donations from local businesses.",
+   "choices": [
+    "reluctant",
+    "generous",
+    "hostile",
+    "trivial"
+   ],
+   "answer": 1,
+   "explanation": "generous = cömert. Local businesses give large donations.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v022",
+   "q": "Smoking in public buildings was ______ by the new law.",
+   "choices": [
+    "encouraged",
+    "banned",
+    "taxed",
+    "ignored"
+   ],
+   "answer": 1,
+   "explanation": "ban = yasaklamak. The law prohibited smoking indoors.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v023",
+   "q": "The island's economy is heavily ______ on tourism.",
+   "choices": [
+    "dependent",
+    "independent",
+    "opposed",
+    "superior"
+   ],
+   "answer": 0,
+   "explanation": "dependent on = bağımlı. Tourism supports the island's economy.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v024",
+   "q": "The witness gave a ______ description of the suspect to the police.",
+   "choices": [
+    "vivid",
+    "dull",
+    "false",
+    "brief"
+   ],
+   "answer": 0,
+   "explanation": "vivid = canlı, ayrıntılı. The description was clear and detailed.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v025",
+   "q": "Efforts to ______ poverty have had mixed results in the region.",
+   "choices": [
+    "eradicate",
+    "spread",
+    "measure",
+    "ignore"
+   ],
+   "answer": 0,
+   "explanation": "eradicate = kökünü kazımak. The goal is to eliminate poverty.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v026",
+   "q": "The old bridge is no longer ______ enough to carry heavy trucks.",
+   "choices": [
+    "sturdy",
+    "narrow",
+    "famous",
+    "ancient"
+   ],
+   "answer": 0,
+   "explanation": "sturdy = sağlam. The bridge is not strong enough for trucks.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v027",
+   "q": "She ______ her childhood in a small village by the sea.",
+   "choices": [
+    "recalled vividly",
+    "forgot entirely",
+    "regretted",
+    "predicted"
+   ],
+   "answer": 0,
+   "explanation": "recall = hatırlamak. She remembered her childhood clearly.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v028",
+   "q": "The minister ______ the rumours about his resignation.",
+   "choices": [
+    "confirmed",
+    "denied",
+    "spread",
+    "recorded"
+   ],
+   "answer": 1,
+   "explanation": "deny = yalanlamak, reddetmek. He said the rumours were false.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v029",
+   "q": "The museum houses a ______ variety of artefacts from the Bronze Age.",
+   "choices": [
+    "scarce",
+    "diverse",
+    "fragile",
+    "minor"
+   ],
+   "answer": 1,
+   "explanation": "diverse = çeşitli. The collection covers many kinds of objects.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v030",
+   "q": "His health began to ______ after he retired from work.",
+   "choices": [
+    "improve",
+    "deteriorate",
+    "stabilize",
+    "flourish"
+   ],
+   "answer": 1,
+   "explanation": "deteriorate = kötüleşmek, bozulmak. His health got worse after retirement.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v031",
+   "q": "The negotiations reached a ______ when neither side would compromise.",
+   "choices": [
+    "breakthrough",
+    "stalemate",
+    "conclusion",
+    "consensus"
+   ],
+   "answer": 1,
+   "explanation": "stalemate = çıkmaz, kilitlenme. Neither side would move.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v032",
+   "q": "The storm ______ widespread damage along the coast.",
+   "choices": [
+    "prevented",
+    "inflicted",
+    "avoided",
+    "measured"
+   ],
+   "answer": 1,
+   "explanation": "inflict = vermek (zarar), sebep olmak. The storm caused heavy damage.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v033",
+   "q": "Her ______ knowledge of ancient languages impressed the professors.",
+   "choices": [
+    "profound",
+    "shallow",
+    "basic",
+    "narrow"
+   ],
+   "answer": 0,
+   "explanation": "profound = derin. Her knowledge was deep and impressive.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v034",
+   "q": "The rebels were forced to ______ after weeks of fighting.",
+   "choices": [
+    "advance",
+    "surrender",
+    "celebrate",
+    "negotiate"
+   ],
+   "answer": 1,
+   "explanation": "surrender = teslim olmak. The rebels gave up the fight.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v035",
+   "q": "The new policy aims to ______ the gap between rich and poor.",
+   "choices": [
+    "widen",
+    "narrow",
+    "maintain",
+    "ignore"
+   ],
+   "answer": 1,
+   "explanation": "narrow = daraltmak. The policy tries to reduce the gap.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v036",
+   "q": "The evidence presented at the trial was purely ______; no one had seen the crime.",
+   "choices": [
+    "conclusive",
+    "circumstantial",
+    "fabricated",
+    "irrelevant"
+   ],
+   "answer": 1,
+   "explanation": "circumstantial = dolaylı (kanıt). There was no direct eyewitness evidence.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v037",
+   "q": "The ancient manuscript was so ______ that only two scholars could read it.",
+   "choices": [
+    "illegible",
+    "popular",
+    "modern",
+    "lengthy"
+   ],
+   "answer": 0,
+   "explanation": "illegible = okunaksız. Almost nobody could read the writing.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v038",
+   "q": "Economic sanctions were ______ after the agreement was signed.",
+   "choices": [
+    "imposed",
+    "lifted",
+    "tightened",
+    "extended"
+   ],
+   "answer": 1,
+   "explanation": "lift = kaldırmak (yaptırım). The sanctions ended after the agreement.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v039",
+   "q": "The population of the town has ______ doubled in twenty years.",
+   "choices": [
+    "hardly",
+    "roughly",
+    "never",
+    "slightly"
+   ],
+   "answer": 1,
+   "explanation": "roughly = yaklaşık olarak. The population is about twice what it was.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v040",
+   "q": "The explorers faced ______ conditions in the frozen mountains.",
+   "choices": [
+    "mild",
+    "harsh",
+    "pleasant",
+    "tropical"
+   ],
+   "answer": 1,
+   "explanation": "harsh = sert, çetin. The frozen conditions were severe.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  }
+ ]
+}

@@ -1,0 +1,564 @@
+{
+ "questions": [
+  {
+   "id": "g001",
+   "q": "By the time we arrived, the lecture ______.",
+   "choices": [
+    "already started",
+    "had already started",
+    "has already started",
+    "starts already"
+   ],
+   "answer": 1,
+   "explanation": "Past perfect: the lecture started before our arrival (iki geçmiş olaydan önce olanı had + V3).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g002",
+   "q": "She ______ in İzmir since she was a child.",
+   "choices": [
+    "lives",
+    "has lived",
+    "lived",
+    "is living"
+   ],
+   "answer": 1,
+   "explanation": "Present perfect with since: a state that began in the past and continues (since ile present perfect).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g003",
+   "q": "I ______ my keys; I can't find them anywhere.",
+   "choices": [
+    "lose",
+    "have lost",
+    "had lost",
+    "am losing"
+   ],
+   "answer": 1,
+   "explanation": "Present perfect for a past action with a present result (şu anki sonucu olan geçmiş eylem).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g004",
+   "q": "This time tomorrow, we ______ over the Atlantic.",
+   "choices": [
+    "will fly",
+    "will be flying",
+    "fly",
+    "have flown"
+   ],
+   "answer": 1,
+   "explanation": "Future continuous for an action in progress at a future point (gelecekte belirli anda süren eylem).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g005",
+   "q": "The report ______ by the committee before it was published.",
+   "choices": [
+    "checked",
+    "was checked",
+    "had checked",
+    "has checked"
+   ],
+   "answer": 1,
+   "explanation": "Passive past simple: the committee checked it (edilgen yapı: was/were + V3).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g006",
+   "q": "If she ______ harder, she would have passed the exam.",
+   "choices": [
+    "studied",
+    "had studied",
+    "has studied",
+    "would study"
+   ],
+   "answer": 1,
+   "explanation": "Third conditional: if + past perfect, would have + V3 (gerçekleşmemiş geçmiş koşul).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g007",
+   "q": "I wish I ______ more time to prepare for the interview.",
+   "choices": [
+    "have",
+    "had",
+    "will have",
+    "would have"
+   ],
+   "answer": 1,
+   "explanation": "Wish + past simple expresses regret about the present (şu anki duruma üzülme).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g008",
+   "q": "He is used to ______ early in the morning.",
+   "choices": [
+    "get up",
+    "getting up",
+    "got up",
+    "be getting up"
+   ],
+   "answer": 1,
+   "explanation": "be used to + V-ing = alışkın olmak (to burada edat, fiil -ing alır).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g009",
+   "q": "The novel ______ into twenty languages so far.",
+   "choices": [
+    "translated",
+    "has been translated",
+    "is translating",
+    "had translated"
+   ],
+   "answer": 1,
+   "explanation": "Present perfect passive with 'so far' (so far ile present perfect passive).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g010",
+   "q": "By next June, they ______ the bridge for ten years.",
+   "choices": [
+    "will build",
+    "will have been building",
+    "are building",
+    "built"
+   ],
+   "answer": 1,
+   "explanation": "Future perfect continuous for duration up to a future point (gelecekteki bir noktaya kadar sürecek eylem).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g011",
+   "q": "She apologised ______ being late.",
+   "choices": [
+    "about",
+    "for",
+    "of",
+    "to"
+   ],
+   "answer": 1,
+   "explanation": "apologise for + V-ing = özür dilemek (sabit edat: for).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g012",
+   "q": "The success of the project depends ______ careful planning.",
+   "choices": [
+    "in",
+    "on",
+    "at",
+    "with"
+   ],
+   "answer": 1,
+   "explanation": "depend on = bağlı olmak (sabit edat: on).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g013",
+   "q": "He is interested ______ learning ancient Greek.",
+   "choices": [
+    "on",
+    "in",
+    "at",
+    "for"
+   ],
+   "answer": 1,
+   "explanation": "interested in + V-ing = ilgili olmak (sabit edat: in).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g014",
+   "q": "The accused was found guilty ______ fraud.",
+   "choices": [
+    "of",
+    "for",
+    "with",
+    "about"
+   ],
+   "answer": 0,
+   "explanation": "guilty of = suçlu bulunmak (sabit edat: of).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g015",
+   "q": "She is very good ______ explaining difficult ideas.",
+   "choices": [
+    "in",
+    "at",
+    "on",
+    "for"
+   ],
+   "answer": 1,
+   "explanation": "good at + V-ing = bir konuda iyi olmak (sabit edat: at).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g016",
+   "q": "The city is famous ______ its medieval architecture.",
+   "choices": [
+    "about",
+    "with",
+    "for",
+    "by"
+   ],
+   "answer": 2,
+   "explanation": "famous for = ile ünlü (sabit edat: for).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g017",
+   "q": "They insisted ______ paying for the meal.",
+   "choices": [
+    "in",
+    "on",
+    "at",
+    "about"
+   ],
+   "answer": 1,
+   "explanation": "insist on + V-ing = ısrar etmek (sabit edat: on).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g018",
+   "q": "The train arrived ______ time despite the storm.",
+   "choices": [
+    "in",
+    "on",
+    "at",
+    "by"
+   ],
+   "answer": 1,
+   "explanation": "on time = vaktinde (sabit ifade; in time = zamanında/yetişerek).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g019",
+   "q": "He was accused ______ stealing company funds.",
+   "choices": [
+    "for",
+    "with",
+    "of",
+    "about"
+   ],
+   "answer": 2,
+   "explanation": "accuse somebody of = suçlamak (sabit edat: of).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g020",
+   "q": "The hotel is located ______ the coast, two kilometres from the harbour.",
+   "choices": [
+    "in",
+    "on",
+    "at",
+    "by"
+   ],
+   "answer": 1,
+   "explanation": "on the coast = kıyıda (sabit edat: on).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g021",
+   "q": "______ it was raining heavily, the match continued.",
+   "choices": [
+    "Because",
+    "Although",
+    "Unless",
+    "Despite"
+   ],
+   "answer": 1,
+   "explanation": "Although + clause = rağmen; despite isim ister, cümle almaz.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g022",
+   "q": "______ the heavy rain, the match continued.",
+   "choices": [
+    "Although",
+    "Because",
+    "Despite",
+    "However"
+   ],
+   "answer": 2,
+   "explanation": "Despite + noun phrase = -e rağmen; although cümle ister.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g023",
+   "q": "He studied hard ______ he could pass the scholarship exam.",
+   "choices": [
+    "so that",
+    "because",
+    "unless",
+    "although"
+   ],
+   "answer": 0,
+   "explanation": "so that + can/could = amacıyla, -sın diye (amaç bildirir).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g024",
+   "q": "You won't lose weight ______ you change your diet.",
+   "choices": [
+    "if",
+    "unless",
+    "because",
+    "so that"
+   ],
+   "answer": 1,
+   "explanation": "unless = -medikçe, eğer ... -mezse (if ... not anlamında).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g025",
+   "q": "She is ______ a talented musician that orchestras compete to hire her.",
+   "choices": [
+    "so",
+    "such",
+    "too",
+    "very"
+   ],
+   "answer": 1,
+   "explanation": "such + (a/an) + adjective + noun; so sadece sıfat/zarf ile kullanılır.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g026",
+   "q": "The instructions were ______ complicated that nobody could follow them.",
+   "choices": [
+    "such",
+    "so",
+    "too",
+    "enough"
+   ],
+   "answer": 1,
+   "explanation": "so + adjective + that = o kadar ... ki (such isim ile, so sıfat ile).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g027",
+   "q": "______ the fact that he was ill, he attended the meeting.",
+   "choices": [
+    "Despite of",
+    "In spite",
+    "In spite of",
+    "Although"
+   ],
+   "answer": 2,
+   "explanation": "in spite of + noun phrase; despite of diye bir kullanım yoktur.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g028",
+   "q": "He speaks neither French ______ German.",
+   "choices": [
+    "or",
+    "nor",
+    "and",
+    "but"
+   ],
+   "answer": 1,
+   "explanation": "neither ... nor = ne ... ne de (sabit çift bağlaç).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g029",
+   "q": "Not only ______ the exam, but she also got the highest score.",
+   "choices": [
+    "she passed",
+    "did she pass",
+    "she did pass",
+    "passed she"
+   ],
+   "answer": 1,
+   "explanation": "Not only at the start inverts the subject and auxiliary (devrik yapı: did she pass).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g030",
+   "q": "Hardly ______ the station when the train left.",
+   "choices": [
+    "we had reached",
+    "had we reached",
+    "we reached",
+    "did we reach"
+   ],
+   "answer": 1,
+   "explanation": "Hardly + inversion + past perfect; the second event is past simple (devrik yapı).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g031",
+   "q": "No sooner had she finished her speech ______ the audience stood up to applaud.",
+   "choices": [
+    "when",
+    "than",
+    "then",
+    "that"
+   ],
+   "answer": 1,
+   "explanation": "No sooner ... than; hardly/scarcely ... when (sabit eşleşmeler).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g032",
+   "q": "The more you practise, ______ you become.",
+   "choices": [
+    "the better",
+    "better",
+    "the best",
+    "more better"
+   ],
+   "answer": 0,
+   "explanation": "the + comparative ..., the + comparative = ne kadar ... o kadar (paralel karşılaştırma).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g033",
+   "q": "I'd rather you ______ the truth yesterday.",
+   "choices": [
+    "told",
+    "had told",
+    "tell",
+    "would tell"
+   ],
+   "answer": 1,
+   "explanation": "would rather + past perfect for regrets about the past (geçmişe dair tercih/pişmanlık).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g034",
+   "q": "It's high time we ______ seriously about climate change.",
+   "choices": [
+    "think",
+    "thought",
+    "will think",
+    "have thought"
+   ],
+   "answer": 1,
+   "explanation": "It's high time + past simple = artık ... zamanı geldi (sanal geçmiş).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g035",
+   "q": "The teacher made the students ______ the essay again.",
+   "choices": [
+    "to rewrite",
+    "rewrite",
+    "rewriting",
+    "rewritten"
+   ],
+   "answer": 1,
+   "explanation": "make + object + bare infinitive = birine bir şey yaptırmak (causative: yalın fiil).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g036",
+   "q": "She had her car ______ at the garage yesterday.",
+   "choices": [
+    "repair",
+    "repaired",
+    "to repair",
+    "repairing"
+   ],
+   "answer": 1,
+   "explanation": "have + object + V3 = bir işi başkasına yaptırmak (causative: had her car repaired).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g037",
+   "q": "I don't mind ______ late occasionally.",
+   "choices": [
+    "work",
+    "to work",
+    "working",
+    "worked"
+   ],
+   "answer": 2,
+   "explanation": "mind + V-ing (mind'dan sonra fiil -ing alır).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g038",
+   "q": "He avoided ______ the question directly.",
+   "choices": [
+    "to answer",
+    "answering",
+    "answer",
+    "answered"
+   ],
+   "answer": 1,
+   "explanation": "avoid + V-ing (avoid'dan sonra fiil -ing alır).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g039",
+   "q": "We look forward to ______ from you soon.",
+   "choices": [
+    "hear",
+    "hearing",
+    "heard",
+    "be heard"
+   ],
+   "answer": 1,
+   "explanation": "look forward to + V-ing; buradaki 'to' edattır, mastar parçası değil.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "g040",
+   "q": "The doctor advised him ______ smoking.",
+   "choices": [
+    "give up",
+    "to give up",
+    "giving up",
+    "gave up"
+   ],
+   "answer": 1,
+   "explanation": "advise + object + to-infinitive = tavsiye etmek (advise him to give up).",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  }
+ ]
+}

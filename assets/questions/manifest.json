@@ -1,0 +1,25 @@
+{
+ "categories": [
+  {
+   "id": "vocab1",
+   "title": "Vocabulary: Core",
+   "subtitle": "Frequency-ranked academic words with Turkish meanings",
+   "icon": "menu_book",
+   "endorsement": false
+  },
+  {
+   "id": "vocab2",
+   "title": "Vocabulary: Advanced",
+   "subtitle": "Harder YDS/YÖKDİL words with Turkish meanings",
+   "icon": "school",
+   "endorsement": false
+  },
+  {
+   "id": "grammar",
+   "title": "Grammar",
+   "subtitle": "Tenses, prepositions, conjunctions, inversion",
+   "icon": "edit_note",
+   "endorsement": false
+  }
+ ]
+}

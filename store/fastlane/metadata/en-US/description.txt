@@ -1,0 +1,16 @@
+Prepare for the YDS, YÖKDİL and YDT with YDS Kelime: 100 original questions, each with an explanation and the Turkish meaning of the correct word.
+
+Content:
+- Vocabulary: Core — frequency-ranked academic words in original example sentences
+- Vocabulary: Advanced — harder YDS/YÖKDİL words
+- Grammar — tenses, prepositions, conjunctions, inversion and causatives
+
+Features:
+- Practice per category with instant explanations
+- Timed mini tests and exam simulation
+- Missed questions automatically re-queued until you master them
+- Progress stats, daily goal and streaks
+- Search, bookmarks and dark mode
+- Turkish and English interface; all data stays on your device, no account
+
+Note: this is not an official ÖSYM app and contains no copied past-exam texts. The exam format can change; verify current information at osym.gov.tr.
