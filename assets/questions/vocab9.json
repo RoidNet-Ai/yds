@@ -1,0 +1,564 @@
+{
+ "questions": [
+  {
+   "id": "v301",
+   "q": "The company ______ a formal complaint about the stolen design.",
+   "choices": [
+    "withdrew",
+    "lodged",
+    "ignored",
+    "copied"
+   ],
+   "answer": 1,
+   "explanation": "lodge a complaint = resmi şikâyette bulunmak. It filed the complaint.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v302",
+   "q": "The ______ of the old town have narrow streets and stone houses.",
+   "choices": [
+    "suburbs",
+    "residents",
+    "builders",
+    "enemies"
+   ],
+   "answer": 1,
+   "explanation": "residents = sakinler, oturanlar. The people of the old town.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v303",
+   "q": "The government promised not to ______ the crisis with half measures.",
+   "choices": [
+    "solve",
+    "address",
+    "ignore",
+    "create"
+   ],
+   "answer": 1,
+   "explanation": "address = ele almak. The promise concerns real action.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v304",
+   "q": "His ______ remarks revealed that he knew nothing about the subject.",
+   "choices": [
+    "expert",
+    "ignorant",
+    "brief",
+    "clever"
+   ],
+   "answer": 1,
+   "explanation": "ignorant = cahil, bilgisiz. His words exposed his lack of knowledge.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v305",
+   "q": "The company decided to ______ the faulty part free of charge.",
+   "choices": [
+    "sell",
+    "replace",
+    "hide",
+    "patent"
+   ],
+   "answer": 1,
+   "explanation": "replace = değiştirmek. Customers get a new part for free.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v306",
+   "q": "The ______ of the volcano forced ten thousand people to flee.",
+   "choices": [
+    "eruption",
+    "discovery",
+    "climbing",
+    "naming"
+   ],
+   "answer": 0,
+   "explanation": "eruption = patlama. Ash and lava made people run.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v307",
+   "q": "She has a ______ talent for languages; she speaks six fluently.",
+   "choices": [
+    "hidden",
+    "remarkable",
+    "wasted",
+    "borrowed"
+   ],
+   "answer": 1,
+   "explanation": "remarkable = dikkat çekici, olağanüstü. Six languages is exceptional.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v308",
+   "q": "The workers were ______ to accept the lower wages and threatened to strike.",
+   "choices": [
+    "willing",
+    "unwilling",
+    "happy",
+    "first"
+   ],
+   "answer": 1,
+   "explanation": "unwilling = isteksiz. They refused the cut.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v309",
+   "q": "The minister was forced to ______ after the corruption scandal.",
+   "choices": [
+    "resign",
+    "celebrate",
+    "travel",
+    "speak"
+   ],
+   "answer": 0,
+   "explanation": "resign = istifa etmek. The scandal ended his career.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v310",
+   "q": "The ______ of the two reports made the committee suspicious.",
+   "choices": [
+    "similarity",
+    "length",
+    "colour",
+    "price"
+   ],
+   "answer": 0,
+   "explanation": "similarity = benzerlik. They looked too much alike.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v311",
+   "q": "The company ______ to reduce plastic waste by half within five years.",
+   "choices": [
+    "refused",
+    "pledged",
+    "forgot",
+    "failed"
+   ],
+   "answer": 1,
+   "explanation": "pledge = taahhüt etmek, söz vermek. A public commitment was made.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v312",
+   "q": "His ______ behaviour at the party embarrassed his colleagues.",
+   "choices": [
+    "dignified",
+    "outrageous",
+    "silent",
+    "polite"
+   ],
+   "answer": 1,
+   "explanation": "outrageous = aşırı, edepsizce. People were shocked.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v313",
+   "q": "The new law aims to ______ discrimination in the workplace.",
+   "choices": [
+    "legalize",
+    "eliminate",
+    "measure",
+    "hide"
+   ],
+   "answer": 1,
+   "explanation": "eliminate = ortadan kaldırmak. The goal is zero discrimination.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v314",
+   "q": "The ______ of the meeting was kept secret until the last moment.",
+   "choices": [
+    "venue",
+    "menu",
+    "translator",
+    "photo"
+   ],
+   "answer": 0,
+   "explanation": "venue = mekân, toplantı yeri. Nobody knew where it would be.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v315",
+   "q": "The soldiers fought ______ to defend the fortress.",
+   "choices": [
+    "cowardly",
+    "valiantly",
+    "briefly",
+    "silently"
+   ],
+   "answer": 1,
+   "explanation": "valiantly = yiğitçe. Their defence was brave.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v316",
+   "q": "The company had to ______ its ambitious expansion plans.",
+   "choices": [
+    "announce",
+    "scale back",
+    "fund",
+    "copy"
+   ],
+   "answer": 1,
+   "explanation": "scale back = küçültmek, azaltmak. The plans were reduced.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v317",
+   "q": "Her ______ voice made her the obvious choice for the lead role.",
+   "choices": [
+    "ordinary",
+    "distinctive",
+    "tired",
+    "low"
+   ],
+   "answer": 1,
+   "explanation": "distinctive = kendine özgü, ayırt edici. Her voice stands out.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v318",
+   "q": "The government ______ a state of emergency after the earthquake.",
+   "choices": [
+    "ignored",
+    "declared",
+    "lifted",
+    "feared"
+   ],
+   "answer": 1,
+   "explanation": "declare = ilan etmek. Emergency rule began.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v319",
+   "q": "The ______ of the treasure remained a mystery for centuries.",
+   "choices": [
+    "location",
+    "value",
+    "owner",
+    "colour"
+   ],
+   "answer": 0,
+   "explanation": "location = konum, yer. Nobody knew where it was.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v320",
+   "q": "The doctor told him to ______ his daily dose of medicine.",
+   "choices": [
+    "forget",
+    "double",
+    "skip",
+    "sell"
+   ],
+   "answer": 1,
+   "explanation": "double = iki katına çıkarmak. The dose increases.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v321",
+   "q": "The two countries ______ a ceasefire after months of fighting.",
+   "choices": [
+    "broke",
+    "declared",
+    "rejected",
+    "feared"
+   ],
+   "answer": 1,
+   "explanation": "declare a ceasefire = ateşkes ilan etmek. The fighting paused.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v322",
+   "q": "His ______ of classical music is impressive for someone so young.",
+   "choices": [
+    "ignorance",
+    "appreciation",
+    "hatred",
+    "performance"
+   ],
+   "answer": 1,
+   "explanation": "appreciation = anlayış, takdir. He understands it deeply.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v323",
+   "q": "The company ______ the data before publishing the annual report.",
+   "choices": [
+    "fabricated",
+    "verified",
+    "lost",
+    "sold"
+   ],
+   "answer": 1,
+   "explanation": "verify = doğrulamak. Every figure was checked.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v324",
+   "q": "The ______ of the castle offer a wonderful view of the valley.",
+   "choices": [
+    "ruins",
+    "owners",
+    "guides",
+    "prices"
+   ],
+   "answer": 0,
+   "explanation": "ruins = kalıntılar, harabe. The old castle still stands partly.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v325",
+   "q": "The teacher ______ the exam because several students were absent.",
+   "choices": [
+    "postponed",
+    "cancelled forever",
+    "repeated",
+    "graded"
+   ],
+   "answer": 0,
+   "explanation": "postpone = ertelemek. It will happen later.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v326",
+   "q": "His ______ for his friend's success was obvious to everyone.",
+   "choices": [
+    "joy",
+    "envy",
+    "pride",
+    "relief"
+   ],
+   "answer": 1,
+   "explanation": "envy = kıskançlık. He could not hide it.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v327",
+   "q": "The company ______ its employees' suggestions seriously and acts on them.",
+   "choices": [
+    "ignores",
+    "takes",
+    "sells",
+    "hides"
+   ],
+   "answer": 1,
+   "explanation": "take seriously = ciddiye almak. Suggestions lead to action.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v328",
+   "q": "The ______ of the river has been polluted by the factory upstream.",
+   "choices": [
+    "water",
+    "bridge",
+    "boat",
+    "fish market"
+   ],
+   "answer": 0,
+   "explanation": "water = su. The factory pollutes it.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v329",
+   "q": "The manager ______ the team's victory to their months of preparation.",
+   "choices": [
+    "credited",
+    "denied",
+    "sold",
+    "forgot"
+   ],
+   "answer": 0,
+   "explanation": "credit = -e bağlamak, atfetmek. Preparation brought the win.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v330",
+   "q": "The ______ of the negotiations will be announced tomorrow.",
+   "choices": [
+    "result",
+    "location",
+    "translator",
+    "cost"
+   ],
+   "answer": 0,
+   "explanation": "result = sonuç. We will know tomorrow.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v331",
+   "q": "The new regulation ______ all restaurants to display hygiene certificates.",
+   "choices": [
+    "allows",
+    "compels",
+    "invites",
+    "advises"
+   ],
+   "answer": 1,
+   "explanation": "compel = zorlamak, mecbur etmek. Display is now mandatory.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v332",
+   "q": "Her ______ of the poem was so moving that the audience cried.",
+   "choices": [
+    "recitation",
+    "translation",
+    "criticism",
+    "purchase"
+   ],
+   "answer": 0,
+   "explanation": "recitation = okuma, tilavet tarzı sunuş. She read it aloud.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v333",
+   "q": "The company ______ a lot of criticism for its environmental record.",
+   "choices": [
+    "avoided",
+    "attracted",
+    "ignored",
+    "deserved none of"
+   ],
+   "answer": 1,
+   "explanation": "attract criticism = eleştiri çekmek. Many people attacked it.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v334",
+   "q": "The ______ of the old hospital will make room for a park.",
+   "choices": [
+    "construction",
+    "demolition",
+    "painting",
+    "opening"
+   ],
+   "answer": 1,
+   "explanation": "demolition = yıkım. The building comes down.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v335",
+   "q": "The soldiers were ______ by the general for their discipline.",
+   "choices": [
+    "punished",
+    "commended",
+    "dismissed",
+    "forgotten"
+   ],
+   "answer": 1,
+   "explanation": "commend = takdir etmek, övmek. The general praised them.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v336",
+   "q": "His ______ to detail made the report full of small errors.",
+   "choices": [
+    "attention",
+    "inattention",
+    "devotion",
+    "respect"
+   ],
+   "answer": 1,
+   "explanation": "inattention = dikkatsizlik. He missed the details.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v337",
+   "q": "The company ______ to invest in renewable energy next year.",
+   "choices": [
+    "refuses",
+    "intends",
+    "forgets",
+    "fears"
+   ],
+   "answer": 1,
+   "explanation": "intend = niyet etmek, planlamak. The investment is planned.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v338",
+   "q": "The ______ of the accident were closed to traffic for hours.",
+   "choices": [
+    "surroundings",
+    "photos",
+    "drivers",
+    "causes"
+   ],
+   "answer": 0,
+   "explanation": "surroundings = çevre, civar. Nearby streets were shut.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v339",
+   "q": "The manager ______ responsibility for the team's failure.",
+   "choices": [
+    "avoided",
+    "assumed",
+    "denied",
+    "sold"
+   ],
+   "answer": 1,
+   "explanation": "assume responsibility = sorumluluğu üstlenmek. He accepted the blame.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v340",
+   "q": "The ______ of the contract surprised the shareholders.",
+   "choices": [
+    "termination",
+    "signing",
+    "translation",
+    "printing"
+   ],
+   "answer": 0,
+   "explanation": "termination = fesih, sona erdirme. The contract ended early.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  }
+ ]
+}

@@ -25,6 +25,8 @@ class HomePage extends ConsumerWidget {
     'workspace_premium': Icons.workspace_premium,
     'psychology': Icons.psychology,
     'military_tech': Icons.military_tech,
+    'emoji_objects': Icons.emoji_objects,
+    'diamond': Icons.diamond,
     'hearing': Icons.hearing,
   };
 

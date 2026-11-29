@@ -50,6 +50,20 @@
    "endorsement": false
   },
   {
+   "id": "vocab8",
+   "title": "Vocabulary: Expert II",
+   "subtitle": "Expert-level exam set two with Turkish meanings",
+   "icon": "emoji_objects",
+   "endorsement": false
+  },
+  {
+   "id": "vocab9",
+   "title": "Vocabulary: Elite",
+   "subtitle": "Hardest exam set with Turkish meanings",
+   "icon": "diamond",
+   "endorsement": false
+  },
+  {
    "id": "grammar",
    "title": "Grammar",
    "subtitle": "Tenses, prepositions, conjunctions, inversion",
