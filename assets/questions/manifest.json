@@ -64,6 +64,34 @@
    "endorsement": false
   },
   {
+   "id": "vocab10",
+   "title": "Vocabulary: Elite II",
+   "subtitle": "Elite exam set two with Turkish meanings",
+   "icon": "stars",
+   "endorsement": false
+  },
+  {
+   "id": "vocab11",
+   "title": "Vocabulary: Final Stretch",
+   "subtitle": "Last 40 of the 500-word free core with Turkish meanings",
+   "icon": "flag",
+   "endorsement": false
+  },
+  {
+   "id": "vocab12",
+   "title": "Vocabulary: Pro",
+   "subtitle": "Pro-level exam set with Turkish meanings",
+   "icon": "verified",
+   "endorsement": false
+  },
+  {
+   "id": "vocab13",
+   "title": "Vocabulary: Final 500",
+   "subtitle": "Completes the 500-word free core with Turkish meanings",
+   "icon": "emoji_events",
+   "endorsement": false
+  },
+  {
    "id": "grammar",
    "title": "Grammar",
    "subtitle": "Tenses, prepositions, conjunctions, inversion",

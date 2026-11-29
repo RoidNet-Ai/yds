@@ -1,0 +1,564 @@
+{
+ "questions": [
+  {
+   "id": "v421",
+   "q": "The government ______ new regulations to limit screen time for children.",
+   "choices": [
+    "drafted",
+    "rejected",
+    "forgot",
+    "sold"
+   ],
+   "answer": 0,
+   "explanation": "draft = hazırlamak, tasarlamak. The regulations are being written.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v422",
+   "q": "Her ______ to classical music began in early childhood.",
+   "choices": [
+    "addiction",
+    "attachment",
+    "allergy",
+    "objection"
+   ],
+   "answer": 1,
+   "explanation": "attachment = bağlılık, düşkünlük. She has loved it since childhood.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v423",
+   "q": "The company ______ the faulty devices and offered free repairs.",
+   "choices": [
+    "praised",
+    "recalled",
+    "exported",
+    "patented"
+   ],
+   "answer": 1,
+   "explanation": "recall = geri çağırmak. Devices came back for repair.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v424",
+   "q": "The ______ of the valley is famous for its vineyards.",
+   "choices": [
+    "soil",
+    "weather",
+    "name",
+    "price"
+   ],
+   "answer": 0,
+   "explanation": "soil = toprak. Vineyards need rich soil.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v425",
+   "q": "The teacher asked the students to ______ the experiment carefully.",
+   "choices": [
+    "conduct",
+    "watch",
+    "describe",
+    "forget"
+   ],
+   "answer": 0,
+   "explanation": "conduct = yürütmek, yapmak. They performed it themselves.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v426",
+   "q": "His ______ of the meeting kept everyone informed afterwards.",
+   "choices": [
+    "summary",
+    "interruption",
+    "absence",
+    "photo"
+   ],
+   "answer": 0,
+   "explanation": "summary = özet. Everyone could read the key points.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v427",
+   "q": "The company ______ a survey to measure customer satisfaction.",
+   "choices": [
+    "ignored",
+    "carried out",
+    "sold",
+    "hid"
+   ],
+   "answer": 1,
+   "explanation": "carry out = gerçekleştirmek. The survey was done.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v428",
+   "q": "The ______ of the old lighthouse guided ships for a century.",
+   "choices": [
+    "beam",
+    "keeper",
+    "colour",
+    "name"
+   ],
+   "answer": 0,
+   "explanation": "beam = ışık hüzmesi. Its light showed the way.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v429",
+   "q": "The manager ______ the team's efforts after the successful launch.",
+   "choices": [
+    "recognized",
+    "ignored",
+    "criticized",
+    "forgot"
+   ],
+   "answer": 0,
+   "explanation": "recognize = takdir etmek, kabul etmek. Their work was acknowledged.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v430",
+   "q": "Her ______ of the situation turned out to be completely right.",
+   "choices": [
+    "assessment",
+    "ignorance",
+    "photo",
+    "dream"
+   ],
+   "answer": 0,
+   "explanation": "assessment = değerlendirme. Her judgement proved correct.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v431",
+   "q": "The company ______ its prices to attract more customers.",
+   "choices": [
+    "raised",
+    "slashed",
+    "froze",
+    "hid"
+   ],
+   "answer": 1,
+   "explanation": "slash = büyük ölçüde düşürmek. Prices fell sharply.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v432",
+   "q": "The ______ of the two countries led to a joint space mission.",
+   "choices": [
+    "rivalry",
+    "cooperation",
+    "border",
+    "history"
+   ],
+   "answer": 1,
+   "explanation": "cooperation = işbirliği. They worked together.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v433",
+   "q": "The doctor told him to ______ smoking immediately.",
+   "choices": [
+    "quit",
+    "start",
+    "hide",
+    "sell"
+   ],
+   "answer": 0,
+   "explanation": "quit = bırakmak. He must stop at once.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v434",
+   "q": "His ______ of the machine caused the accident.",
+   "choices": [
+    "mishandling",
+    "maintenance",
+    "purchase",
+    "photo"
+   ],
+   "answer": 0,
+   "explanation": "mishandling = hatalı kullanım. He used it wrongly.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v435",
+   "q": "The company ______ a new branch in the capital.",
+   "choices": [
+    "closed",
+    "opened",
+    "sold",
+    "moved"
+   ],
+   "answer": 1,
+   "explanation": "open = açmak. A new office appeared.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v436",
+   "q": "The ______ of the castle dates back eight centuries.",
+   "choices": [
+    "foundation",
+    "destruction",
+    "painting",
+    "sale"
+   ],
+   "answer": 0,
+   "explanation": "foundation = temel, kuruluş. It was founded 800 years ago.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v437",
+   "q": "The teacher ______ the students' essays with detailed comments.",
+   "choices": [
+    "returned",
+    "burned",
+    "sold",
+    "hid"
+   ],
+   "answer": 0,
+   "explanation": "return = geri vermek. Essays came back with feedback.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v438",
+   "q": "His ______ of the offer surprised nobody; everyone expected a refusal.",
+   "choices": [
+    "acceptance",
+    "rejection",
+    "translation",
+    "photo"
+   ],
+   "answer": 1,
+   "explanation": "rejection = ret. He said no, as expected.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v439",
+   "q": "The company ______ a five-year plan to enter the Asian market.",
+   "choices": [
+    "abandoned",
+    "devised",
+    "stole",
+    "hid"
+   ],
+   "answer": 1,
+   "explanation": "devise = tasarlamak, planlamak. The plan was created.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v440",
+   "q": "The ______ of the forest fire was a discarded cigarette.",
+   "choices": [
+    "cause",
+    "result",
+    "smoke",
+    "photo"
+   ],
+   "answer": 0,
+   "explanation": "cause = sebep. A cigarette started it.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v441",
+   "q": "The government ______ the currency to boost exports.",
+   "choices": [
+    "devalued",
+    "printed",
+    "hid",
+    "sold"
+   ],
+   "answer": 0,
+   "explanation": "devalue = değerini düşürmek. Exports become cheaper abroad.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v442",
+   "q": "Her ______ of the contract saved the company from a bad deal.",
+   "choices": [
+    "signature",
+    "reading",
+    "rejection",
+    "purchase"
+   ],
+   "answer": 2,
+   "explanation": "rejection = reddetme. She refused the terms.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v443",
+   "q": "The company ______ its old computers with faster models.",
+   "choices": [
+    "repaired",
+    "swapped",
+    "hid",
+    "sold"
+   ],
+   "answer": 1,
+   "explanation": "swap = değiştirmek, takas etmek. New machines replaced old ones.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v444",
+   "q": "The ______ of the meeting was to choose a new chairperson.",
+   "choices": [
+    "purpose",
+    "location",
+    "length",
+    "photo"
+   ],
+   "answer": 0,
+   "explanation": "purpose = amaç. That is why they met.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v445",
+   "q": "The manager ______ the report before sending it to the board.",
+   "choices": [
+    "proofread",
+    "burned",
+    "sold",
+    "hid"
+   ],
+   "answer": 0,
+   "explanation": "proofread = tashih etmek, düzeltmek. Errors were removed.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v446",
+   "q": "His ______ of the antique vase made it impossible to sell.",
+   "choices": [
+    "breakage",
+    "purchase",
+    "cleaning",
+    "photo"
+   ],
+   "answer": 0,
+   "explanation": "breakage = kırılma. A broken vase has no value.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v447",
+   "q": "The company ______ the safety inspection with flying colours.",
+   "choices": [
+    "failed",
+    "passed",
+    "avoided",
+    "bought"
+   ],
+   "answer": 1,
+   "explanation": "pass with flying colours = başarıyla geçmek. The inspection went well.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v448",
+   "q": "The ______ of the negotiations was broadcast live on television.",
+   "choices": [
+    "outcome",
+    "opening session",
+    "translator",
+    "catering"
+   ],
+   "answer": 1,
+   "explanation": "opening session = açılış oturumu. Only the start was public.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v449",
+   "q": "The teacher ______ the students' attention with a surprising experiment.",
+   "choices": [
+    "lost",
+    "captured",
+    "ignored",
+    "sold"
+   ],
+   "answer": 1,
+   "explanation": "capture attention = dikkati çekmek. Everyone watched.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v450",
+   "q": "His ______ of the violin amazed the audience.",
+   "choices": [
+    "mastery",
+    "purchase",
+    "destruction",
+    "ignorance"
+   ],
+   "answer": 0,
+   "explanation": "mastery = ustalık. He played superbly.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v451",
+   "q": "The company ______ its waste in an environmentally friendly way.",
+   "choices": [
+    "disposes of",
+    "hides",
+    "sells",
+    "burns"
+   ],
+   "answer": 0,
+   "explanation": "dispose of = imha etmek, elden çıkarmak. Waste is handled safely.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v452",
+   "q": "The ______ of the old bridge will cost two million euros.",
+   "choices": [
+    "widening",
+    "demolition",
+    "painting",
+    "naming"
+   ],
+   "answer": 0,
+   "explanation": "widening = genişletme. More lanes will be added.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v453",
+   "q": "The manager ______ the staff about the merger before the announcement.",
+   "choices": [
+    "briefed",
+    "lied to",
+    "ignored",
+    "charged"
+   ],
+   "answer": 0,
+   "explanation": "brief = bilgilendirmek. Staff heard it first.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v454",
+   "q": "Her ______ of the dance took months of daily practice.",
+   "choices": [
+    "perfection",
+    "invention",
+    "destruction",
+    "purchase"
+   ],
+   "answer": 0,
+   "explanation": "perfection = mükemmelleştirme. She practised until flawless.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v455",
+   "q": "The company ______ the market with cheap imports.",
+   "choices": [
+    "left",
+    "flooded",
+    "measured",
+    "ignored"
+   ],
+   "answer": 1,
+   "explanation": "flood = doldurmak, istila etmek. Cheap goods were everywhere.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v456",
+   "q": "The ______ of the old town hall will begin in June.",
+   "choices": [
+    "conversion",
+    "destruction",
+    "painting",
+    "sale"
+   ],
+   "answer": 0,
+   "explanation": "conversion = dönüştürme. It will become a library.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v457",
+   "q": "The teacher ______ the students' questions patiently.",
+   "choices": [
+    "fielded",
+    "ignored",
+    "forbade",
+    "sold"
+   ],
+   "answer": 0,
+   "explanation": "field = karşılamak, yanıtlamak. She handled every question.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v458",
+   "q": "His ______ of the map led the hikers straight to the cave.",
+   "choices": [
+    "reading",
+    "purchase",
+    "destruction",
+    "ignorance"
+   ],
+   "answer": 0,
+   "explanation": "reading = okuma. He interpreted the map correctly.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v459",
+   "q": "The company ______ its energy from solar panels on the roof.",
+   "choices": [
+    "generates",
+    "wastes",
+    "imports",
+    "hides"
+   ],
+   "answer": 0,
+   "explanation": "generate = üretmek. Solar panels make the power.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "v460",
+   "q": "The ______ of the two rivers creates a fertile plain.",
+   "choices": [
+    "confluence",
+    "separation",
+    "pollution",
+    "name"
+   ],
+   "answer": 0,
+   "explanation": "confluence = birleşme noktası. The rivers meet there.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  }
+ ]
+}

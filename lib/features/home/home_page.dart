@@ -27,6 +27,10 @@ class HomePage extends ConsumerWidget {
     'military_tech': Icons.military_tech,
     'emoji_objects': Icons.emoji_objects,
     'diamond': Icons.diamond,
+    'stars': Icons.stars,
+    'flag': Icons.flag,
+    'verified': Icons.verified,
+    'emoji_events': Icons.emoji_events,
     'hearing': Icons.hearing,
   };
 
