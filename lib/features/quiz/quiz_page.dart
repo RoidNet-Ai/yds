@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
+import '../../core/plan/plan_state.dart';
+import '../../core/plan/resume_store.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/billing/billing.dart';
@@ -44,13 +46,57 @@ class _QuizPageState extends ConsumerState<QuizPage> {
     _watch = Stopwatch()..start();
     final limit = widget.config.timeLimitSec;
     if (limit != null) {
-      _secondsLeft = limit;
+      final snap = widget.config.resume;
+      _startedMs = snap?.startedMs ?? DateTime.now().millisecondsSinceEpoch;
+      _deadlineMs = snap?.deadlineMs ?? (_startedMs + limit * 1000);
+      if (snap != null) {
+        _index = snap.index.clamp(0, widget.config.questions.length - 1);
+        for (var i = 0; i < widget.config.questions.length; i++) {
+          final chosen = snap.answers[widget.config.questions[i].id];
+          if (chosen == null) continue;
+          final at = widget.config.questions[i].choices.indexOf(chosen);
+          if (at >= 0) _answers[i] = at;
+        }
+        _picked = _answers[_index];
+      }
+      _secondsLeft = _remaining();
+      if (widget.config.mode == QuizMode.exam) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _saveSnapshot());
+      }
+      if ((_secondsLeft ?? 1) <= 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
+      }
       _timer = Timer.periodic(const Duration(seconds: 1), (t) {
         if (!mounted) return;
-        setState(() => _secondsLeft = (_secondsLeft ?? 1) - 1);
+        setState(() => _secondsLeft = _remaining());
         if ((_secondsLeft ?? 1) <= 0) _finish();
       });
     }
+  }
+
+  int _startedMs = 0;
+  int _deadlineMs = 0;
+
+  int _remaining() =>
+      ((_deadlineMs - DateTime.now().millisecondsSinceEpoch) / 1000).ceil();
+
+  /// Saves the timed exam after every answer and page turn.
+  Future<void> _saveSnapshot() async {
+    if (config.mode != QuizMode.exam || config.timeLimitSec == null) return;
+    await ref.read(resumeStoreProvider).save(ExamSnapshot(
+          title: config.title,
+          categoryId: config.categoryId,
+          questionIds: [for (final q in config.questions) q.id],
+          index: _index,
+          answers: {
+            for (final e in _answers.entries)
+              config.questions[e.key].id:
+                  config.questions[e.key].choices[e.value],
+          },
+          deadlineMs: _deadlineMs,
+          limitSec: config.timeLimitSec!,
+          startedMs: _startedMs,
+        ));
   }
 
   @override
@@ -67,6 +113,7 @@ class _QuizPageState extends ConsumerState<QuizPage> {
       _picked = i;
       if (config.mode == QuizMode.exam) _answers[_index] = i;
     });
+    _saveSnapshot();
   }
 
   Future<void> _check() async {
@@ -99,6 +146,7 @@ class _QuizPageState extends ConsumerState<QuizPage> {
       _picked = config.mode == QuizMode.exam ? _answers[_index] : null;
       _checked = false;
     });
+    _saveSnapshot();
   }
 
   Future<void> _finish() async {
@@ -106,8 +154,13 @@ class _QuizPageState extends ConsumerState<QuizPage> {
     final outcome = QuizOutcome(
       config: config,
       answers: Map.of(_answers),
-      secondsUsed: _watch.elapsed.inSeconds,
+      secondsUsed: config.timeLimitSec != null
+          ? ((DateTime.now().millisecondsSinceEpoch - _startedMs) / 1000)
+              .round()
+              .clamp(0, config.timeLimitSec!)
+          : _watch.elapsed.inSeconds,
     );
+    await ref.read(resumeStoreProvider).clear();
     if (config.mode == QuizMode.exam) {
       // Exam answers only count toward stats once, at the end.
       final notifier = ref.read(progressProvider.notifier);
@@ -162,7 +215,10 @@ class _QuizPageState extends ConsumerState<QuizPage> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (await _confirmQuit() && context.mounted) context.pop();
+        if (await _confirmQuit() && context.mounted) {
+          await ref.read(resumeStoreProvider).clear();
+          if (context.mounted) context.pop();
+        }
       },
       child: Scaffold(
         appBar: AppBar(

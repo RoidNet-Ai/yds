@@ -1,4 +1,5 @@
 import '../../core/models/question.dart';
+import '../../core/plan/resume_store.dart';
 
 enum QuizMode { practice, exam }
 
@@ -11,6 +12,7 @@ class QuizConfig {
     this.categoryId = '',
     this.timeLimitSec,
     this.proOnly = false,
+    this.resume,
   });
 
   final String title;
@@ -23,6 +25,9 @@ class QuizConfig {
 
   /// Weak-area drills: free users see the paywall instead.
   final bool proOnly;
+
+  /// Set when an interrupted timed exam is being continued.
+  final ExamSnapshot? resume;
 }
 
 class QuizOutcome {

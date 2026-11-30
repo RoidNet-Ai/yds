@@ -68,7 +68,11 @@ class QuizCategory {
     required this.subtitle,
     required this.icon,
     this.endorsement = false,
+    this.weight = 0,
   });
+
+  /// Optional share of the exam (0 = unknown, topics weighted equally).
+  final double weight;
 
   final String id;
   final String title;
@@ -88,6 +92,7 @@ class QuizCategory {
       subtitle: json['subtitle'] as String,
       icon: json['icon'] as String? ?? 'school',
       endorsement: json['endorsement'] as bool? ?? false,
+      weight: (json['weight'] as num?)?.toDouble() ?? 0,
     );
   }
 }

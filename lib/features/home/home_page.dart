@@ -11,6 +11,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../plan/plan_page.dart';
 import '../quiz/session.dart';
 
 class HomePage extends ConsumerWidget {
@@ -37,6 +38,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(progressProvider);
+    final readiness = ref.watch(readinessProvider).value;
     final cats = ref.watch(categoriesProvider).value ?? const <QuizCategory>[];
     final allAsync = ref.watch(allQuestionsProvider);
     final total = allAsync.value?.length ?? 0;
@@ -148,6 +150,26 @@ class HomePage extends ConsumerWidget {
                           categoryId: 'daily',
                         ));
                   },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.event_note_outlined,
+                  label: context.tr('planTitle'),
+                  onTap: () => context.push('/plan'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _QuickAction(
+                  icon: Icons.menu_book_outlined,
+                  label: context.tr('glossaryTitle'),
+                  onTap: () => context.push('/glossary'),
                 ),
               ),
             ],

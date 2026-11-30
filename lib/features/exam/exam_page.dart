@@ -6,6 +6,9 @@ import '../../core/config/app_config.dart';
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
+import '../../core/plan/plan_state.dart';
+import '../../core/plan/resume_store.dart';
+import '../../core/state/app_state.dart';
 import '../quiz/session.dart';
 
 /// Exam simulator: timed sessions with no feedback until the end.
@@ -25,6 +28,8 @@ class ExamPage extends ConsumerWidget {
     final allAsync = ref.watch(allQuestionsProvider);
     final all = allAsync.value ?? const <Question>[];
 
+    ref.watch(progressProvider); // rebuild after a finished exam
+
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('examTitle'))),
       body: ListView(
@@ -36,6 +41,7 @@ class ExamPage extends ConsumerWidget {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
+          const _ResumeCard(),
           if (all.isNotEmpty)
             _ExamTile(
               title: context.tr('examAllMixed'),
@@ -119,6 +125,79 @@ class _ExamTile extends StatelessWidget {
         subtitle: Text('$countStr  ·  $minStr'),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// Offers to continue a timed exam that was interrupted (crash, kill or
+/// leaving the app). The saved copy is updated after every answer.
+class _ResumeCard extends ConsumerStatefulWidget {
+  const _ResumeCard();
+
+  @override
+  ConsumerState<_ResumeCard> createState() => _ResumeCardState();
+}
+
+class _ResumeCardState extends ConsumerState<_ResumeCard> {
+  Future<void> _resume(ExamSnapshot snap) async {
+    final repo = ref.read(questionRepositoryProvider);
+    final all = await repo.allQuestions();
+    final byId = {for (final q in all) q.id: q};
+    final qs = <Question>[];
+    for (final id in snap.questionIds) {
+      final q = byId[id];
+      if (q == null) {
+        await ref.read(resumeStoreProvider).clear();
+        if (mounted) setState(() {});
+        return;
+      }
+      qs.add(q);
+    }
+    if (!mounted) return;
+    await context.push('/quiz',
+        extra: QuizConfig(
+          title: snap.title,
+          questions: qs,
+          mode: QuizMode.exam,
+          categoryId: snap.categoryId,
+          timeLimitSec: snap.limitSec,
+          resume: snap,
+        ));
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final snap = ref.read(resumeStoreProvider).load();
+    if (snap == null) return const SizedBox.shrink();
+    final left = snap.secondsLeft();
+    final body = left <= 0
+        ? context.tr('examResumeTimeUp')
+        : context.tr('examResumeBody', {
+            'done': '${snap.answers.length}',
+            'total': '${snap.questionIds.length}',
+            'min': '${(left / 60).ceil()}'
+          });
+    return Card(
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: ListTile(
+        leading: const Icon(Icons.restore),
+        title: Text(context.tr('examResumeTitle')),
+        subtitle: Text(body),
+        trailing: Wrap(spacing: 4, children: [
+          TextButton(
+            onPressed: () async {
+              await ref.read(resumeStoreProvider).clear();
+              if (mounted) setState(() {});
+            },
+            child: Text(context.tr('examResumeDiscard')),
+          ),
+          FilledButton(
+            onPressed: () => _resume(snap),
+            child: Text(context.tr('examResumeBtn')),
+          ),
+        ]),
       ),
     );
   }

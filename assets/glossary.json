@@ -1,0 +1,146 @@
+[
+ {
+  "term": "Cause and effect",
+  "def": "A relation where one event leads to another; signal words include because, therefore and as a result.",
+  "termAr": "السبب والنتيجة",
+  "defAr": "علاقة يؤدي فيها حدث إلى آخر، ومن كلماتها because وtherefore وas a result."
+ },
+ {
+  "term": "Contrast",
+  "def": "A link that shows a difference; words such as however, whereas and although mark it.",
+  "termAr": "التضاد",
+  "defAr": "رابط يُظهر اختلافاً، وتدل عليه كلمات مثل however وwhereas وalthough."
+ },
+ {
+  "term": "Concession",
+  "def": "Accepting a point before giving the main idea, as in 'Although it was late, she stayed'.",
+  "termAr": "التنازل",
+  "defAr": "قبول نقطة قبل ذكر الفكرة الرئيسة مثل Although it was late, she stayed."
+ },
+ {
+  "term": "Passive voice",
+  "def": "A sentence form where the subject receives the action: 'The report was written.'",
+  "termAr": "المبني للمجهول",
+  "defAr": "صيغة يتلقى فيها الفاعل الفعل مثل The report was written."
+ },
+ {
+  "term": "Relative clause",
+  "def": "A clause that adds detail to a noun using who, which, that or whose.",
+  "termAr": "جملة الصلة",
+  "defAr": "جملة تضيف تفصيلاً إلى اسم باستخدام who أو which أو that أو whose."
+ },
+ {
+  "term": "Conditional",
+  "def": "An if-sentence; type 2 talks about unreal present situations, type 3 about unreal past ones.",
+  "termAr": "الجملة الشرطية",
+  "defAr": "جملة if؛ النوع 2 للحالات غير الواقعية في الحاضر والنوع 3 للماضي."
+ },
+ {
+  "term": "Reported speech",
+  "def": "Telling what someone said without the exact words; tenses usually shift back.",
+  "termAr": "الكلام المنقول",
+  "defAr": "نقل ما قاله شخص دون كلماته الحرفية وتتراجع الأزمنة غالباً."
+ },
+ {
+  "term": "Gerund",
+  "def": "A verb form ending in -ing that works as a noun: 'Reading helps.'",
+  "termAr": "اسم الفعل",
+  "defAr": "صيغة فعل تنتهي بـ ing وتعمل كاسم مثل Reading helps."
+ },
+ {
+  "term": "Infinitive",
+  "def": "The base verb with to, often showing purpose: 'He came to help.'",
+  "termAr": "المصدر",
+  "defAr": "الفعل الأساسي مع to ويدل غالباً على الغرض مثل He came to help."
+ },
+ {
+  "term": "Participle phrase",
+  "def": "A phrase starting with a verb form that describes a noun: 'Written in 1990, the book...'.",
+  "termAr": "عبارة اسم الفاعل أو المفعول",
+  "defAr": "عبارة تبدأ بصيغة فعل وتصف اسماً مثل Written in 1990, the book..."
+ },
+ {
+  "term": "Inversion",
+  "def": "Putting the verb or auxiliary before the subject, as in 'Never have I seen it'.",
+  "termAr": "القلب",
+  "defAr": "وضع الفعل أو المساعد قبل الفاعل مثل Never have I seen it."
+ },
+ {
+  "term": "Collocation",
+  "def": "Words that naturally go together, such as 'make a decision'.",
+  "termAr": "التلازم اللفظي",
+  "defAr": "كلمات تأتي معاً بشكل طبيعي مثل make a decision."
+ },
+ {
+  "term": "Phrasal verb",
+  "def": "A verb plus a particle with its own meaning, such as 'give up'.",
+  "termAr": "الفعل المركب",
+  "defAr": "فعل مع أداة له معنى خاص مثل give up."
+ },
+ {
+  "term": "Synonym",
+  "def": "A word with nearly the same meaning as another word.",
+  "termAr": "المرادف",
+  "defAr": "كلمة قريبة المعنى جداً من كلمة أخرى."
+ },
+ {
+  "term": "Antonym",
+  "def": "A word with the opposite meaning.",
+  "termAr": "المضاد",
+  "defAr": "كلمة ذات معنى معاكس."
+ },
+ {
+  "term": "Cohesion",
+  "def": "The links, such as pronouns and connectors, that tie sentences into a text.",
+  "termAr": "التماسك",
+  "defAr": "الروابط مثل الضمائر وأدوات الربط التي تصل الجمل في نص واحد."
+ },
+ {
+  "term": "Topic sentence",
+  "def": "The sentence that states the main idea of a paragraph.",
+  "termAr": "الجملة الرئيسة",
+  "defAr": "الجملة التي تذكر الفكرة الرئيسة للفقرة."
+ },
+ {
+  "term": "Paraphrase",
+  "def": "Saying the same meaning with different words and structure.",
+  "termAr": "إعادة الصياغة",
+  "defAr": "قول المعنى نفسه بكلمات وبنية مختلفة."
+ },
+ {
+  "term": "Inference",
+  "def": "A conclusion you draw from clues in the text instead of a direct statement.",
+  "termAr": "الاستنتاج",
+  "defAr": "خلاصة تصل إليها من إشارات في النص دون تصريح مباشر."
+ },
+ {
+  "term": "Reference word",
+  "def": "A pronoun or phrase such as 'this' or 'the latter' that points back to something.",
+  "termAr": "كلمة الإحالة",
+  "defAr": "ضمير أو عبارة مثل this أو the latter تشير إلى شيء سبق."
+ },
+ {
+  "term": "Tone",
+  "def": "The writer's attitude, such as critical, neutral or enthusiastic.",
+  "termAr": "النبرة",
+  "defAr": "موقف الكاتب مثل الناقد أو المحايد أو المتحمس."
+ },
+ {
+  "term": "Transition",
+  "def": "A word or phrase that moves the reader from one idea to the next.",
+  "termAr": "أداة الانتقال",
+  "defAr": "كلمة أو عبارة تنقل القارئ من فكرة إلى أخرى."
+ },
+ {
+  "term": "Modal verb",
+  "def": "A verb such as can, must or might that shows ability, duty or possibility.",
+  "termAr": "الفعل الناقص",
+  "defAr": "فعل مثل can أو must أو might يدل على القدرة أو الواجب أو الاحتمال."
+ },
+ {
+  "term": "Word form",
+  "def": "The noun, verb, adjective or adverb version of a word, such as decide, decision, decisive.",
+  "termAr": "صيغة الكلمة",
+  "defAr": "نسخة الكلمة كاسم أو فعل أو صفة أو ظرف مثل decide وdecision وdecisive."
+ }
+]
