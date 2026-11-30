@@ -125,7 +125,7 @@ void main() {
     });
     final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
 
-    final repo = QuestionRepository();
+    final repo = QuestionRepository(debugShuffleSeed: 42);
     final general = (await tester.runAsync(() => repo.questionsFor('vocab1')))!;
     final hazmat = (await tester.runAsync(() => repo.questionsFor('grammar')))!;
 
