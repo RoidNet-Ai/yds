@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -93,7 +92,7 @@ class HomePage extends ConsumerWidget {
                   Text(context.tr('homeOfBank',
                       {'done': '${progress.answeredCount}', 'total': '$total'})),
                   const SizedBox(height: 8),
-                  _PassChance(progress: progress, total: total),
+                  _PracticeAccuracy(progress: progress, total: total),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 16,
@@ -278,10 +277,10 @@ class _CategoryTile extends ConsumerWidget {
   }
 }
 
-/// Estimated chance of passing: logistic on accuracy around the 80% pass
-/// mark, scaled by how much of the bank was covered. Shown as an estimate.
-class _PassChance extends StatelessWidget {
-  const _PassChance({required this.progress, required this.total});
+/// The user's own practice accuracy over everything answered so far.
+/// Never a pass prediction or probability.
+class _PracticeAccuracy extends StatelessWidget {
+  const _PracticeAccuracy({required this.progress, required this.total});
   final ProgressData progress;
   final int total;
 
@@ -292,9 +291,7 @@ class _PassChance extends StatelessWidget {
           style: Theme.of(context).textTheme.bodyMedium);
     }
     final acc = progress.accuracy;
-    final p = 1 / (1 + math.exp(-(acc - AppConfig.passScore) * 12));
-    final coverage = math.min(1.0, progress.answeredCount / (total * 0.5));
-    final pct = math.min(99, (p * coverage * 100).round());
+    final pct = (acc * 100).round().clamp(0, 100);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
