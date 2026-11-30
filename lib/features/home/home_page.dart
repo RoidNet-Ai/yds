@@ -38,7 +38,6 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(progressProvider);
-    final readiness = ref.watch(readinessProvider).value;
     final cats = ref.watch(categoriesProvider).value ?? const <QuizCategory>[];
     final allAsync = ref.watch(allQuestionsProvider);
     final total = allAsync.value?.length ?? 0;
