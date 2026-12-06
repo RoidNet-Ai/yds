@@ -4,13 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ads/banner_ad_bar.dart';
-import '../../core/config/app_config.dart';
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
-import '../plan/plan_page.dart';
 import '../quiz/session.dart';
 
 class HomePage extends ConsumerWidget {
