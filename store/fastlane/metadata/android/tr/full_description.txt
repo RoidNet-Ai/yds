@@ -1,4 +1,4 @@
-YDS Kelime: YÖKDİL Vocabulary ile YDS, YÖKDİL ve YDT'ye hazırlan. 100 özgün soru; her sorunun açıklaması ve doğru kelimenin Türkçe anlamı var.
+YDS Kelime: YÖKDİL Vocabulary ile YDS, YÖKDİL ve YDT'ye hazırlan. 540 özgün soru; her sorunun açıklaması ve doğru kelimenin Türkçe anlamı var.
 
 İçerik:
 - Kelime: Temel — sıklık sıralı akademik kelimeler, özgün örnek cümlelerle
