@@ -8,3 +8,6 @@ YDS/YÖKDİL/YDT vocabulary + grammar prep — 100 original questions (vocab cor
 - Store parity: icons (flutter_launcher_icons), golden screenshots (`STORE_SHOTS=1 flutter test test/screenshot_test.dart --update-goldens`), fastlane metadata (android tr/en-US, ios tr/en-US), AdMob + RevenueCat keyless placeholders (pro_weekly/monthly/yearly/lifetime).
 - Gates: `flutter analyze` (0 issues), `flutter test` (green).
 - Not an official ÖSYM app; verify exam format at osym.gov.tr.
+
+## RevenueCat keys
+Public RevenueCat SDK keys (not secrets) are in `revenuecat.dart_defines.json`. Build with `flutter build ... --dart-define-from-file=revenuecat.dart_defines.json`; the code reads `RC_IOS_KEY` / `RC_ANDROID_KEY` via `String.fromEnvironment`. For CI, pass the same two values as dart-defines.
