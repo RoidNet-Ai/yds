@@ -10,7 +10,7 @@ void main() {
   final table = Strings.table;
   final appName = table['en']!['appName']!;
   final foreign = <String>[
-    'Polis Akademisi', 'YDS Kelime', 'ACT Prep', 'Accuplacer', 'TABC',
+    'Polis Akademisi', 'ACT Prep', 'Accuplacer', 'TABC',
     'MDCAT', 'IELTS', 'CPNS', 'RTO Exam', 'CDL', 'FMCSA',
   ].where((n) => !appName.contains(n) && !n.contains(appName)).toList();
   final ids = ((jsonDecode(File('assets/questions/manifest.json').readAsStringSync())
