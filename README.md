@@ -1,6 +1,6 @@
 # YDS Kelime (com.roidnet.yds)
 
-YDS/YÖKDİL/YDT vocabulary + grammar prep — 100 original questions (vocab core 40, vocab advanced 20, grammar 40), every explanation carries the Turkish meaning of the correct answer.
+YDS/YÖKDİL/YDT vocabulary + grammar prep: 540 original questions (13 vocabulary sets = 500, grammar = 40) plus a 24-entry glossary; every explanation carries the Turkish meaning of the correct answer.
 
 - Engine: quiz engine shared across RoidNet exam-prep apps (Flutter 3.50).
 - Content: `tools/content_*.py` -> `tools/build_bank.py` -> `assets/questions/*.json`. Original sentences only, no copied past-exam text.

@@ -14,3 +14,7 @@ Features:
 - Turkish and English interface; all data stays on your device, no account
 
 Note: this is not an official ÖSYM app and contains no copied past-exam texts. The exam format can change; verify current information at osym.gov.tr.
+
+Free and Pro: Core practice is free, with one full mock exam per day. Pro removes the daily mock limit and adds weak-area drills built from your mistakes. Pro is a weekly, monthly or yearly subscription, or a one-time lifetime purchase. Subscriptions renew automatically at the price shown in the store until you cancel in your store account settings. Prices are set by the store for your country.
+
+Contains ads (Google AdMob), which may use your device advertising ID.

@@ -14,3 +14,7 @@ YDS Kelime: YÖKDİL Vocabulary ile YDS, YÖKDİL ve YDT'ye hazırlan. 100 özg�
 - Türkçe ve İngilizce arayüz; tüm veriler cihazında, hesap gerekmez
 
 Not: Bu uygulama ÖSYM'nin resmi uygulaması değildir ve çıkmış sınav metinlerinden kopyalama içermez. Sınav formatı değişebilir; güncel bilgiyi osym.gov.tr adresinden doğrulayın.
+
+Ücretsiz ve Pro: Temel pratik ücretsizdir; günde bir tam deneme sınavı çözebilirsiniz. Pro, günlük deneme sınırını kaldırır ve hatalarınızdan oluşan zayıf alan çalışmalarını ekler. Pro; haftalık, aylık veya yıllık abonelik ya da tek seferlik ömür boyu satın alma olarak sunulur. Abonelikler, mağaza hesap ayarlarınızdan iptal edene kadar mağazada gösterilen fiyatla otomatik yenilenir. Fiyatları ülkenize göre mağaza belirler.
+
+Uygulama reklam içerir (Google AdMob); reklamlar cihazınızın reklam kimliğini kullanabilir.
