@@ -1,0 +1,57 @@
+name: Upload AAB to Play internal (draft)
+
+# Uploads the AAB from an existing GitHub release (built by android_release.yml)
+# to the Play internal track as a DRAFT release. Never publishes.
+# Secret: FIREBASE_SA_JSON is the roidnet-ci service account (shared Firebase+Play,
+# per-app permission granted in Play Console).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Build number of the GitHub release to upload (tag v1.0.0-<code>)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download AAB from GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(gh release list --repo ${{ github.repository }} --limit 50 --json tagName --jq '.[].tagName' | grep -E "\-${{ github.event.inputs.version_code }}$" | head -1)
+          test -n "$TAG" || { echo "no release tag for build ${{ github.event.inputs.version_code }}"; exit 1; }
+          echo "Using release tag $TAG"
+          gh release download "$TAG" --repo ${{ github.repository }} --pattern "*.aab" --dir aab
+          ls -la aab/
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Install fastlane
+        run: gem install fastlane --no-document
+
+      - name: Upload to Play internal track (draft)
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          printf '%s' "$PLAY_SA_JSON" > play-sa.json
+          fastlane supply \
+            --aab "$(ls aab/*.aab | head -1)" \
+            --package_name com.roidnet.yds \
+            --track internal \
+            --release_status draft \
+            --json_key play-sa.json \
+            --skip_upload_metadata false \
+            --skip_upload_images true \
+            --skip_upload_screenshots true \
+            --skip_upload_changelogs false
