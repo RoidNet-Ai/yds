@@ -6,29 +6,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-      - run: gem install fastlane --no-document
-      - name: Upload each locale separately
+      - run: pip install google-auth requests
+      - name: Upload listing text via Play API
         env:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
           printf '%s' "$PLAY_SA_JSON" > play-sa.json
-          src=fastlane/metadata/android
-          for d in $(ls $src); do
-            code=$d
-            [ "$d" = tr ] && code=tr-TR
-            [ "$d" = ar-SA ] && code=ar
-            rm -rf /tmp/meta && mkdir -p /tmp/meta/$code
-            cp -r $src/$d/. /tmp/meta/$code/
-            rm -rf /tmp/meta/$code/changelogs
-            if fastlane supply --package_name com.roidnet.yds --json_key play-sa.json \
-                 --metadata_path /tmp/meta --skip_upload_aab true --skip_upload_apk true \
-                 --skip_upload_images true --skip_upload_screenshots true \
-                 --skip_upload_changelogs true > /tmp/out.txt 2>&1; then
-              echo "LOCALE $code: ACCEPTED"
-            else
-              echo "LOCALE $code: REJECTED: $(grep -iE 'error|invalid|Google Api' /tmp/out.txt | head -2 | tr '\n' ' ')"
-            fi
-          done
+          python3 .github/play_listings.py com.roidnet.yds
