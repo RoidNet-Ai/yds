@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// [AppColors.wrong] or [AppColors.warning], which return a shade that
 /// meets WCAG AA (>= 4.5:1) against the current theme's surfaces.
 class AppColors {
-  static const Color seed = Color(0xFFB71C1C); // crimson
+  static const Color seed = Color(0xFF00838F); // teal
 
   // Light-theme shades: AA on surface (#F7F9FE) and cards.
   static const Color _correctLight = Color(0xFF1B7340); // 5.6:1 / 5.0:1
@@ -42,6 +42,8 @@ class AppTheme {
       brightness: brightness,
     );
     return ThemeData(
+      fontFamily: 'Lato',
+      fontFamilyFallback: const ['Almarai'],
       useMaterial3: true,
       colorScheme: scheme,
       cardTheme: CardThemeData(
