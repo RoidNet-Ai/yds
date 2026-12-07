@@ -1,0 +1,11 @@
+YDS ve YÖKDİL'e kelime ve gramerle hazırlan.
+
+✅ Seviyelere ayrılmış kelime setleri, örnek cümleler ve eş anlamlılar
+✅ Gramer soruları ve açıklamalar
+✅ Süreli deneme testleri
+✅ Öğrenilen ve tekrar edilecek kelimeler, istatistik
+✅ İnternet olmadan çalışır
+
+Ücretsiz kullanım mümkündür. Pro: tüm reklamları kaldır ve tüm içeriğin kilidini aç.
+
+İçerik özgündür; çıkmış sorular değildir. ÖSYM veya YÖK ile bağlantılı değildir.
