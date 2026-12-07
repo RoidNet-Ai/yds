@@ -27,7 +27,11 @@ class PlanPage extends ConsumerWidget {
   const PlanPage({super.key});
 
   Future<void> _applyReminder(
-      BuildContext context, WidgetRef ref, bool on, int goal) async {
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+    int goal,
+  ) async {
     final plan = ref.read(planProvider);
     final notifier = ref.read(planProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
@@ -47,11 +51,12 @@ class PlanPage extends ConsumerWidget {
       return;
     }
     final scheduled = await ReminderService.instance.schedule(
-        hour: plan.reminderHour,
-        minute: plan.reminderMinute,
-        title: title,
-        body: body,
-        channelName: channel);
+      hour: plan.reminderHour,
+      minute: plan.reminderMinute,
+      title: title,
+      body: body,
+      channelName: channel,
+    );
     if (!scheduled) {
       await notifier.setReminder(false);
       messenger.showSnackBar(SnackBar(content: Text(denied)));
@@ -70,7 +75,10 @@ class PlanPage extends ConsumerWidget {
     final days = plan.daysLeft();
     final mastered = progress.answeredCount - progress.missed.length;
     final goal = suggestedDailyGoal(
-        bankSize: total, mastered: mastered < 0 ? 0 : mastered, daysLeft: days);
+      bankSize: total,
+      mastered: mastered < 0 ? 0 : mastered,
+      daysLeft: days,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('planTitle'))),
@@ -83,105 +91,136 @@ class PlanPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.tr('planReadiness'),
-                      style: theme.textTheme.titleMedium),
+                  Text(
+                    context.tr('planReadiness'),
+                    style: theme.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
-                  Text('${readiness?.percent ?? 0}%',
-                      key: const Key('readiness_percent'),
-                      style: theme.textTheme.displaySmall),
+                  Text(
+                    '${readiness?.percent ?? 0}%',
+                    key: const Key('readiness_percent'),
+                    style: theme.textTheme.displaySmall,
+                  ),
                   const SizedBox(height: 4),
-                  Text(context.tr('planReadinessNote'),
-                      style: theme.textTheme.bodySmall),
+                  Text(
+                    context.tr('planReadinessNote'),
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
           Card(
-            child: Column(children: [
-              ListTile(
-                leading: const Icon(Icons.event),
-                title: Text(context.tr('planExamDate')),
-                subtitle: Text(plan.examDate == null
-                    ? context.tr('planNoDate')
-                    : context.tr('planDaysLeft', {'n': '${days ?? 0}'})),
-                trailing: Wrap(spacing: 4, children: [
-                  if (plan.examDate != null)
-                    IconButton(
-                      tooltip: context.tr('planClearDate'),
-                      icon: const Icon(Icons.close),
-                      onPressed: () =>
-                          ref.read(planProvider.notifier).setExamDate(null),
-                    ),
-                  FilledButton.tonal(
-                    onPressed: () async {
-                      final now = DateTime.now();
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: plan.examDate ??
-                            now.add(const Duration(days: 30)),
-                        firstDate: DateTime(now.year, now.month, now.day),
-                        lastDate: now.add(const Duration(days: 730)),
-                      );
-                      if (picked != null) {
-                        await ref.read(planProvider.notifier).setExamDate(picked);
-                      }
-                    },
-                    child: Text(context.tr('planPickDate')),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.event),
+                  title: Text(context.tr('planExamDate')),
+                  subtitle: Text(
+                    plan.examDate == null
+                        ? context.tr('planNoDate')
+                        : context.tr('planDaysLeft', {'n': '${days ?? 0}'}),
                   ),
-                ]),
-              ),
-              ListTile(
-                leading: const Icon(Icons.flag_outlined),
-                title: Text(context.tr('planSuggested', {'n': '$goal'})),
-                subtitle: Text(context.tr('planSuggestedNote',
-                    {'goal': '${progress.dailyGoal}'})),
-                trailing: TextButton(
-                  onPressed: () =>
-                      ref.read(progressProvider.notifier).setDailyGoal(goal),
-                  child: Text(context.tr('planUseGoal')),
+                  trailing: Wrap(
+                    spacing: 4,
+                    children: [
+                      if (plan.examDate != null)
+                        IconButton(
+                          tooltip: context.tr('planClearDate'),
+                          icon: const Icon(Icons.close),
+                          onPressed: () =>
+                              ref.read(planProvider.notifier).setExamDate(null),
+                        ),
+                      FilledButton.tonal(
+                        onPressed: () async {
+                          final now = DateTime.now();
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate:
+                                plan.examDate ??
+                                now.add(const Duration(days: 30)),
+                            firstDate: DateTime(now.year, now.month, now.day),
+                            lastDate: now.add(const Duration(days: 730)),
+                          );
+                          if (picked != null) {
+                            await ref
+                                .read(planProvider.notifier)
+                                .setExamDate(picked);
+                          }
+                        },
+                        child: Text(context.tr('planPickDate')),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ]),
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined),
+                  title: Text(context.tr('planSuggested', {'n': '$goal'})),
+                  subtitle: Text(
+                    context.tr('planSuggestedNote', {
+                      'goal': '${progress.dailyGoal}',
+                    }),
+                  ),
+                  trailing: TextButton(
+                    onPressed: () =>
+                        ref.read(progressProvider.notifier).setDailyGoal(goal),
+                    child: Text(context.tr('planUseGoal')),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Card(
-            child: Column(children: [
-              SwitchListTile(
-                key: const Key('reminder_switch'),
-                secondary: const Icon(Icons.notifications_outlined),
-                title: Text(context.tr('planReminder')),
-                subtitle: Text(context.tr('planReminderNote')),
-                value: plan.reminderOn,
-                onChanged: (v) => _applyReminder(context, ref, v, goal),
-              ),
-              if (plan.reminderOn)
-                ListTile(
-                  leading: const Icon(Icons.schedule),
-                  title: Text(MaterialLocalizations.of(context).formatTimeOfDay(
-                      TimeOfDay(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  key: const Key('reminder_switch'),
+                  secondary: const Icon(Icons.notifications_outlined),
+                  title: Text(context.tr('planReminder')),
+                  subtitle: Text(context.tr('planReminderNote')),
+                  value: plan.reminderOn,
+                  onChanged: (v) => _applyReminder(context, ref, v, goal),
+                ),
+                if (plan.reminderOn)
+                  ListTile(
+                    leading: const Icon(Icons.schedule),
+                    title: Text(
+                      MaterialLocalizations.of(context).formatTimeOfDay(
+                        TimeOfDay(
                           hour: plan.reminderHour,
-                          minute: plan.reminderMinute))),
-                  trailing: TextButton(
-                    onPressed: () async {
-                      final t = await showTimePicker(
+                          minute: plan.reminderMinute,
+                        ),
+                      ),
+                    ),
+                    trailing: TextButton(
+                      onPressed: () async {
+                        final t = await showTimePicker(
                           context: context,
                           initialTime: TimeOfDay(
-                              hour: plan.reminderHour,
-                              minute: plan.reminderMinute));
-                      if (t != null && context.mounted) {
-                        await ref
-                            .read(planProvider.notifier)
-                            .setReminder(true, hour: t.hour, minute: t.minute);
-                        if (context.mounted) {
-                          await _applyReminder(context, ref, true, goal);
+                            hour: plan.reminderHour,
+                            minute: plan.reminderMinute,
+                          ),
+                        );
+                        if (t != null && context.mounted) {
+                          await ref
+                              .read(planProvider.notifier)
+                              .setReminder(
+                                true,
+                                hour: t.hour,
+                                minute: t.minute,
+                              );
+                          if (context.mounted) {
+                            await _applyReminder(context, ref, true, goal);
+                          }
                         }
-                      }
-                    },
-                    child: Text(context.tr('planChangeTime')),
+                      },
+                      child: Text(context.tr('planChangeTime')),
+                    ),
                   ),
-                ),
-            ]),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Text(context.tr('planWeak'), style: theme.textTheme.titleMedium),
@@ -189,8 +228,7 @@ class PlanPage extends ConsumerWidget {
           if (readiness == null || readiness.weakest.isEmpty)
             Text(context.tr('planNoTopics'))
           else
-            for (final t in readiness.weakest.take(3))
-              _WeakTile(stat: t),
+            for (final t in readiness.weakest.take(3)) _WeakTile(stat: t),
           const SizedBox(height: 16),
           Text(context.tr('planTopics'), style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -216,24 +254,30 @@ class _WeakTile extends ConsumerWidget {
       child: ListTile(
         leading: const Icon(Icons.trending_up),
         title: Text(title),
-        subtitle: Text(context.tr('planTopicLine', {
-          'pct': '${(stat.score * 100).round()}',
-          'seen': '${stat.answered}',
-          'total': '${stat.bankSize}'
-        })),
+        subtitle: Text(
+          context.tr('planTopicLine', {
+            'pct': '${(stat.score * 100).round()}',
+            'seen': '${stat.answered}',
+            'total': '${stat.bankSize}',
+          }),
+        ),
         trailing: FilledButton.tonal(
           onPressed: () async {
             final qs = List<Question>.of(
-                await ref.read(questionRepositoryProvider).questionsFor(stat.categoryId))
-              ..shuffle();
+              await ref
+                  .read(questionRepositoryProvider)
+                  .questionsFor(stat.categoryId),
+            )..shuffle();
             if (!context.mounted) return;
-            context.push('/quiz',
-                extra: QuizConfig(
-                  title: title,
-                  questions: qs.take(15).toList(),
-                  mode: QuizMode.practice,
-                  categoryId: stat.categoryId,
-                ));
+            context.push(
+              '/quiz',
+              extra: QuizConfig(
+                title: title,
+                questions: qs.take(15).toList(),
+                mode: QuizMode.practice,
+                categoryId: stat.categoryId,
+              ),
+            );
           },
           child: Text(context.tr('planPractice')),
         ),
@@ -256,10 +300,12 @@ class _TopicBar extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Expanded(child: Text(title)),
-            Text('${(stat.score * 100).round()}%'),
-          ]),
+          Row(
+            children: [
+              Expanded(child: Text(title)),
+              Text('${(stat.score * 100).round()}%'),
+            ],
+          ),
           const SizedBox(height: 4),
           LinearProgressIndicator(
             value: stat.score,

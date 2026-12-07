@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,61 +56,37 @@ class HomePage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(context.tr('homeGreeting'),
-              style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(context.tr('homeReadiness'),
-                            style: Theme.of(context).textTheme.titleMedium),
-                      ),
-                      Text(
-                        total == 0
-                            ? '0%'
-                            : '${(progress.answeredCount / total * 100).round()}%',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: total == 0 ? 0 : progress.answeredCount / total,
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(context.tr('homeOfBank',
-                      {'done': '${progress.answeredCount}', 'total': '$total'})),
-                  const SizedBox(height: 8),
-                  _PracticeAccuracy(progress: progress, total: total),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 16,
-                    children: [
-                      Text(context.tr('homeDailyProgress', {
-                        'done': '${progress.todayCount}',
-                        'goal': '${progress.dailyGoal}'
-                      })),
-                      Text(context.tr('homeStreak', {'n': '${progress.streak}'})),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+          _Hero(
+            progress: progress,
+            total: total,
+            onContinue: () {
+              final id = cats.any((c) => c.id == progress.lastCategory)
+                  ? progress.lastCategory
+                  : (cats.isNotEmpty ? cats.first.id : '');
+              if (id.isEmpty) return;
+              final c = cats.firstWhere((c) => c.id == id);
+              final qs =
+                  ref.read(categoryQuestionsProvider(id)).value ??
+                  const <Question>[];
+              if (qs.isEmpty) return;
+              context.push(
+                '/quiz',
+                extra: QuizConfig(
+                  title: context.cat(c.id, c.title),
+                  questions: List.of(qs)..shuffle(),
+                  mode: QuizMode.practice,
+                  categoryId: c.id,
+                ),
+              );
+            },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: _QuickAction(
                   icon: Icons.timer_outlined,
+                  tint: const Color(0xFF00838F),
                   label: context.tr('homeQuickExam'),
                   onTap: () => context.push('/exam'),
                 ),
@@ -120,6 +95,7 @@ class HomePage extends ConsumerWidget {
               Expanded(
                 child: _QuickAction(
                   icon: Icons.replay_outlined,
+                  tint: const Color(0xFFE0603A),
                   label: context.tr('homeQuickMissed'),
                   onTap: () => context.push('/review'),
                 ),
@@ -128,23 +104,30 @@ class HomePage extends ConsumerWidget {
               Expanded(
                 child: _QuickAction(
                   icon: Icons.wb_sunny_outlined,
+                  tint: const Color(0xFFE0A100),
                   label: context.tr('homeQuickDaily'),
                   onTap: () {
                     final all = allAsync.value ?? const <Question>[];
                     if (all.isEmpty) return;
                     // Same question all day: index from the calendar date.
                     final now = DateTime.now();
-                    final day = DateTime(now.year, now.month, now.day)
-                            .millisecondsSinceEpoch ~/
+                    final day =
+                        DateTime(
+                          now.year,
+                          now.month,
+                          now.day,
+                        ).millisecondsSinceEpoch ~/
                         86400000;
                     final q = all[(day * 7919) % all.length];
-                    context.push('/quiz',
-                        extra: QuizConfig(
-                          title: context.tr('homeQuickDaily'),
-                          questions: [q],
-                          mode: QuizMode.practice,
-                          categoryId: 'daily',
-                        ));
+                    context.push(
+                      '/quiz',
+                      extra: QuizConfig(
+                        title: context.tr('homeQuickDaily'),
+                        questions: [q],
+                        mode: QuizMode.practice,
+                        categoryId: 'daily',
+                      ),
+                    );
                   },
                 ),
               ),
@@ -156,6 +139,7 @@ class HomePage extends ConsumerWidget {
               Expanded(
                 child: _QuickAction(
                   icon: Icons.event_note_outlined,
+                  tint: const Color(0xFF6A5ACD),
                   label: context.tr('planTitle'),
                   onTap: () => context.push('/plan'),
                 ),
@@ -164,6 +148,7 @@ class HomePage extends ConsumerWidget {
               Expanded(
                 child: _QuickAction(
                   icon: Icons.menu_book_outlined,
+                  tint: const Color(0xFF2E9E5B),
                   label: context.tr('glossaryTitle'),
                   onTap: () => context.push('/glossary'),
                 ),
@@ -171,10 +156,15 @@ class HomePage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Text(context.tr('homeCategories'),
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            context.tr('homeCategories'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
-          for (final c in cats) _CategoryTile(category: c, icons: _icons),
+          for (final c in cats) ...[
+            _CategoryTile(category: c, icons: _icons),
+            const SizedBox(height: 8),
+          ],
         ],
       ),
     );
@@ -182,30 +172,163 @@ class HomePage extends ConsumerWidget {
 }
 
 class _QuickAction extends StatelessWidget {
-  const _QuickAction(
-      {required this.icon, required this.label, required this.onTap});
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    required this.tint,
+  });
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           child: Column(
             children: [
-              Icon(icon, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 6),
-              Text(label,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelLarge),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: tint, size: 24),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.progress,
+    required this.total,
+    required this.onContinue,
+  });
+  final ProgressData progress;
+  final int total;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final frac = total == 0
+        ? 0.0
+        : (progress.answeredCount / total).clamp(0.0, 1.0);
+    final pct = (frac * 100).round();
+    final t = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.heroA, AppColors.heroB],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 92,
+                height: 92,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: frac,
+                        strokeWidth: 9,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: Colors.white24,
+                        color: AppColors.gold,
+                      ),
+                    ),
+                    Text(
+                      '$pct%',
+                      style: t.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr('homeReadiness'),
+                      style: t.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.tr('homeOfBank', {
+                        'done': '${progress.answeredCount}',
+                        'total': '$total',
+                      }),
+                      style: t.bodyMedium?.copyWith(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${context.tr('homeDailyProgress', {'done': '${progress.todayCount}', 'goal': '${progress.dailyGoal}'})}  ·  ${context.tr('homeStreak', {'n': '${progress.streak}'})}',
+                      style: t.bodySmall?.copyWith(color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.heroA,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: onContinue,
+              icon: const Icon(Icons.play_arrow_rounded, size: 26),
+              label: Text(
+                context.tr('homeContinue'),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -221,17 +344,33 @@ class _CategoryTile extends ConsumerWidget {
     final questions =
         ref.watch(categoryQuestionsProvider(category.id)).value ?? const [];
     final progress = ref.watch(progressProvider);
-    final answered =
-        questions.where((q) => progress.attempts.containsKey(q.id)).length;
+    final answered = questions
+        .where((q) => progress.attempts.containsKey(q.id))
+        .length;
     final empty = questions.isEmpty;
     final allSample = questions.isNotEmpty && questions.every((q) => q.sample);
 
     return Card(
       child: ListTile(
-        leading: Icon(icons[category.icon] ?? Icons.school,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color:
+                (empty
+                        ? Theme.of(context).disabledColor
+                        : Theme.of(context).colorScheme.primary)
+                    .withValues(alpha: 0.13),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(
+            icons[category.icon] ?? Icons.school,
             color: empty
                 ? Theme.of(context).disabledColor
-                : Theme.of(context).colorScheme.primary),
+                : Theme.of(context).colorScheme.primary,
+          ),
+        ),
         title: Row(
           children: [
             Flexible(child: Text(context.cat(category.id, category.title))),
@@ -244,18 +383,21 @@ class _CategoryTile extends ConsumerWidget {
             ],
           ],
         ),
-        subtitle: Text(empty
-            ? context.tr('comingSoon')
-            : context.tr('questionsCount', {'n': '${questions.length}'}) +
-                (answered > 0
-                    ? '  ·  ${context.tr('doneN', {'n': '$answered'})}'
-                    : '')),
+        subtitle: Text(
+          empty
+              ? context.tr('comingSoon')
+              : context.tr('questionsCount', {'n': '${questions.length}'}) +
+                    (answered > 0
+                        ? '  ·  ${context.tr('doneN', {'n': '$answered'})}'
+                        : ''),
+        ),
         trailing: empty
             ? null
             : _AccuracyBadge(questions: questions, progress: progress),
         onTap: empty
-            ? () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(context.tr('emptyCategoryBody'))))
+            ? () => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(context.tr('emptyCategoryBody'))),
+              )
             : () {
                 ref
                     .read(progressProvider.notifier)
@@ -271,41 +413,6 @@ class _CategoryTile extends ConsumerWidget {
                 );
               },
       ),
-    );
-  }
-}
-
-/// The user's own practice accuracy over everything answered so far.
-/// Never a pass prediction or probability.
-class _PracticeAccuracy extends StatelessWidget {
-  const _PracticeAccuracy({required this.progress, required this.total});
-  final ProgressData progress;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    if (progress.answeredCount < 20 || total == 0) {
-      return Text(context.tr('homePassChanceNeed'),
-          style: Theme.of(context).textTheme.bodyMedium);
-    }
-    final acc = progress.accuracy;
-    final pct = (acc * 100).round().clamp(0, 100);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(context.tr('homePassChance'),
-                  style: Theme.of(context).textTheme.titleSmall),
-            ),
-            Text('$pct%', style: Theme.of(context).textTheme.titleMedium),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(context.tr('homePassChanceNote'),
-            style: Theme.of(context).textTheme.bodySmall),
-      ],
     );
   }
 }
@@ -344,8 +451,10 @@ class _AccuracyBadge extends StatelessWidget {
       children: [
         Icon(icon, size: 18, color: color),
         const SizedBox(width: 4),
-        Text('$pct%',
-            style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+        Text(
+          '$pct%',
+          style: TextStyle(fontWeight: FontWeight.bold, color: color),
+        ),
         const Icon(Icons.chevron_right),
       ],
     );

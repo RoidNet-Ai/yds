@@ -87,13 +87,17 @@ Readiness computeReadiness({
   var value = practice;
   if (progress.exams.isNotEmpty) {
     final last = progress.exams.reversed.take(3).toList();
-    final avg = last
+    final avg =
+        last
             .map((e) => e.total == 0 ? 0.0 : e.correct / e.total)
             .reduce((a, b) => a + b) /
         last.length;
     value = 0.7 * practice + 0.3 * avg;
   }
-  return Readiness(topics: topics, percent: (value * 100).round().clamp(0, 100));
+  return Readiness(
+    topics: topics,
+    percent: (value * 100).round().clamp(0, 100),
+  );
 }
 
 /// Suggested questions per day to get through the not-yet-mastered part of

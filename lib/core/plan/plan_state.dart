@@ -32,17 +32,17 @@ class PlanData {
     return diff < 0 ? 0 : diff;
   }
 
-  PlanData copyWith(
-          {String? examDateIso,
-          bool? reminderOn,
-          int? reminderHour,
-          int? reminderMinute}) =>
-      PlanData(
-        examDateIso: examDateIso ?? this.examDateIso,
-        reminderOn: reminderOn ?? this.reminderOn,
-        reminderHour: reminderHour ?? this.reminderHour,
-        reminderMinute: reminderMinute ?? this.reminderMinute,
-      );
+  PlanData copyWith({
+    String? examDateIso,
+    bool? reminderOn,
+    int? reminderHour,
+    int? reminderMinute,
+  }) => PlanData(
+    examDateIso: examDateIso ?? this.examDateIso,
+    reminderOn: reminderOn ?? this.reminderOn,
+    reminderHour: reminderHour ?? this.reminderHour,
+    reminderMinute: reminderMinute ?? this.reminderMinute,
+  );
 }
 
 class PlanNotifier extends Notifier<PlanData> {
@@ -69,7 +69,8 @@ class PlanNotifier extends Notifier<PlanData> {
   Future<void> setExamDate(DateTime? d) async {
     String iso = '';
     if (d != null) {
-      iso = '${d.year.toString().padLeft(4, '0')}-'
+      iso =
+          '${d.year.toString().padLeft(4, '0')}-'
           '${d.month.toString().padLeft(2, '0')}-'
           '${d.day.toString().padLeft(2, '0')}';
     }
@@ -79,13 +80,16 @@ class PlanNotifier extends Notifier<PlanData> {
 
   Future<void> setReminder(bool on, {int? hour, int? minute}) async {
     state = state.copyWith(
-        reminderOn: on, reminderHour: hour, reminderMinute: minute);
+      reminderOn: on,
+      reminderHour: hour,
+      reminderMinute: minute,
+    );
     await _save();
   }
 }
 
-final planProvider =
-    NotifierProvider<PlanNotifier, PlanData>(PlanNotifier.new);
+final planProvider = NotifierProvider<PlanNotifier, PlanData>(PlanNotifier.new);
 
-final resumeStoreProvider =
-    Provider<ResumeStore>((ref) => ResumeStore(ref.watch(prefsProvider)));
+final resumeStoreProvider = Provider<ResumeStore>(
+  (ref) => ResumeStore(ref.watch(prefsProvider)),
+);

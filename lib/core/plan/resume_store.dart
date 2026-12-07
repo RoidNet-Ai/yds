@@ -37,15 +37,15 @@ class ExamSnapshot {
   }
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'categoryId': categoryId,
-        'ids': questionIds,
-        'index': index,
-        'answers': answers,
-        'deadlineMs': deadlineMs,
-        'limitSec': limitSec,
-        'startedMs': startedMs,
-      };
+    'title': title,
+    'categoryId': categoryId,
+    'ids': questionIds,
+    'index': index,
+    'answers': answers,
+    'deadlineMs': deadlineMs,
+    'limitSec': limitSec,
+    'startedMs': startedMs,
+  };
 
   static ExamSnapshot? fromJson(Map<String, dynamic> j) {
     try {
@@ -54,8 +54,9 @@ class ExamSnapshot {
         categoryId: j['categoryId'] as String,
         questionIds: (j['ids'] as List<dynamic>).cast<String>(),
         index: j['index'] as int,
-        answers: (j['answers'] as Map<String, dynamic>)
-            .map((k, v) => MapEntry(k, v as String)),
+        answers: (j['answers'] as Map<String, dynamic>).map(
+          (k, v) => MapEntry(k, v as String),
+        ),
         deadlineMs: j['deadlineMs'] as int,
         limitSec: j['limitSec'] as int,
         startedMs: j['startedMs'] as int,

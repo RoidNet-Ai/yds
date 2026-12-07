@@ -32,6 +32,14 @@ Future<void> _loadFonts() async {
     ..addFont(b('test/fonts/Roboto-Medium.ttf'))
     ..addFont(b('test/fonts/Roboto-Bold.ttf'));
   await roboto.load();
+  final lato = FontLoader('Lato')
+    ..addFont(b('assets/fonts/lato/Lato-Regular.ttf'))
+    ..addFont(b('assets/fonts/lato/Lato-Bold.ttf'));
+  await lato.load();
+  final almarai = FontLoader('Almarai')
+    ..addFont(b('assets/fonts/almarai/Almarai-Regular.ttf'))
+    ..addFont(b('assets/fonts/almarai/Almarai-Bold.ttf'));
+  await almarai.load();
   final naskh = FontLoader('NotoNaskh')
     ..addFont(b('test/fonts/NotoNaskhArabic-Regular.ttf'))
     ..addFont(b('test/fonts/NotoNaskhArabic-Bold.ttf'));
@@ -68,7 +76,7 @@ Future<void> _pumpScreen(
         debugShowCheckedModeBanner: false,
         theme: _withArabic(AppTheme.build(_bright)),
         locale: Locale(_lang),
-        supportedLocales: const [Locale('tr'), Locale('en')],
+        supportedLocales: const [Locale('tr'), Locale('en'), Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: child,
       ),
@@ -147,7 +155,7 @@ void main() {
     await _pumpScreen(tester, const HomePage(), prefs);
     await _pumpScreen(tester, const HomePage(), prefs);
 
-    for (final lang in ['tr', 'en']) {
+    for (final lang in ['tr', 'en', 'ar']) {
       _lang = lang;
       _bright = Brightness.light;
       await _pumpScreen(tester, const HomePage(), prefs);

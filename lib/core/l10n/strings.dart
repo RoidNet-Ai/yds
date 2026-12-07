@@ -10,7 +10,8 @@ class Strings {
       Strings(Localizations.localeOf(context).languageCode);
 
   String t(String key, [Map<String, String> args = const {}]) {
-    var value = (_table[code] ?? _table['en']!)[key] ?? _table['en']![key] ?? key;
+    var value =
+        (_table[code] ?? _table['en']!)[key] ?? _table['en']![key] ?? key;
     args.forEach((k, v) => value = value.replaceAll('{$k}', v));
     return value;
   }
@@ -33,8 +34,10 @@ class Strings {
       'planSuggestedNote': 'Current goal: {goal}',
       'planUseGoal': 'Use',
       'planReminder': 'Daily reminder',
-      'planReminderNote': 'One notification a day. You can turn it off any time.',
-      'planReminderDenied': 'Notifications are not allowed, so no reminder was set.',
+      'planReminderNote':
+          'One notification a day. You can turn it off any time.',
+      'planReminderDenied':
+          'Notifications are not allowed, so no reminder was set.',
       'planReminderBody': "Time to study. Today's goal: {n} questions.",
       'planReminderChannel': 'Study reminder',
       'planChangeTime': 'Change time',
@@ -116,7 +119,8 @@ class Strings {
       'homeStreak': '{n}-day streak',
       'keepGoing': 'Keep going',
       'langSystem': 'Device language',
-      'legalOneOff': 'One-time payment charged to your store account. It does not renew.',
+      'legalOneOff':
+          'One-time payment charged to your store account. It does not renew.',
       'legalSub': 'Weekly, monthly and yearly plans renew automatically at the price shown until you cancel. Payment is charged to your store account. If it includes a free trial, you are charged when the trial ends unless you cancel before. The store shows the trial length and the charge date before you confirm. Manage or cancel any time in your store account settings.',
       'nextQuestion': 'Next',
       'ok': 'OK',
@@ -143,7 +147,8 @@ class Strings {
       'plan_pro_monthly': 'Monthly',
       'plan_pro_weekly': 'Weekly',
       'plan_pro_yearly': 'Yearly',
-      'plansUnavailable': 'Plans could not be loaded. Check your connection and try again.',
+      'plansUnavailable':
+          'Plans could not be loaded. Check your connection and try again.',
       'practiceAll': 'All questions',
       'practiceMissed': 'Previously missed',
       'practiceStart': 'Start practice',
@@ -153,7 +158,8 @@ class Strings {
       'pressBackAgain': 'Press back again to exit',
       'proActive': 'Pro is active',
       'proUpgrade': 'Upgrade to Pro',
-      'purchaseFailed': 'The purchase did not go through. You have not been charged.',
+      'purchaseFailed':
+          'The purchase did not go through. You have not been charged.',
       'questionOf': 'Question {current} of {total}',
       'questionsCount': '{n} questions',
       'questionsEnglishNote': 'Questions are in English, like the real exam. Explanations include the Turkish meaning.',
@@ -181,7 +187,8 @@ class Strings {
       'retry': 'Try again',
       'reviewBookmarks': 'Bookmarked',
       'reviewCleared': 'Removed from missed after two correct answers in a row',
-      'reviewEmptyBookmarks': 'No bookmarks yet. Tap the bookmark icon on any question.',
+      'reviewEmptyBookmarks':
+          'No bookmarks yet. Tap the bookmark icon on any question.',
       'reviewEmptyMissed': 'No missed questions. Nice work.',
       'reviewMissed': 'Missed questions',
       'sampleTag': 'Sample',
@@ -196,18 +203,21 @@ class Strings {
       'settingsPrivacyBody': 'Questions, answers and progress are stored on your phone and are not uploaded. No account is needed. The app shows ads through Google AdMob, which may use device identifiers and, where you allow it, personalized ads. In some regions you can change your ad choices when asked. Purchases are handled by the app store and RevenueCat; we do not see your payment details.',
       'settingsRate': 'Rate the app',
       'settingsReset': 'Reset all progress',
-      'settingsResetConfirm': 'This deletes every answer, streak and exam result. Sure?',
+      'settingsResetConfirm':
+          'This deletes every answer, streak and exam result. Sure?',
       'settingsResetYes': 'Reset everything',
       'settingsShare': 'Share this app',
       'settingsTheme': 'Theme',
       'settingsTitle': 'Settings',
-      'skdSimSub': 'Passing grades: TWK 65 · TIU 80 · TKP 166 (KepmenPANRB 674/2026)',
+      'skdSimSub':
+          'Passing grades: TWK 65 · TIU 80 · TKP 166 (KepmenPANRB 674/2026)',
       'skdSimTitle': 'Official CAT SKD Simulation',
       'smartChallenge': 'Challenge',
       'smartChallengeBadge': 'Challenge badge earned: 90%+ twice',
       'smartChallengeSub': '20 timed questions from your weak spots',
       'smartDiagnostic': 'Diagnostic test',
-      'smartDiagnosticSub': '30 mixed questions, timed, no feedback until the end',
+      'smartDiagnosticSub':
+          '30 mixed questions, timed, no feedback until the end',
       'smartEmpty': 'Nothing here yet. Answer some questions first.',
       'smartHard': 'Hard questions',
       'smartHardSub': 'Questions you get wrong most often',
@@ -279,7 +289,8 @@ class Strings {
       'planUseGoal': 'Kullan',
       'planReminder': 'Günlük hatırlatma',
       'planReminderNote': 'Günde bir bildirim. İstediğin zaman kapatabilirsin.',
-      'planReminderDenied': 'Bildirimlere izin verilmedi, bu yüzden hatırlatma kurulmadı.',
+      'planReminderDenied':
+          'Bildirimlere izin verilmedi, bu yüzden hatırlatma kurulmadı.',
       'planReminderBody': 'Çalışma zamanı. Bugünkü hedef: {n} soru.',
       'planReminderChannel': 'Çalışma hatırlatması',
       'planChangeTime': 'Saati değiştir',
@@ -306,7 +317,8 @@ class Strings {
       'tabSettings': 'Ayarlar',
       'pressBackAgain': 'Çıkmak için tekrar geri basın',
       'onboardingTitle': 'Hangi sınava hazırlanıyorsun?',
-      'onboardingSubtitle': 'En çok önem verdiğin bölümü seç. Çalışma planın ona göre sıralanır.',
+      'onboardingSubtitle':
+          'En çok önem verdiğin bölümü seç. Çalışma planın ona göre sıralanır.',
       'onboardingClass': 'Odak bölümü',
       'onboardingEndorsements': 'Konular',
       'onboardingDone': 'Planımı oluştur',
@@ -345,7 +357,8 @@ class Strings {
       'smartSaved': 'Kaydedilenler',
       'smartSavedSub': 'Yer imlerin',
       'smartDiagnostic': 'Seviye testi',
-      'smartDiagnosticSub': '30 karışık soru, süreli, sonuna kadar geri bildirim yok',
+      'smartDiagnosticSub':
+          '30 karışık soru, süreli, sonuna kadar geri bildirim yok',
       'smartEmpty': 'Henüz bir şey yok. Önce birkaç soru çöz.',
       'homePassChance': 'Kendi çalışma doğruluğun',
       'homePassChanceNeed': 'Doğruluğunu görmek için 20 soru çöz',
@@ -388,7 +401,8 @@ class Strings {
       'reviewBookmarks': 'Yer imleri',
       'reviewEmptyMissed': 'Yanlış soru yok. Harika.',
       'reviewEmptyBookmarks': 'Henüz yer imi yok. Sorudaki simgeye dokun.',
-      'reviewCleared': 'Üst üste iki doğrudan sonra yanlış listesinden çıkarılır',
+      'reviewCleared':
+          'Üst üste iki doğrudan sonra yanlış listesinden çıkarılır',
       'searchHint': 'Soru, konu, kural ara...',
       'searchEmpty': 'Sonuç yok. Başka bir kelime dene.',
       'statsTitle': 'İstatistiklerin',
@@ -409,7 +423,8 @@ class Strings {
       'settingsDailyGoal': 'Günlük hedef',
       'settingsDailyGoalSub': 'Günde {n} soru',
       'settingsReset': 'Tüm ilerlemeyi sıfırla',
-      'settingsResetConfirm': 'Tüm cevaplar, seriler ve sınav sonuçları silinir. Emin misin?',
+      'settingsResetConfirm':
+          'Tüm cevaplar, seriler ve sınav sonuçları silinir. Emin misin?',
       'settingsResetYes': 'Hepsini sıfırla',
       'cancel': 'Vazgeç',
       'settingsShare': 'Uygulamayı paylaş',
@@ -427,7 +442,8 @@ class Strings {
       'ok': 'Tamam',
       'done': 'Bitti',
       'seeAll': 'Tümünü gör',
-      'emptyCategoryBody': 'Bu konunun soruları yazılıyor, güncellemeyle gelecek.',
+      'emptyCategoryBody':
+          'Bu konunun soruları yazılıyor, güncellemeyle gelecek.',
       'close': 'Kapat',
       'back': 'Geri',
       'continue': 'Devam',
@@ -450,7 +466,8 @@ class Strings {
       'paywallB2': 'Yanlışlarından üretilen zayıf nokta antrenmanı',
       'paywallB3': 'Tüm Pro özellikler tek planda',
       'paywallB4': 'Her şey çevrimdışı çalışır',
-      'plansUnavailable': 'Planlar yüklenemedi. Bağlantını kontrol edip tekrar dene.',
+      'plansUnavailable':
+          'Planlar yüklenemedi. Bağlantını kontrol edip tekrar dene.',
       'perWeek': 'Haftada {price}',
       'perMonth': 'Ayda {price}',
       'plan_pro_weekly': 'Haftalık',
@@ -478,7 +495,8 @@ class Strings {
       'paywallTitle': 'Sınavın için her şeyin kilidini aç',
       'translatedNote': 'Uygulama ve açıklamalar çevrilmiştir. Sorular ve şıklar, gerçek sınavdaki gibi İngilizce kalır.',
       'skdSimTitle': 'Resmi CAT SKD Denemesi',
-      'skdSimSub': 'Taban puanlar: TWK 65 · TIU 80 · TKP 166 (KepmenPANRB 674/2026)',
+      'skdSimSub':
+          'Taban puanlar: TWK 65 · TIU 80 · TKP 166 (KepmenPANRB 674/2026)',
       'classA': 'Kelime',
       'classADesc': 'Sıklık sıralı akademik kelime desteleri',
       'classB': 'Dilbilgisi',
@@ -585,7 +603,8 @@ class Strings {
       'examTitle': 'محاكي الاختبار',
       'explanation': 'الشرح',
       'finishQuiz': 'إنهاء',
-      'goalPlan': '{n} سؤالًا يوميًا تغطي كل الأسئلة ({total}) في نحو {days} يومًا.',
+      'goalPlan':
+          '{n} سؤالًا يوميًا تغطي كل الأسئلة ({total}) في نحو {days} يومًا.',
       'goalSub': 'عادة يومية صغيرة أفضل من الحشو في اللحظة الأخيرة.',
       'goalTitle': 'اختر هدفًا يوميًا',
       'homeCategories': 'ادرس حسب الفئة',
@@ -613,7 +632,8 @@ class Strings {
       'onboardingClass': 'القسم المركّز عليه',
       'onboardingDone': 'أنشئ خطتي',
       'onboardingEndorsements': 'التزكيات',
-      'onboardingSubtitle': 'اختر القسم الذي تريد التركيز عليه. سنرتب خطة دراستك حوله.',
+      'onboardingSubtitle':
+          'اختر القسم الذي تريد التركيز عليه. سنرتب خطة دراستك حوله.',
       'onboardingTitle': 'لأي شيء تستعد؟',
       'paywallB1': 'اختبارات تجريبية كاملة غير محدودة',
       'paywallB2': 'تدريبات على نقاط الضعف مبنية على أخطائك',
@@ -652,7 +672,8 @@ class Strings {
       'readAloud': 'قراءة بصوت عالٍ (\u2066Pro\u2069)',
       'reminderAt': 'كل يوم الساعة {t}',
       'reminderBody': 'بضعة أسئلة \u2066YDS\u2069 اليوم تحافظ على سلسلتك.',
-      'reminderDenied': 'الإشعارات محظورة. اسمح بها من إعدادات النظام لاستخدام التذكيرات.',
+      'reminderDenied':
+          'الإشعارات محظورة. اسمح بها من إعدادات النظام لاستخدام التذكيرات.',
       'reminderOff': 'متوقف',
       'reminderSetting': 'تذكير يومي بالدراسة',
       'reminderTitle': 'حان وقت الدراسة',
@@ -671,7 +692,8 @@ class Strings {
       'retry': 'أعد المحاولة',
       'reviewBookmarks': 'المحفوظة',
       'reviewCleared': 'يُزال من الأخطاء بعد إجابتين صحيحتين متتاليتين',
-      'reviewEmptyBookmarks': 'لا توجد محفوظات بعد. المس أيقونة الحفظ على أي سؤال.',
+      'reviewEmptyBookmarks':
+          'لا توجد محفوظات بعد. المس أيقونة الحفظ على أي سؤال.',
       'reviewEmptyMissed': 'لا توجد أسئلة خاطئة. أحسنت.',
       'reviewMissed': 'الأسئلة الخاطئة',
       'sampleTag': 'عيّنة',
@@ -686,7 +708,8 @@ class Strings {
       'settingsPrivacyBody': 'تُحفظ الأسئلة والإجابات والتقدّم على هاتفك ولا تُرفع. لا حاجة إلى حساب. يعرض التطبيق إعلانات عبر \u2066Google\u2069 \u2066AdMob\u2069، وقد يستخدم معرّفات الجهاز وإعلانات مخصصة إذا سمحت بذلك. في بعض المناطق يمكنك تغيير خيارات الإعلانات عند السؤال عنها. تتم المشتريات عبر المتجر و\u2066RevenueCat\u2069؛ ولا نرى بيانات الدفع.',
       'settingsRate': 'قيّم التطبيق',
       'settingsReset': 'مسح كل التقدّم',
-      'settingsResetConfirm': 'سيحذف هذا كل إجابة وسلسلة ونتيجة اختبار. هل أنت متأكد؟',
+      'settingsResetConfirm':
+          'سيحذف هذا كل إجابة وسلسلة ونتيجة اختبار. هل أنت متأكد؟',
       'settingsResetYes': 'امسح كل شيء',
       'settingsShare': 'شارك هذا التطبيق',
       'settingsTheme': 'المظهر',
@@ -697,7 +720,8 @@ class Strings {
       'smartChallengeBadge': 'نلت شارة التحدي: 90% أو أكثر مرتين',
       'smartChallengeSub': '20 سؤالًا مؤقتًا من نقاط ضعفك',
       'smartDiagnostic': 'اختبار تشخيصي',
-      'smartDiagnosticSub': '30 سؤالًا مختلطًا، مؤقتة، دون تغذية راجعة حتى النهاية',
+      'smartDiagnosticSub':
+          '30 سؤالًا مختلطًا، مؤقتة، دون تغذية راجعة حتى النهاية',
       'smartEmpty': 'لا يوجد شيء هنا بعد. أجب عن بعض الأسئلة أولًا.',
       'smartHard': 'الأسئلة الصعبة',
       'smartHardSub': 'الأسئلة التي تخطئ فيها أكثر',

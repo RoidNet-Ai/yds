@@ -9,7 +9,7 @@ import '../models/question.dart';
 /// Loads the offline question bank from bundled JSON assets.
 class QuestionRepository {
   QuestionRepository({int? debugShuffleSeed})
-      : _rng = debugShuffleSeed == null ? Random() : Random(debugShuffleSeed);
+    : _rng = debugShuffleSeed == null ? Random() : Random(debugShuffleSeed);
 
   static const String _manifestPath = 'assets/questions/manifest.json';
   static String _categoryPath(String id) => 'assets/questions/$id.json';
@@ -67,17 +67,18 @@ class QuestionRepository {
     return out;
   }
 
-  Future<int> totalCount() async =>
-      (await allQuestions()).length;
+  Future<int> totalCount() async => (await allQuestions()).length;
 
   Future<List<Question>> search(String query) async {
     final q = query.trim().toLowerCase();
     if (q.length < 2) return const [];
     return (await allQuestions())
-        .where((x) =>
-            x.question.toLowerCase().contains(q) ||
-            x.choices.any((c) => c.toLowerCase().contains(q)) ||
-            x.explanation.toLowerCase().contains(q))
+        .where(
+          (x) =>
+              x.question.toLowerCase().contains(q) ||
+              x.choices.any((c) => c.toLowerCase().contains(q)) ||
+              x.explanation.toLowerCase().contains(q),
+        )
         .toList();
   }
 }
@@ -90,8 +91,7 @@ final categoriesProvider = FutureProvider<List<QuizCategory>>(
   (ref) => ref.watch(questionRepositoryProvider).categories(),
 );
 
-final categoryQuestionsProvider =
-    FutureProvider.family<List<Question>, String>(
+final categoryQuestionsProvider = FutureProvider.family<List<Question>, String>(
   (ref, id) => ref.watch(questionRepositoryProvider).questionsFor(id),
 );
 

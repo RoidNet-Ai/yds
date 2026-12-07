@@ -53,33 +53,37 @@ class _GlossaryPageState extends ConsumerState<GlossaryPage> {
     }).toList();
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('glossaryTitle'))),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: TextField(
-            key: const Key('glossary_search'),
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
-              hintText: context.tr('glossarySearch'),
-              border: const OutlineInputBorder(),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              key: const Key('glossary_search'),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: context.tr('glossarySearch'),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (v) => setState(() => _q = v),
             ),
-            onChanged: (v) => setState(() => _q = v),
           ),
-        ),
-        Expanded(
-          child: shown.isEmpty
-              ? Center(child: Text(context.tr('glossaryEmpty')))
-              : ListView.builder(
-                  itemCount: shown.length,
-                  itemBuilder: (_, i) {
-                    final t = shown[i];
-                    final title = ar && t.termAr.isNotEmpty ? t.termAr : t.term;
-                    final def = ar && t.defAr.isNotEmpty ? t.defAr : t.def;
-                    return ListTile(title: Text(title), subtitle: Text(def));
-                  },
-                ),
-        ),
-      ]),
+          Expanded(
+            child: shown.isEmpty
+                ? Center(child: Text(context.tr('glossaryEmpty')))
+                : ListView.builder(
+                    itemCount: shown.length,
+                    itemBuilder: (_, i) {
+                      final t = shown[i];
+                      final title = ar && t.termAr.isNotEmpty
+                          ? t.termAr
+                          : t.term;
+                      final def = ar && t.defAr.isNotEmpty ? t.defAr : t.def;
+                      return ListTile(title: Text(title), subtitle: Text(def));
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

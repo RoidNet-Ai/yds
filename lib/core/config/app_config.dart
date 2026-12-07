@@ -15,7 +15,8 @@ class AppConfig {
   /// Free tier: full mock exams per day. Applies only when billing is
   /// configured (RevenueCat keys passed at build time).
   static const int freeMocksPerDay = 1;
-  static const bool adsEnabled = true; // banner only; IDs in core/ads/ad_config.dart
+  static const bool adsEnabled =
+      true; // banner only; IDs in core/ads/ad_config.dart
   static const bool iapEnabled = false;
 
   // Links (all external links carry UTM tracking).
@@ -30,7 +31,8 @@ class AppConfig {
   // YDS/YÖKDİL: 80 questions in 180 min (135 sec/question). Verify current
   // format at osym.gov.tr.
   static const double passScore = 0.60;
-  static const int examTimePerQuestionSec = 90; // YDS pace is 135 s/q; 90 keeps mocks brisk
+  static const int examTimePerQuestionSec =
+      90; // YDS pace is 135 s/q; 90 keeps mocks brisk
 
   // Daily goal options (questions/day)
   static const List<int> dailyGoalOptions = [10, 20, 30];

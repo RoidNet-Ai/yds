@@ -46,16 +46,23 @@ class ReminderService {
     if (kIsWeb) return false;
     try {
       await _init();
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (android != null) {
         return await android.requestNotificationsPermission() ?? false;
       }
-      final ios = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
+      final ios = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
       if (ios != null) {
         return await ios.requestPermissions(
-                alert: true, badge: false, sound: true) ??
+              alert: true,
+              badge: false,
+              sound: true,
+            ) ??
             false;
       }
     } catch (_) {}
@@ -63,18 +70,25 @@ class ReminderService {
   }
 
   /// Schedules one notification every day at [hour]:[minute] local time.
-  Future<bool> schedule(
-      {required int hour,
-      required int minute,
-      required String title,
-      required String body,
-      required String channelName}) async {
+  Future<bool> schedule({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    required String channelName,
+  }) async {
     if (kIsWeb) return false;
     try {
       await _init();
       final now = tz.TZDateTime.now(tz.local);
-      var first =
-          tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
+      var first = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day,
+        hour,
+        minute,
+      );
       if (!first.isAfter(now)) first = first.add(const Duration(days: 1));
       await _plugin.zonedSchedule(
         id: _id,
@@ -83,8 +97,10 @@ class ReminderService {
         scheduledDate: first,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-              'study_reminder', channelName,
-              importance: Importance.defaultImportance),
+            'study_reminder',
+            channelName,
+            importance: Importance.defaultImportance,
+          ),
           iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
