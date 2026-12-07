@@ -32,6 +32,14 @@ jobs:
           gh release download "$TAG" --repo ${{ github.repository }} --pattern "*.aab" --dir aab
           ls -la aab/
 
+      - name: Prepare supported locales
+        # Play only accepts listing locales already added in Console: tr not added yet, ar-SA is ar.
+        run: |
+          cd fastlane/metadata/android
+          if [ -d ar-SA ] && [ ! -d ar ]; then mv ar-SA ar; fi
+          rm -rf tr ar-SA
+          ls
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
