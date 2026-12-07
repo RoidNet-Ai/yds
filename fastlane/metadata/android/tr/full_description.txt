@@ -1,0 +1,16 @@
+YDS Kelime: YÖKDİL Vocabulary ile YDS, YÖKDİL ve YDT'ye hazırlan. 540 özgün soru; her sorunun açıklaması ve doğru kelimenin Türkçe anlamı var.
+
+İçerik:
+- Kelime: Temel — sıklık sıralı akademik kelimeler, özgün örnek cümlelerle
+- Kelime: İleri — daha zor YDS/YÖKDİL kelimeleri
+- Dilbilgisi — tense, preposition, conjunction, inversion ve causative soruları
+
+Özellikler:
+- Kategoriye göre pratik, her soruda anında açıklama
+- Zamanlı mini testler ve deneme sınavları
+- Yanlış yapılan sorular öğrenene kadar otomatik tekrar eder
+- İlerleme istatistikleri, günlük hedef ve seri takibi
+- Arama, yer imleri ve karanlık mod
+- Türkçe ve İngilizce arayüz; tüm veriler cihazında, hesap gerekmez
+
+Not: Bu uygulama ÖSYM'nin resmi uygulaması değildir ve çıkmış sınav metinlerinden kopyalama içermez. Sınav formatı değişebilir; güncel bilgiyi osym.gov.tr adresinden doğrulayın.
