@@ -281,7 +281,11 @@ class _QuizPageState extends ConsumerState<QuizPage> {
                       Expanded(
                         child: Text(
                           q.question,
-                          style: Theme.of(context).textTheme.titleLarge,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                height: 1.35,
+                              ),
                           textDirection: TextDirection.ltr,
                         ),
                       ),
@@ -405,7 +409,7 @@ class _ChoiceTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
@@ -415,7 +419,31 @@ class _ChoiceTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Expanded(child: Text(text, textDirection: TextDirection.ltr)),
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  margin: const EdgeInsetsDirectional.only(end: 12),
+                  decoration: BoxDecoration(
+                    color: (border ?? Theme.of(context).colorScheme.primary)
+                        .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    String.fromCharCode(65 + index),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: border ?? Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: const TextStyle(fontSize: 16, height: 1.3),
+                    textDirection: TextDirection.ltr,
+                  ),
+                ),
                 if (icon != null) ...[
                   const SizedBox(width: 8),
                   Icon(
