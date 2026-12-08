@@ -32,7 +32,6 @@ class FullScreenAds {
   static const _aoLastKey = 'ad_ao_last';
   static const _aoDayKey = 'ad_ao_day';
   static const _aoCountKey = 'ad_ao_count';
-  static const _launchedKey = 'ad_seen_first_launch';
 
   static bool get _isTest =>
       !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
@@ -64,16 +63,6 @@ class FullScreenAds {
     await prefs.setString(dayKey, _today());
     await prefs.setInt(countKey, count + 1);
     _lastFullScreen = DateTime.now();
-  }
-
-  static bool _firstLaunch = false;
-
-  /// Called once from the app shell so app-open ads can skip the first launch.
-  static Future<void> markLaunchSeen() async {
-    if (_isTest) return;
-    final prefs = await SharedPreferences.getInstance();
-    _firstLaunch = !(prefs.getBool(_launchedKey) ?? false);
-    await prefs.setBool(_launchedKey, true);
   }
 
   // ---------------- interstitial ----------------
@@ -128,7 +117,6 @@ class FullScreenAds {
   static Future<void> onAppPaused() async {
     if (_isTest || !AdConfig.hasAppOpen || await _isPro()) return;
     if (!AdConfig.adsReady.value) return; // SDK not initialized yet
-    if (_firstLaunch) return; // never on the very first launch
     if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3)) return;
     if (_appOpen != null || _aoLoading) return;
     _aoLoading = true;
