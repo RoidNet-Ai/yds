@@ -1,1 +1,1 @@
-İlk sürüm: 100 özgün YDS sorusu (kelime + dilbilgisi), Türkçe anlamlar ve mini testlerle.
+İlk sürüm: 564 özgün YDS sorusu (kelime + dilbilgisi), Türkçe anlamlar ve mini testlerle.

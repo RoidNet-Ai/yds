@@ -6,7 +6,7 @@ class AppConfig {
   // Identity
   static const String packageName = 'com.roidnet.yds';
   static const String packageSuffix = 'yds';
-  static const String appName = 'YDS Kelime';
+  static const String appName = 'YDS Kelime ve Dil Bilgisi';
   static const String storeTitle = 'YDS Kelime: YÖKDİL Vocabulary Prep';
   static const String developerName = 'RoidNet';
 
