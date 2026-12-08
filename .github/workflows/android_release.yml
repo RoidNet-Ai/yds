@@ -127,7 +127,7 @@ jobs:
           ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
         run: >
           flutter build appbundle --release --no-pub
-          --dart-define-from-file=revenuecat.dart_defines.json --dart-define=ADMOB_BANNER_ANDROID=${{ secrets.ADMOB_BANNER_ANDROID }} --dart-define=ADMOB_BANNER_IOS=${{ secrets.ADMOB_BANNER_IOS }} --dart-define=ADMOB_INTERSTITIAL_ANDROID=${{ secrets.ADMOB_INTERSTITIAL_ANDROID }} --dart-define=ADMOB_INTERSTITIAL_IOS=${{ secrets.ADMOB_INTERSTITIAL_IOS }} --dart-define=ADMOB_APPOPEN_ANDROID=${{ secrets.ADMOB_APPOPEN_ANDROID }} --dart-define=ADMOB_APPOPEN_IOS=${{ secrets.ADMOB_APPOPEN_IOS }} --dart-define=ADMOB_REWARDED_ANDROID=${{ secrets.ADMOB_REWARDED_ANDROID }} --dart-define=ADMOB_REWARDED_IOS=${{ secrets.ADMOB_REWARDED_IOS }}
+          --dart-define-from-file=revenuecat.dart_defines.json --dart-define=ADMOB_BANNER_ANDROID=${{ secrets.ADMOB_BANNER_ANDROID }} --dart-define=ADMOB_BANNER_IOS=${{ secrets.ADMOB_BANNER_IOS }} --dart-define=ADMOB_INTERSTITIAL_ANDROID=${{ secrets.ADMOB_INTERSTITIAL_ANDROID }} --dart-define=ADMOB_INTERSTITIAL_IOS=${{ secrets.ADMOB_INTERSTITIAL_IOS }} --dart-define=ADMOB_APPOPEN_ANDROID=${{ secrets.ADMOB_APPOPEN_ANDROID }} --dart-define=ADMOB_APPOPEN_IOS=${{ secrets.ADMOB_APPOPEN_IOS }} --dart-define=ADMOB_REWARDED_ANDROID=${{ secrets.ADMOB_REWARDED_ANDROID }} --dart-define=ADMOB_REWARDED_IOS=${{ secrets.ADMOB_REWARDED_IOS }} --dart-define=ADMOB_NATIVE_ANDROID=${{ secrets.ADMOB_NATIVE_ANDROID }} --dart-define=ADMOB_NATIVE_IOS=${{ secrets.ADMOB_NATIVE_IOS }}
 
 
       # --- Build APKs ---
@@ -137,7 +137,7 @@ jobs:
           ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
         run: >
           flutter build apk --release --target-platform android-arm64 --no-pub
-          --dart-define-from-file=revenuecat.dart_defines.json --dart-define=ADMOB_BANNER_ANDROID=${{ secrets.ADMOB_BANNER_ANDROID }} --dart-define=ADMOB_BANNER_IOS=${{ secrets.ADMOB_BANNER_IOS }} --dart-define=ADMOB_INTERSTITIAL_ANDROID=${{ secrets.ADMOB_INTERSTITIAL_ANDROID }} --dart-define=ADMOB_INTERSTITIAL_IOS=${{ secrets.ADMOB_INTERSTITIAL_IOS }} --dart-define=ADMOB_APPOPEN_ANDROID=${{ secrets.ADMOB_APPOPEN_ANDROID }} --dart-define=ADMOB_APPOPEN_IOS=${{ secrets.ADMOB_APPOPEN_IOS }} --dart-define=ADMOB_REWARDED_ANDROID=${{ secrets.ADMOB_REWARDED_ANDROID }} --dart-define=ADMOB_REWARDED_IOS=${{ secrets.ADMOB_REWARDED_IOS }}
+          --dart-define-from-file=revenuecat.dart_defines.json --dart-define=ADMOB_BANNER_ANDROID=${{ secrets.ADMOB_BANNER_ANDROID }} --dart-define=ADMOB_BANNER_IOS=${{ secrets.ADMOB_BANNER_IOS }} --dart-define=ADMOB_INTERSTITIAL_ANDROID=${{ secrets.ADMOB_INTERSTITIAL_ANDROID }} --dart-define=ADMOB_INTERSTITIAL_IOS=${{ secrets.ADMOB_INTERSTITIAL_IOS }} --dart-define=ADMOB_APPOPEN_ANDROID=${{ secrets.ADMOB_APPOPEN_ANDROID }} --dart-define=ADMOB_APPOPEN_IOS=${{ secrets.ADMOB_APPOPEN_IOS }} --dart-define=ADMOB_REWARDED_ANDROID=${{ secrets.ADMOB_REWARDED_ANDROID }} --dart-define=ADMOB_REWARDED_IOS=${{ secrets.ADMOB_REWARDED_IOS }} --dart-define=ADMOB_NATIVE_ANDROID=${{ secrets.ADMOB_NATIVE_ANDROID }} --dart-define=ADMOB_NATIVE_IOS=${{ secrets.ADMOB_NATIVE_IOS }}
 
 
       # --- Create GitHub Release ---

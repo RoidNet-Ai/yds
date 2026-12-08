@@ -1,4 +1,5 @@
 import '../../core/ads/fullscreen_ads.dart';
+import '../../core/ads/native_ad_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
@@ -397,6 +398,7 @@ class _QuizPageState extends ConsumerState<QuizPage> {
                       showResult: !isExam && _checked,
                       onTap: () => _pick(i),
                     ),
+                  const NativeAdCard(),
                   if (!isExam && _checked) ...[
                     const SizedBox(height: 16),
                     _ExplanationCard(

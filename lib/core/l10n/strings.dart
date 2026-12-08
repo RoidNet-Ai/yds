@@ -22,6 +22,7 @@ class Strings {
 
   static const Map<String, Map<String, String>> _table = {
     'en': {
+      'adLabel': 'Ad',
       'limitTitle': 'Daily free limit reached',
       'limitBody': 'Watch a short ad for 10 more answers today, or go Pro for unlimited practice.',
       'watchAdBonus': 'Watch ad for +10',
@@ -296,6 +297,7 @@ class Strings {
       'cat_grammar': 'Grammar',
     },
     'tr': {
+      'adLabel': 'Reklam',
       'limitTitle': 'Günlük ücretsiz sınır doldu',
       'limitBody': 'Bugün 10 cevap daha için kısa bir reklam izleyin ya da sınırsız çalışma için Pro\'ya geçin.',
       'watchAdBonus': '+10 için reklam izle',
@@ -569,6 +571,7 @@ class Strings {
       'cat_grammar': 'Dilbilgisi',
     },
     'ar': {
+      'adLabel': 'إعلان',
       'limitTitle': 'وصلت إلى الحد المجاني اليومي',
       'limitBody': 'شاهد إعلاناً قصيراً لتحصل على 10 إجابات إضافية اليوم، أو اشترك في Pro للتدريب غير المحدود.',
       'watchAdBonus': 'شاهد إعلاناً مقابل +10',
