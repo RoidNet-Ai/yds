@@ -1,3 +1,5 @@
+import '../../core/ads/fullscreen_ads.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,9 +36,79 @@ class _QuizPageState extends ConsumerState<QuizPage> {
   Timer? _timer;
   int? _secondsLeft;
 
+  int _dailyBonus = 0;
+
+  static const _bonusDayKey = 'yds_practice_bonus_day';
+  static const _bonusKey = 'yds_practice_bonus';
+
+  String _today() {
+    final n = DateTime.now();
+    return '${n.year}-${n.month}-${n.day}';
+  }
+
+  Future<int> _bonus() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString(_bonusDayKey) != _today()) return 0;
+    return prefs.getInt(_bonusKey) ?? 0;
+  }
+
+  Future<void> _grantBonus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final b = prefs.getString(_bonusDayKey) == _today()
+        ? (prefs.getInt(_bonusKey) ?? 0)
+        : 0;
+    await prefs.setString(_bonusDayKey, _today());
+    await prefs.setInt(_bonusKey, b + 10);
+  }
+
+  Future<void> _offerLimitChoices() async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('limitTitle')),
+        content: Text(ctx.tr('limitBody')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop('later'),
+            child: Text(ctx.tr('notNow')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop('pro'),
+            child: Text(ctx.tr('seePro')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop('ad'),
+            child: Text(ctx.tr('watchAdBonus')),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null || choice == 'later') return;
+    if (choice == 'pro') {
+      context.push('/paywall',
+          extra: const PaywallArgs(source: PaywallSource.practiceLimit));
+      return;
+    }
+    // Strictly opt-in rewarded ad: +10 answers granted only on the SDK
+    // reward callback.
+    final shown = await FullScreenAds.showRewarded(onEarned: _grantBonus);
+    if (!mounted) return;
+    if (!shown) {
+      context.push('/paywall',
+          extra: const PaywallArgs(source: PaywallSource.practiceLimit));
+      return;
+    }
+    final b = await _bonus();
+    if (mounted) setState(() => _dailyBonus = b);
+  }
+
   @override
   void initState() {
     super.initState();
+    FullScreenAds.preloadInterstitial();
+    _bonus().then((b) {
+      if (mounted) setState(() => _dailyBonus = b);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _limitHit()) {
         context.pushReplacement(
@@ -128,11 +200,8 @@ class _QuizPageState extends ConsumerState<QuizPage> {
     if (config.mode == QuizMode.practice &&
         ref.read(billingProvider).gating &&
         ref.read(progressProvider).practiceTodayCount >=
-            AppConfig.freePracticePerDay) {
-      context.push(
-        '/paywall',
-        extra: const PaywallArgs(source: PaywallSource.practiceLimit),
-      );
+            AppConfig.freePracticePerDay + _dailyBonus) {
+      _offerLimitChoices();
       return;
     }
     final q = config.questions[_index];
@@ -201,6 +270,8 @@ class _QuizPageState extends ConsumerState<QuizPage> {
     }
     if (!mounted) return;
     context.pushReplacement('/results', extra: outcome);
+    // Natural break: the quiz is finished and the results screen is up.
+    FullScreenAds.maybeShowInterstitial();
   }
 
   Future<bool> _confirmQuit() async {

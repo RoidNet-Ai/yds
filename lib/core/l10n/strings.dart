@@ -22,6 +22,11 @@ class Strings {
 
   static const Map<String, Map<String, String>> _table = {
     'en': {
+      'limitTitle': 'Daily free limit reached',
+      'limitBody': 'Watch a short ad for 10 more answers today, or go Pro for unlimited practice.',
+      'watchAdBonus': 'Watch ad for +10',
+      'seePro': 'See Pro plans',
+      'notNow': 'Not now',
       'planTitle': 'Study plan',
       'planReadiness': 'Your practice accuracy',
       'planReadinessNote': 'Your own practice accuracy from your practice and mock exams. It does not predict any real exam result.',
@@ -291,6 +296,11 @@ class Strings {
       'cat_grammar': 'Grammar',
     },
     'tr': {
+      'limitTitle': 'Günlük ücretsiz sınır doldu',
+      'limitBody': 'Bugün 10 cevap daha için kısa bir reklam izleyin ya da sınırsız çalışma için Pro\'ya geçin.',
+      'watchAdBonus': '+10 için reklam izle',
+      'seePro': 'Pro planlarını gör',
+      'notNow': 'Şimdi değil',
       'planTitle': 'Çalışma planı',
       'planReadiness': 'Kendi çalışma doğruluğun',
       'planReadinessNote': 'Çalışma ve deneme sınavlarına dayanan bir doğruluk oranıdır. Gerçek sınav sonucunu öngörmez.',
@@ -559,6 +569,11 @@ class Strings {
       'cat_grammar': 'Dilbilgisi',
     },
     'ar': {
+      'limitTitle': 'وصلت إلى الحد المجاني اليومي',
+      'limitBody': 'شاهد إعلاناً قصيراً لتحصل على 10 إجابات إضافية اليوم، أو اشترك في Pro للتدريب غير المحدود.',
+      'watchAdBonus': 'شاهد إعلاناً مقابل +10',
+      'seePro': 'عرض خطط Pro',
+      'notNow': 'ليس الآن',
       'planTitle': 'خطة المذاكرة',
       'planReadiness': 'دقتك في التدريب',
       'planReadinessNote': 'هذه دقتك أنت في التدريب من تدريبك واختباراتك التجريبية. لا تتنبأ بنتيجة أي اختبار حقيقي.',

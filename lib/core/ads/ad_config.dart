@@ -36,4 +36,60 @@ class AdConfig {
         ? _definedBannerAndroid
         : _testBannerAndroid;
   }
+
+  // Interstitial, app open and rewarded: real ids from CI secrets via
+  // dart-define; debug builds use Google's test units; empty = format off.
+  static const String _prodInterAndroid =
+      String.fromEnvironment('ADMOB_INTERSTITIAL_ANDROID');
+  static const String _prodInterIos =
+      String.fromEnvironment('ADMOB_INTERSTITIAL_IOS');
+  static const String _prodAppopenAndroid =
+      String.fromEnvironment('ADMOB_APPOPEN_ANDROID');
+  static const String _prodAppopenIos =
+      String.fromEnvironment('ADMOB_APPOPEN_IOS');
+  static const String _prodRewardedAndroid =
+      String.fromEnvironment('ADMOB_REWARDED_ANDROID');
+  static const String _prodRewardedIos =
+      String.fromEnvironment('ADMOB_REWARDED_IOS');
+
+  static const String _testInterAndroid =
+      'ca-app-pub-3940256099942544/1033173712';
+  static const String _testInterIos = 'ca-app-pub-3940256099942544/4411468910';
+  static const String _testAppopenAndroid =
+      'ca-app-pub-3940256099942544/9257395921';
+  static const String _testAppopenIos =
+      'ca-app-pub-3940256099942544/5575463023';
+  static const String _testRewardedAndroid =
+      'ca-app-pub-3940256099942544/5224354917';
+  static const String _testRewardedIos =
+      'ca-app-pub-3940256099942544/1712485313';
+
+  static String get interstitialUnitId {
+    if (_ios) {
+      return _prodInterIos.isNotEmpty ? _prodInterIos : _testInterIos;
+    }
+    return _prodInterAndroid.isNotEmpty ? _prodInterAndroid : _testInterAndroid;
+  }
+
+  static String get appOpenUnitId {
+    if (_ios) {
+      return _prodAppopenIos.isNotEmpty ? _prodAppopenIos : _testAppopenIos;
+    }
+    return _prodAppopenAndroid.isNotEmpty
+        ? _prodAppopenAndroid
+        : _testAppopenAndroid;
+  }
+
+  static String get rewardedUnitId {
+    if (_ios) {
+      return _prodRewardedIos.isNotEmpty ? _prodRewardedIos : _testRewardedIos;
+    }
+    return _prodRewardedAndroid.isNotEmpty
+        ? _prodRewardedAndroid
+        : _testRewardedAndroid;
+  }
+
+  static bool get hasInterstitial => interstitialUnitId.isNotEmpty;
+  static bool get hasAppOpen => appOpenUnitId.isNotEmpty;
+  static bool get hasRewarded => rewardedUnitId.isNotEmpty;
 }
