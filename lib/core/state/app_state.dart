@@ -54,6 +54,7 @@ class ProgressData {
     this.bookmarks = const {},
     this.exams = const [],
     this.daily = const {},
+    this.practiceDaily = const {},
     this.themeCode = 'system',
     this.dailyGoal = AppConfig.defaultDailyGoal,
     this.onboarded = false,
@@ -82,6 +83,9 @@ class ProgressData {
 
   /// 'yyyy-MM-dd' -> answered count
   final Map<String, int> daily;
+
+  /// Per-day count of checked practice answers (excludes mock exams).
+  final Map<String, int> practiceDaily;
 
   final String themeCode;
   final int dailyGoal;
@@ -138,6 +142,8 @@ class ProgressData {
 
   int get todayCount => daily[_today()] ?? 0;
 
+  int get practiceTodayCount => practiceDaily[_today()] ?? 0;
+
   int get streak {
     var n = 0;
     var day = DateTime.now();
@@ -166,6 +172,7 @@ class ProgressData {
     Set<String>? bookmarks,
     List<ExamResult>? exams,
     Map<String, int>? daily,
+    Map<String, int>? practiceDaily,
     String? themeCode,
     int? dailyGoal,
     bool? onboarded,
@@ -186,6 +193,7 @@ class ProgressData {
       bookmarks: bookmarks ?? this.bookmarks,
       exams: exams ?? this.exams,
       daily: daily ?? this.daily,
+      practiceDaily: practiceDaily ?? this.practiceDaily,
       themeCode: themeCode ?? this.themeCode,
       dailyGoal: dailyGoal ?? this.dailyGoal,
       onboarded: onboarded ?? this.onboarded,
@@ -227,6 +235,7 @@ class ProgressNotifier extends Notifier<ProgressData> {
             .map((e) => ExamResult.fromJson(e as Map<String, dynamic>))
             .toList(),
         daily: mapOf('daily'),
+        practiceDaily: mapOf('practiceDaily'),
         themeCode: j['themeCode'] as String? ?? 'system',
         dailyGoal: j['dailyGoal'] as int? ?? AppConfig.defaultDailyGoal,
         onboarded: j['onboarded'] as bool? ?? false,
@@ -259,6 +268,7 @@ class ProgressNotifier extends Notifier<ProgressData> {
         'bookmarks': s.bookmarks.toList(),
         'exams': s.exams.map((e) => e.toJson()).toList(),
         'daily': s.daily,
+        'practiceDaily': s.practiceDaily,
         'themeCode': s.themeCode,
         'dailyGoal': s.dailyGoal,
         'onboarded': s.onboarded,
@@ -277,7 +287,8 @@ class ProgressNotifier extends Notifier<ProgressData> {
 
   /// Record one answered question. Returns nothing; updates stats,
   /// missed queue and daily activity.
-  Future<void> recordAnswer(String questionId, bool isCorrect) async {
+  Future<void> recordAnswer(String questionId, bool isCorrect,
+      {bool practice = true}) async {
     final s = state;
     final attempts = Map<String, int>.from(s.attempts)
       ..[questionId] = (s.attempts[questionId] ?? 0) + 1;
@@ -299,11 +310,16 @@ class ProgressNotifier extends Notifier<ProgressData> {
     final today = ProgressData._today();
     final daily = Map<String, int>.from(s.daily)
       ..[today] = (s.daily[today] ?? 0) + 1;
+    final practiceDaily = Map<String, int>.from(s.practiceDaily);
+    if (practice) {
+      practiceDaily[today] = (practiceDaily[today] ?? 0) + 1;
+    }
     state = s.copyWith(
       attempts: attempts,
       correct: correct,
       missedStreak: missed,
       daily: daily,
+      practiceDaily: practiceDaily,
     );
     await _save();
   }
