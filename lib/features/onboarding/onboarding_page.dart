@@ -199,12 +199,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        Text(
-          context.tr('onboardingEndorsements'),
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
+        if (_options.entries.any((e) =>
+            (ref.watch(categoriesProvider).value ?? const <QuizCategory>[])
+                .any((c) => c.id == e.key))) ...[
+          const SizedBox(height: 20),
+          Text(
+            context.tr('onboardingEndorsements'),
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+        ],
         Wrap(
           spacing: 8,
           runSpacing: 8,

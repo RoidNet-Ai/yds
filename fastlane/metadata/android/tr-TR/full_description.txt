@@ -1,6 +1,6 @@
 YDS ve YÖKDİL'e kelime ve gramerle hazırlan.
 
-- Seviyelere ayrılmış kelime setleri, örnek cümleler ve eş anlamlılar
+- Seviyelere ayrılmış, sıklık sıralı kelime setleri
 - Gramer soruları ve açıklamalar
 - Süreli deneme testleri
 - Öğrenilen ve tekrar edilecek kelimeler, istatistik

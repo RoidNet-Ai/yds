@@ -217,7 +217,6 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.code),
                   title: Text(context.tr('developedBy')),
-                  subtitle: Text(context.tr('customAppPitch')),
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
