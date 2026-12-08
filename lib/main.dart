@@ -47,11 +47,8 @@ Future<void> main() async {
   if (AppConfig.adsEnabled && !kIsWeb) {
     // Ask for consent where required (EEA/UK), then start the ads SDK.
     // Never block app start on it.
-    ConsentInformation.instance.requestConsentInfoUpdate(
-      ConsentRequestParameters(),
-      () async {
-        await ConsentForm.loadAndShowConsentFormIfRequired((_) {});
-        if (await ConsentInformation.instance.canRequestAds()) {
+    Future<void> startAdsWhenAllowed() async {
+      if (await ConsentInformation.instance.canRequestAds()) {
           // iOS: ask for tracking permission before the ads SDK starts.
           // If it is not granted, only non-personalized ads are requested.
           if (defaultTargetPlatform == TargetPlatform.iOS) {
@@ -70,8 +67,18 @@ Future<void> main() async {
           await MobileAds.instance.initialize();
           AdConfig.adsReady.value = true;
         }
+      }
+
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () async {
+        await ConsentForm.loadAndShowConsentFormIfRequired((_) {});
+        await startAdsWhenAllowed();
       },
-      (_) {},
+      (_) {
+        // Consent-info failure must not silently kill ads: start when allowed.
+        startAdsWhenAllowed();
+      },
     );
   }
 

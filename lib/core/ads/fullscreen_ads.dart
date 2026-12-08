@@ -85,6 +85,7 @@ class FullScreenAds {
   /// shows anything by itself.
   static Future<void> preloadInterstitial() async {
     if (_isTest || !AdConfig.hasInterstitial || await _isPro()) return;
+    if (!AdConfig.adsReady.value) return; // SDK not initialized yet
     if (_interstitial != null || _interLoading) return;
     if (!await _underCap(_interLastKey, _interDayKey, _interCountKey, 180, 4)) return;
     _interLoading = true;
@@ -126,6 +127,7 @@ class FullScreenAds {
 
   static Future<void> onAppPaused() async {
     if (_isTest || !AdConfig.hasAppOpen || await _isPro()) return;
+    if (!AdConfig.adsReady.value) return; // SDK not initialized yet
     if (_firstLaunch) return; // never on the very first launch
     if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3)) return;
     if (_appOpen != null || _aoLoading) return;
@@ -170,6 +172,7 @@ class FullScreenAds {
   /// shown; [onEarned] fires only if the SDK confirms the reward.
   static Future<bool> showRewarded({required void Function() onEarned}) async {
     if (_isTest || !AdConfig.hasRewarded || await _isPro()) return false;
+    if (!AdConfig.adsReady.value) return false; // SDK not initialized yet
     final completer = _RewardSession(onEarned);
     RewardedAd.load(
       adUnitId: AdConfig.rewardedUnitId,

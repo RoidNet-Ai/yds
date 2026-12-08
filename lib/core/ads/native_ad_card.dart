@@ -29,6 +29,22 @@ class _NativeAdCardState extends ConsumerState<NativeAdCard> {
   void initState() {
     super.initState();
     if (_isTest || !AdConfig.hasNative) return;
+    if (AdConfig.adsReady.value) {
+      _loadAd();
+    } else {
+      // SDK not initialized yet (consent/init still running): wait for it.
+      AdConfig.adsReady.addListener(_onReady);
+    }
+  }
+
+  void _onReady() {
+    if (AdConfig.adsReady.value) {
+      AdConfig.adsReady.removeListener(_onReady);
+      if (mounted && _ad == null) _loadAd();
+    }
+  }
+
+  void _loadAd() {
     _ad = NativeAd(
       adUnitId: AdConfig.nativeUnitId,
       listener: NativeAdListener(
@@ -49,6 +65,7 @@ class _NativeAdCardState extends ConsumerState<NativeAdCard> {
 
   @override
   void dispose() {
+    AdConfig.adsReady.removeListener(_onReady);
     _ad?.dispose();
     super.dispose();
   }
