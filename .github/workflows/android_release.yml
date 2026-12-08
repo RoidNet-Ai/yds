@@ -123,17 +123,21 @@ jobs:
         if: ${{ github.event.inputs.build_type == 'aab' || github.event.inputs.build_type == 'both' }}
         # RevenueCat public SDK keys come from repo secrets (set by the repo
         # owner); empty secrets build fine with purchases disabled.
+        env:
+          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
         run: >
           flutter build appbundle --release --no-pub
-          --dart-define-from-file=revenuecat.dart_defines.json
+          --dart-define-from-file=revenuecat.dart_defines.json --dart-define=ADMOB_BANNER_ANDROID=${{ secrets.ADMOB_BANNER_ANDROID }} --dart-define=ADMOB_BANNER_IOS=${{ secrets.ADMOB_BANNER_IOS }}
 
 
       # --- Build APKs ---
       - name: Build Release APK
         if: ${{ github.event.inputs.build_type == 'apk' || github.event.inputs.build_type == 'both' }}
+        env:
+          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
         run: >
           flutter build apk --release --target-platform android-arm64 --no-pub
-          --dart-define-from-file=revenuecat.dart_defines.json
+          --dart-define-from-file=revenuecat.dart_defines.json --dart-define=ADMOB_BANNER_ANDROID=${{ secrets.ADMOB_BANNER_ANDROID }} --dart-define=ADMOB_BANNER_IOS=${{ secrets.ADMOB_BANNER_IOS }}
 
 
       # --- Create GitHub Release ---
