@@ -1,0 +1,15 @@
+name: Play discount products
+on:
+  workflow_dispatch:
+jobs:
+  discount:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install google-auth requests
+      - name: Create discount products via Play API
+        env:
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: |
+          printf '%s' "$PLAY_SA_JSON" > play-sa.json
+          python3 .github/play_discount.py com.roidnet.yds 0.6669 0.6668
