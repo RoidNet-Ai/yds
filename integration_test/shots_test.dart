@@ -10,6 +10,43 @@ Future<void> pumpFor(WidgetTester t, int ms) async {
   }
 }
 
+const _go = [
+  'next', 'continue', 'start', 'get started', 'begin', 'done', "let's go", 'ok', 'got it', 'accept',
+  'ileri', 'i\u0307leri', 'devam', 'ba\u015fla', 'basla', 'bitti', 'tamam', 'kabul',
+  '\u0627\u0644\u062a\u0627\u0644\u064a', '\u0645\u062a\u0627\u0628\u0639\u0629', '\u0627\u0628\u062f\u0623', '\u062a\u0645', '\u0645\u0648\u0627\u0641\u0642',
+];
+
+List<Offset> bottomIcons(WidgetTester t) {
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  final res = <Offset>[];
+  for (final e in find.byType(Icon).evaluate()) {
+    try {
+      final c = t.getCenter(find.byElementPredicate((x) => x == e));
+      if (c.dy > size.height * 0.86 && c.dy < size.height - 4) res.add(c);
+    } catch (_) {}
+  }
+  res.sort((a, b) => a.dx.compareTo(b.dx));
+  final out = <Offset>[];
+  for (final o in res) {
+    if (out.isEmpty || (o.dx - out.last.dx).abs() > 20) out.add(o);
+  }
+  return out;
+}
+
+Offset? goButton(WidgetTester t) {
+  Offset? best;
+  for (final e in find.byType(Text).evaluate()) {
+    final w = e.widget as Text;
+    final s = (w.data ?? w.textSpan?.toPlainText() ?? '').trim().toLowerCase();
+    if (s.isEmpty || !_go.contains(s)) continue;
+    try {
+      final c = t.getCenter(find.byElementPredicate((x) => x == e));
+      if (best == null || c.dy > best.dy) best = c;
+    } catch (_) {}
+  }
+  return best;
+}
+
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('store shots', (t) async {
@@ -25,29 +62,23 @@ void main() {
 
     await app.main();
     await pumpFor(t, 7000);
+    var steps = 0;
+    while (steps < 10 && bottomIcons(t).length < 3) {
+      final p = goButton(t);
+      if (p == null) break;
+      await t.tapAt(p);
+      await pumpFor(t, 2500);
+      steps++;
+    }
     await shot();
-    Finder nav() => find.byType(NavigationBar);
-    Finder bnav() => find.byType(BottomNavigationBar);
-    for (var i = 0; i < 4 && nav().evaluate().isEmpty && bnav().evaluate().isEmpty; i++) {
-      final btn = find.byWidgetPredicate((w) => w is FilledButton || w is ElevatedButton);
-      if (btn.evaluate().isEmpty) break;
-      await t.tap(btn.last, warnIfMissed: false);
-      await pumpFor(t, 2500);
-      await shot();
-    }
-    List<Finder> tabs = [];
-    if (nav().evaluate().isNotEmpty) {
-      final d = find.descendant(of: nav(), matching: find.byType(NavigationDestination));
-      for (var i = 0; i < d.evaluate().length; i++) tabs.add(d.at(i));
-    } else if (bnav().evaluate().isNotEmpty) {
-      final d = find.descendant(of: bnav(), matching: find.byType(InkResponse));
-      for (var i = 0; i < d.evaluate().length; i++) tabs.add(d.at(i));
-    }
-    for (final f in tabs) {
-      if (n >= 7) break;
-      await t.tap(f, warnIfMissed: false);
-      await pumpFor(t, 2500);
-      await shot();
+    final tabs = bottomIcons(t);
+    if (tabs.length >= 3) {
+      for (final p in tabs) {
+        if (n >= 6) break;
+        await t.tapAt(p);
+        await pumpFor(t, 2500);
+        await shot();
+      }
     }
     final sc = find.byType(Scrollable);
     if (sc.evaluate().isNotEmpty && n < 8) {
