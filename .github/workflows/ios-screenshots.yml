@@ -1,0 +1,48 @@
+name: iOS simulator screenshots
+on:
+  workflow_dispatch:
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Prepare test
+        run: |
+          flutter pub get
+          flutter pub add 'dev:integration_test:{"sdk":"flutter"}' || true
+          flutter pub get
+      - name: Block ad hosts
+        run: |
+          sudo sh -c 'printf "127.0.0.1 googleads.g.doubleclick.net\n127.0.0.1 pagead2.googlesyndication.com\n127.0.0.1 googleads4.g.doubleclick.net\n127.0.0.1 www.googleadservices.com\n127.0.0.1 admob-gmats.uc.r.appspot.com\n127.0.0.1 fundingchoicesmessages.google.com\n" >> /etc/hosts'
+      - name: Capture
+        run: |
+          xcrun simctl list devices available | grep -E "iPhone|iPad" | head -30
+          PHONE=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
+          PAD=$(xcrun simctl list devices available | grep -E "iPad Pro 13" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
+          echo "phone=$PHONE pad=$PAD"
+          for entry in "phone:$PHONE" "pad:$PAD"; do
+            kind=${entry%%:*}; UDID=${entry#*:}
+            for lang in en:en_US ar:ar_SA tr:tr_TR; do
+              L=${lang%%:*}; LOC=${lang#*:}
+              xcrun simctl shutdown "$UDID" 2>/dev/null || true
+              xcrun simctl boot "$UDID"
+              xcrun simctl bootstatus "$UDID" -b >/dev/null
+              xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$L"
+              xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOC"
+              xcrun simctl shutdown "$UDID"
+              xcrun simctl boot "$UDID"
+              xcrun simctl bootstatus "$UDID" -b >/dev/null
+              flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${L} || echo "FAILED $kind $L"
+            done
+          done
+          find /tmp/shots -name '*.png' | sort | head -80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: /tmp/shots
+          retention-days: 3
