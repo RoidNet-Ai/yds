@@ -326,7 +326,11 @@ class _PlanCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(price, style: Theme.of(context).textTheme.titleMedium),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Text(price,
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
               ],
             ),
           ),
