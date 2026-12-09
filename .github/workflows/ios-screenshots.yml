@@ -5,6 +5,9 @@ on:
       lang:
         description: en, ar or tr
         default: en
+      device:
+        description: both, phone or pad
+        default: both
 jobs:
   shots:
     runs-on: macos-latest
@@ -34,6 +37,7 @@ jobs:
           echo "phone=$PHONE pad=$PAD lang=$LANG_CODE"
           for entry in "phone:$PHONE" "pad:$PAD"; do
             kind=${entry%%:*}; UDID=${entry#*:}
+            if [ "${{ github.event.inputs.device || 'both' }}" != "both" ] && [ "${{ github.event.inputs.device }}" != "$kind" ]; then continue; fi
             xcrun simctl boot "$UDID" || true
             sleep 25
             if [ "$LANG_CODE" != "en" ]; then
