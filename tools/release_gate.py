@@ -325,6 +325,29 @@ def check_g9_admob_id(app):
     return [('G9', True, detail)]
 
 
+def check_g10_capture(app):
+    """A capture workflow that uploads nothing must fail, not pass.
+
+    Scope: this reads the workflow file and checks the two guards are present.
+    It cannot run the workflow; the guards themselves are what stop a silent
+    empty capture.
+    """
+    p = os.path.join(app, '.github', 'workflows', 'ios-screenshots.yml')
+    if not os.path.exists(p):
+        return [('G10', None, 'no .github/workflows/ios-screenshots.yml')]
+    src = open(p, encoding='utf-8').read()
+    problems = []
+    if 'if-no-files-found: error' not in src:
+        problems.append('the shots upload does not fail when it has no files')
+    if 'captured $n screenshots' not in src or 'exit 1' not in src:
+        problems.append('no step fails the run when the capture is empty')
+    if re.search(r'continue-on-error:\s*true', src):
+        problems.append('continue-on-error lets the capture pass while doing nothing')
+    if problems:
+        return [('G10', False, '; '.join(problems))]
+    return [('G10', True, 'an empty capture fails the run and the upload fails on no files')]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--app-dir', required=True)
@@ -335,13 +358,14 @@ def main():
     files = lib_files(app)
     rows = []
     rows += check_g9_admob_id(app)
+    rows += check_g10_capture(app)
     rows += check_screen(app)
     rows += check_banner(app)
     rows += check_locales(app, files)
     rows += check_topic_labels(app, files)
     rows += check_ads(app, files)
     rows += check_build(app, args.skip_tests)
-    REQUIRED = {'G1', 'G2', 'G3', 'G4', 'G6'}
+    REQUIRED = {'G1', 'G2', 'G3', 'G4', 'G6', 'G10'}
     for i, (rid, ok, detail) in enumerate(rows):
         if ok is None and rid in REQUIRED:
             rows[i] = (rid, False, 'required check skipped: ' + detail)
