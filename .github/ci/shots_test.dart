@@ -38,7 +38,8 @@ Offset? goButton(WidgetTester t) {
   for (final e in find.byType(Text).evaluate()) {
     final w = e.widget as Text;
     final s = (w.data ?? w.textSpan?.toPlainText() ?? '').trim().toLowerCase();
-    if (s.isEmpty || !_go.contains(s)) continue;
+    if (s.isEmpty) continue;
+    if (!(_go.contains(s) || _go.any((k) => k.length > 3 && s.startsWith(k)) || s.startsWith('start ') || s.startsWith('ba\u015fla') || s.startsWith('\u0627\u0628\u062f\u0623'))) continue;
     try {
       final c = t.getCenter(find.byElementPredicate((x) => x == e));
       if (best == null || c.dy > best.dy) best = c;
