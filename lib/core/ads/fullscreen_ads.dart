@@ -23,7 +23,24 @@ import 'ad_config.dart';
 class FullScreenAds {
   FullScreenAds._();
 
-  static final DateTime _startedAt = DateTime.now();
+  static DateTime _startedAt = DateTime.now();
+
+  /// Bumped whenever a full-screen ad closes, so banners can reload and the
+  /// app-open gap stays honest.
+  static final ValueNotifier<int> fullScreenClosed = ValueNotifier<int>(0);
+
+  /// Called once the SDK is initialized: start the session clock here (not at
+  /// class load, which made the 90 s rule count from process start), then
+  /// preload the app-open ad in the foreground so a later resume has one.
+  static void start() {
+    _startedAt = DateTime.now();
+    unawaited(preloadAppOpen());
+  }
+
+  static void _closed() {
+    _lastFullScreen = DateTime.now();
+    fullScreenClosed.value++;
+  }
   static DateTime _lastFullScreen = DateTime.fromMillisecondsSinceEpoch(0);
 
   static const _interLastKey = 'ad_inter_last';
@@ -103,8 +120,16 @@ class FullScreenAds {
     if (ad == null) return;
     await _stamp(_interLastKey, _interDayKey, _interCountKey);
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (a) => a.dispose(),
-      onAdFailedToShowFullScreenContent: (a, _) => a.dispose(),
+      onAdDismissedFullScreenContent: (a) {
+        a.dispose();
+        _closed();
+        unawaited(preloadInterstitial());
+      },
+      onAdFailedToShowFullScreenContent: (a, _) {
+        a.dispose();
+        _closed();
+        unawaited(preloadInterstitial());
+      },
     );
     ad.show();
   }
@@ -135,12 +160,14 @@ class FullScreenAds {
     return now.difference(pausedAt) >= _minBackground;
   }
 
-  static Future<void> onAppPaused() async {
-    _pausedAt = DateTime.now();
+  /// Loads the app-open ad. Called in the foreground right after the SDK is
+  /// initialized, again on pause, and after every show. A failed load retries
+  /// with backoff instead of leaving the next resume with nothing to show.
+  static Future<void> preloadAppOpen({int attempt = 0}) async {
     if (_isTest || !AdConfig.hasAppOpen || await _isPro()) return;
     if (!AdConfig.adsReady.value) return; // SDK not initialized yet
-    if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3)) return;
     if (_appOpen != null || _aoLoading) return;
+    if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3)) return;
     _aoLoading = true;
     AppOpenAd.load(
       adUnitId: AdConfig.appOpenUnitId,
@@ -153,9 +180,20 @@ class FullScreenAds {
         onAdFailedToLoad: (_) {
           _appOpen = null;
           _aoLoading = false;
+          if (attempt < 2) {
+            Future<void>.delayed(
+              Duration(seconds: 20 * (attempt + 1)),
+              () => preloadAppOpen(attempt: attempt + 1),
+            );
+          }
         },
       ),
     );
+  }
+
+  static Future<void> onAppPaused() async {
+    _pausedAt = DateTime.now();
+    await preloadAppOpen();
   }
 
   static Future<void> onAppResumed() async {
@@ -179,8 +217,16 @@ class FullScreenAds {
     }
     await _stamp(_aoLastKey, _aoDayKey, _aoCountKey);
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (a) => a.dispose(),
-      onAdFailedToShowFullScreenContent: (a, _) => a.dispose(),
+      onAdDismissedFullScreenContent: (a) {
+        a.dispose();
+        _closed();
+        unawaited(preloadAppOpen());
+      },
+      onAdFailedToShowFullScreenContent: (a, _) {
+        a.dispose();
+        _closed();
+        unawaited(preloadAppOpen());
+      },
     );
     ad.show();
   }

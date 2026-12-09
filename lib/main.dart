@@ -82,6 +82,7 @@ Future<void> main() async {
       try {
         await MobileAds.instance.initialize();
         AdConfig.adsReady.value = true;
+      FullScreenAds.start();
       } catch (e) {
         debugPrint('MobileAds init failed: $e');
         if (attempt < 4) {
