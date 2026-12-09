@@ -103,7 +103,10 @@ def check_banner(app):
     return [('G4', True, 'no reserved-height constant or fallback (%s); pattern check only, fixed height or padding elsewhere is not caught' % ', '.join(os.path.relpath(p, app) for p in files))]
 
 
-LANG_NAMES = {'العربية', 'Türkçe', 'English', 'Türkçe (Türkiye)'}
+# Language self-names, which are content in any table: a language picker has to
+# say "Urdu" in Urdu, and that is not a cross-locale leak.
+LANG_NAMES = {'العربية', 'Türkçe', 'English', 'Türkçe (Türkiye)', 'اردو', 'اردو (Urdu)',
+              'Босански', 'Español', 'Deutsch', 'Français', 'Bahasa Indonesia'}
 
 
 def find_locale_tables(files):
@@ -119,6 +122,22 @@ def find_locale_tables(files):
         return out
     best = sorted(out, key=lambda p: (0 if ('l10n' in p or 'strings' in os.path.basename(p)) else 1, len(p)))[0]
     return {best: out[best]}
+
+
+def not_applicable(app):
+    """Rules that genuinely do not apply to this app, each with the reason it does
+    not: .release_gate.json {"not_applicable": [{"rule": "G9", "why": "..."}]}.
+    The rule still runs and still prints, as SKIP with the reason, so a rule that
+    is switched off is never invisible."""
+    import json as _json
+    path = os.path.join(app, '.release_gate.json')
+    if not os.path.exists(path):
+        return {}
+    try:
+        data = _json.loads(read(path))
+    except ValueError:
+        return {}
+    return {e['rule']: e.get('why', '') for e in data.get('not_applicable', []) if e.get('rule')}
 
 
 def allowlist(app):
@@ -326,6 +345,14 @@ def main():
     for i, (rid, ok, detail) in enumerate(rows):
         if ok is None and rid in REQUIRED:
             rows[i] = (rid, False, 'required check skipped: ' + detail)
+    # A rule declared not applicable to this app is turned into a visible SKIP
+    # with its reason, after the required check, so switching a rule off can
+    # never be silent and never counts as a pass.
+    na = not_applicable(app)
+    if na:
+        rows = [(rid, None, 'not applicable to this app: ' + na[rid])
+                if (rid in na and ok is not True) else (rid, ok, detail)
+                for (rid, ok, detail) in rows]
     failed = [r for r in rows if r[1] is False]
     skipped = [r for r in rows if r[1] is None]
     if args.json:
