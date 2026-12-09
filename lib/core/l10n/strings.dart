@@ -12,9 +12,43 @@ class Strings {
   String t(String key, [Map<String, String> args = const {}]) {
     var value =
         (_table[code] ?? _table['en']!)[key] ?? _table['en']![key] ?? key;
-    args.forEach((k, v) => value = value.replaceAll('{$k}', v));
+    args.forEach((k, v) {
+      final formMap = code == 'ar' ? _arCountForms[key] : null;
+      final forms = formMap == null ? null : formMap[k];
+      final n = forms == null ? null : int.tryParse(v);
+      if (forms != null && n != null) {
+        final f = n == 1
+            ? forms[0]
+            : n == 2
+                ? forms[1]
+                : (n >= 3 && n <= 10)
+                    ? forms[2]
+                    : forms[3];
+        value = value.replaceAll('{$k}', f.replaceAll('N', '$n'));
+      } else {
+        value = value.replaceAll('{$k}', v);
+      }
+    });
     return value;
   }
+
+  /// Arabic count phrases per key+arg: [one, two, few (3-10), many (11+)].
+  /// 'N' marks where the number goes. Keeps plural agreement correct
+  /// (يوم واحد / يومان / 5 أيام / 25 يومًا) instead of singular-for-all-n.
+  static const Map<String, Map<String, List<String>>> _arCountForms = {
+    'planDaysLeft': {'n': day},
+    'planSuggested': {'n': question},
+    'planReminderBody': {'n': question},
+    'examResumeBody': {'min': minute},
+    'examQuestions': {'n': question},
+    'goalPlan': {'n': question, 'days': day},
+    'homeStreak': {'n': day},
+    'questionsCount': {'n': question},
+    'settingsDailyGoalSub': {'n': question},
+  };
+  static const List<String> day = ['يوم واحد', 'يومان', 'N أيام', 'N يومًا'];
+  static const List<String> question = ['سؤال واحد', 'سؤالان', 'N أسئلة', 'N سؤالًا'];
+  static const List<String> minute = ['دقيقة واحدة', 'دقيقتان', 'N دقائق', 'N دقيقة'];
 
   /// Exposed for tests: lets a parity check iterate the full table
   /// instead of a hardcoded key list that silently misses keys.
@@ -573,16 +607,16 @@ class Strings {
       'planReadinessNote': 'هذه دقتك أنت في التدريب من تدريبك واختباراتك التجريبية. لا تتنبأ بنتيجة أي اختبار حقيقي.',
       'planExamDate': 'موعد الاختبار',
       'planNoDate': 'لم يحدد موعد',
-      'planDaysLeft': 'متبقٍ {n} يوم',
+      'planDaysLeft': 'متبقٍ {n}',
       'planClearDate': 'مسح الموعد',
       'planPickDate': 'تحديد الموعد',
-      'planSuggested': 'الهدف اليومي المقترح: {n} سؤالا',
+      'planSuggested': 'الهدف اليومي المقترح: {n}',
       'planSuggestedNote': 'هدفك الحالي: {goal}',
       'planUseGoal': 'استخدم',
       'planReminder': 'تذكير يومي',
       'planReminderNote': 'إشعار واحد في اليوم. يمكنك إيقافه في أي وقت.',
       'planReminderDenied': 'الإشعارات غير مسموحة، لذلك لم يتم ضبط التذكير.',
-      'planReminderBody': 'حان وقت المذاكرة. هدف اليوم: {n} سؤالا.',
+      'planReminderBody': 'حان وقت المذاكرة. هدف اليوم: {n}.',
       'planReminderChannel': 'تذكير المذاكرة',
       'planChangeTime': 'تغيير الوقت',
       'planWeak': 'أضعف المواضيع',
@@ -595,7 +629,7 @@ class Strings {
       'glossarySearch': 'ابحث في المصطلحات',
       'glossaryEmpty': 'لا توجد مصطلحات مطابقة.',
       'examResumeTitle': 'اختبار غير مكتمل',
-      'examResumeBody': 'تمت الإجابة عن {done}/{total}، متبقي نحو {min} دقيقة.',
+      'examResumeBody': 'تمت الإجابة عن {done}/{total}، متبقي نحو {min}.',
       'examResumeTimeUp': 'انتهى الوقت. افتحه لترى نتيجتك.',
       'examResumeBtn': 'متابعة',
       'examResumeDiscard': 'تجاهل',
@@ -634,15 +668,14 @@ class Strings {
       'endSession': 'أنهِ الجلسة',
       'examAllMixed': 'كل الفئات مختلطة',
       'examMinutes': '~{n} د',
-      'examQuestions': '{n} سؤال',
+      'examQuestions': '{n}',
       'examStart': 'ابدأ الاختبار',
       'examSubtitle': 'مؤقت ودون تغذية راجعة حتى النهاية. الدرجة المستهدفة: {pct}%',
       'examSuffix': 'اختبار',
       'examTitle': 'محاكي الاختبار',
       'explanation': 'الشرح',
       'finishQuiz': 'إنهاء',
-      'goalPlan':
-          '{n} سؤالًا يوميًا تغطي كل الأسئلة ({total}) في نحو {days} يومًا.',
+      'goalPlan': '{n} يوميًا تغطي كل الأسئلة ({total}) في نحو {days}.',
       'goalSub': 'عادة يومية صغيرة أفضل من الحشو في اللحظة الأخيرة.',
       'goalTitle': 'اختر هدفًا يوميًا',
       'homeCategories': 'ادرس حسب الفئة',
@@ -660,7 +693,7 @@ class Strings {
       'homeQuickMissed': 'الأسئلة الخاطئة',
       'homeQuickSearch': 'بحث',
       'homeReadiness': 'الجاهزية',
-      'homeStreak': 'سلسلة {n} يوم',
+      'homeStreak': 'سلسلة {n}',
       'keepGoing': 'تابع',
       'langSystem': 'لغة الجهاز',
       'legalOneOff': 'دفعة واحدة تُخصم من حساب المتجر ولا تتجدد.',
@@ -718,7 +751,7 @@ class Strings {
       'proUpgrade': 'الترقية إلى \u2066Pro\u2069',
       'purchaseFailed': 'لم تتم عملية الشراء. أي حجز مؤقت يُحرّر تلقائياً من المتجر.',
       'questionOf': 'السؤال {current} من {total}',
-      'questionsCount': '{n} سؤال',
+      'questionsCount': '{n}',
       'questionsEnglishNote': 'الأسئلة بالإنجليزية كما في الاختبار الحقيقي. الشروحات تتضمن المعنى التركي.',
       'quitQuiz': 'إنهاء الجلسة؟',
       'quitQuizBody': 'سيضيع تقدّمك في هذه الجلسة.',
@@ -755,7 +788,7 @@ class Strings {
       'seeAll': 'عرض الكل',
       'settingsAbout': 'حول التطبيق وتنبيه',
       'settingsDailyGoal': 'الهدف اليومي',
-      'settingsDailyGoalSub': '{n} سؤال يوميًا',
+      'settingsDailyGoalSub': '{n} يوميًا',
       'settingsLanguage': 'اللغة',
       'settingsPrivacy': 'الخصوصية',
       'settingsPrivacyBody': 'تُحفظ الأسئلة والإجابات والتقدّم على هاتفك ولا تُرفع. لا حاجة إلى حساب. يعرض التطبيق إعلانات عبر \u2066Google\u2069 \u2066AdMob\u2069، وقد يستخدم معرّفات الجهاز وإعلانات مخصصة إذا سمحت بذلك. في بعض المناطق يمكنك تغيير خيارات الإعلانات عند السؤال عنها. تتم المشتريات عبر المتجر و\u2066RevenueCat\u2069؛ ولا نرى بيانات الدفع.',
