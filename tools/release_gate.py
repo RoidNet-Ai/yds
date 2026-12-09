@@ -268,6 +268,44 @@ def check_build(app, skip):
     return [('G7', ok, detail)]
 
 
+
+def check_g9_admob_id(app):
+    """The AdMob app id must survive an empty secret, and a release build must refuse
+    to be produced with an empty or Google-test id.
+
+    Scope: this reads android/app/build.gradle.kts and checks the guard and the
+    refusal are present, and when the environment it runs in carries the id it
+    checks that value too. It cannot see a gradle -P property that is only on the
+    build command line, and it does not run gradle; the refusal inside the gradle
+    file is what actually stops a bad release build.
+    """
+    g = os.path.join(app, 'android', 'app', 'build.gradle.kts')
+    if not os.path.exists(g):
+        return [('G9', None, 'no android/app/build.gradle.kts')]
+    src = open(g, encoding='utf-8').read()
+    test_id = 'ca-app-pub-3940256099942544~3347511713'
+    problems = []
+    if 'takeIf { it.isNotEmpty() }' not in src:
+        problems.append('no takeIf { it.isNotEmpty() } guard on the id resolution')
+    if 'Release build refused' not in src or 'GradleException' not in src:
+        problems.append('no release-time refusal for an empty or test id')
+    env = re.search(r'(?:System\.getenv|findProperty)\("([A-Z0-9_]+)"\)', src)
+    seen = None
+    if env:
+        val = os.environ.get(env.group(1))
+        if val is not None:
+            seen = val
+            if val.strip() == '':
+                problems.append('%s is set but empty in this build environment' % env.group(1))
+            elif val == test_id:
+                problems.append('%s is Google\'s test id in this build environment' % env.group(1))
+    if problems:
+        return [('G9', False, '; '.join(problems))]
+    detail = 'guard and release refusal present'
+    detail += ('; %s=%s checked' % (env.group(1), seen)) if seen else ('; %s not in this environment, shape only' % env.group(1) if env else '; no id variable found')
+    return [('G9', True, detail)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--app-dir', required=True)
@@ -277,6 +315,7 @@ def main():
     app = os.path.abspath(args.app_dir)
     files = lib_files(app)
     rows = []
+    rows += check_g9_admob_id(app)
     rows += check_screen(app)
     rows += check_banner(app)
     rows += check_locales(app, files)
