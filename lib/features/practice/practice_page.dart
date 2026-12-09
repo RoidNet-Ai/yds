@@ -59,7 +59,7 @@ class _PracticeTile extends ConsumerWidget {
       ).showSnackBar(SnackBar(content: Text(context.tr('emptyCategoryBody'))));
       return;
     }
-    // A free user opens the first 100 questions of a bank plus whatever a
+    // A free user opens 35% of a bank, capped at 100 questions, plus whatever a
     // rewarded video unlocked today; the rest of the bank is Pro.
     var open = pool;
     if (ref.read(billingProvider).gating) {
