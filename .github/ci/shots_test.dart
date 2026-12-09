@@ -61,46 +61,101 @@ Offset? goButton(WidgetTester t) {
   return best;
 }
 
+Offset? closeIcon(WidgetTester t) {
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  Offset? best;
+  for (final e in find.byType(Icon).evaluate()) {
+    final w = e.widget as Icon;
+    if (w.icon != Icons.close && w.icon != Icons.cancel) continue;
+    try {
+      final c = t.getCenter(find.byElementPredicate((x) => x == e));
+      if (c.dy < size.height * 0.25 && (best == null || c.dy < best.dy)) best = c;
+    } catch (_) {}
+  }
+  return best;
+}
+
+Offset? midRow(WidgetTester t) {
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  Offset? best;
+  var bestD = 1e9;
+  for (final e in find.byType(Text).evaluate()) {
+    final w = e.widget as Text;
+    final s = (w.data ?? '').trim();
+    if (s.length < 4) continue;
+    try {
+      final c = t.getCenter(find.byElementPredicate((x) => x == e));
+      if (c.dy < size.height * 0.22 || c.dy > size.height * 0.85) continue;
+      final d = (c.dy - size.height * 0.5).abs();
+      if (d < bestD) { bestD = d; best = c; }
+    } catch (_) {}
+  }
+  return best;
+}
+
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('store shots', (t) async {
     const dirPath = String.fromEnvironment('SHOT_DIR', defaultValue: '/tmp/shots/x');
     Directory(dirPath).createSync(recursive: true);
     var n = 0;
-    Future<void> shot() async {
+    Future<void> shot(String label) async {
       await b.convertFlutterSurfaceToImage();
       await t.pump();
       final bytes = await b.takeScreenshot('s$n');
-      File('$dirPath/${(++n).toString().padLeft(2, '0')}.png').writeAsBytesSync(bytes);
+      final p = '$dirPath/${(++n).toString().padLeft(2, '0')}.png';
+      File(p).writeAsBytesSync(bytes);
+      debugPrint('SHOT $n $label');
     }
 
     final sp = await SharedPreferences.getInstance();
     await sp.setString('progress_v1', jsonEncode({'onboarded': true, 'disclaimerAccepted': true, 'welcomeShown': true, 'firstPaywallShown': true, 'resultPaywallShown': true}));
     await app.main();
     await pumpFor(t, 7000);
+
+    for (var k = 0; k < 3; k++) {
+      final c = closeIcon(t);
+      if (c == null) break;
+      debugPrint('STEP close');
+      await t.tapAt(c);
+      await pumpFor(t, 2000);
+    }
+
     var steps = 0;
-    while (steps < 10 && bottomIcons(t).length < 2) {
+    while (steps < 12 && bottomIcons(t).length < 2) {
       final p = goButton(t);
       if (p == null) break;
+      debugPrint('STEP go $steps');
       await t.tapAt(p);
       await pumpFor(t, 2500);
       steps++;
     }
-    await shot();
+    await shot('main');
     final tabs = bottomIcons(t);
-    if (tabs.length >= 2) {
-      for (final p in tabs) {
-        if (n >= 6) break;
-        await t.tapAt(p);
-        await pumpFor(t, 2500);
-        await shot();
-      }
+    for (final p in tabs) {
+      if (n >= 5) break;
+      await t.tapAt(p);
+      await pumpFor(t, 2500);
+      await shot('tab');
+    }
+    if (tabs.isNotEmpty) {
+      await t.tapAt(tabs.first);
+      await pumpFor(t, 2000);
     }
     final sc = find.byType(Scrollable);
-    if (sc.evaluate().isNotEmpty && n < 8) {
-      await t.drag(sc.first, const Offset(0, -500));
+    if (sc.evaluate().isNotEmpty && n < 6) {
+      await t.drag(sc.first, const Offset(0, -420));
       await pumpFor(t, 1500);
-      await shot();
+      await shot('scroll');
+    }
+    if (n < 6) {
+      final row = midRow(t);
+      if (row != null) {
+        debugPrint('STEP row');
+        await t.tapAt(row);
+        await pumpFor(t, 2500);
+        await shot('detail');
+      }
     }
   });
 }
