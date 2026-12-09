@@ -73,6 +73,11 @@ class Strings {
     'goalPlan': {'n': question, 'days': day},
     'homeStreak': {'n': day},
     'questionsCount': {'n': question},
+    'homeOfBank': {'done': question, 'total': question},
+    'practiceTileSub': {
+      'n': question,
+      'm': ['سؤال واحد خطأ', 'سؤالان خطأ', 'N أسئلة خطأ', 'N سؤالًا خطأ', 'سؤالين خطأ'],
+    },
     'settingsDailyGoalSub': {'n': question},
   };
   static const List<String> day = ['يوم واحد', 'يومان', 'N أيام', 'N يومًا', 'يومين'];
@@ -712,7 +717,7 @@ class Strings {
       'homeDailyGoal': 'الهدف اليومي',
       'homeDailyProgress': 'اليوم {done} / {goal}',
       'homeGreeting': 'هل أنت جاهز لـ \u2066YDS\u2069؟',
-      'homeOfBank': 'تمت الإجابة عن {done} من {total} سؤال',
+      'homeOfBank': 'تمت الإجابة عن {done} من {total}',
       'homePassChance': 'دقتك في التدريب',
       'homePassChanceNeed': 'أجب عن 20 سؤالًا لترى دقتك في التدريب',
       'homePassChanceNote': 'يعتمد على دقتك وعلى مقدار ما غطيته من البنك. هذه دقتك أنت في التدريب وليست توقعاً.',
@@ -772,7 +777,7 @@ class Strings {
       'practiceAll': 'كل الأسئلة',
       'practiceMissed': 'التي أخطأت فيها سابقًا',
       'practiceStart': 'ابدأ التدريب',
-      'practiceTileSub': '{n} سؤال  ·  تم {a}/{n}  ·  {m} خطأ',
+      'practiceTileSub': '{n}  ·  تم {a}/{n}  ·  {m}',
       'practiceTitle': 'التدريب',
       'practiceUnseen': 'غير المشاهدة فقط',
       'pressBackAgain': 'اضغط رجوع مرة أخرى للخروج',
