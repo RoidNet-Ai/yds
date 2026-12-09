@@ -20,7 +20,7 @@ class AppConfig {
   static const int freePracticePerDay = 25;
   static const bool adsEnabled =
       true; // banner only; IDs in core/ads/ad_config.dart
-  static const bool iapEnabled = false;
+  static const bool iapEnabled = true; // billing is live: BillingConfig reads RC_IOS_KEY at build time
 
   // Links (all external links carry UTM tracking).
   static const String website =
