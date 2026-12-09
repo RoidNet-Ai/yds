@@ -44,7 +44,7 @@ jobs:
               xcrun simctl boot "$UDID" || true
               sleep 40
             fi
-            perl -e 'alarm 600; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} || echo "FAILED $kind"
+            perl -e 'alarm 1200; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} || echo "FAILED $kind"
             xcrun simctl shutdown "$UDID" || true
           done
           find /tmp/shots -name '*.png' | sort
