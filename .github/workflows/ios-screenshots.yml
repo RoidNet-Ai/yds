@@ -13,6 +13,7 @@ jobs:
           cache: true
       - name: Prepare test
         run: |
+          mkdir -p integration_test && cp .github/ci/shots_test.dart integration_test/shots_test.dart
           flutter pub get
           flutter pub add 'dev:integration_test:{"sdk":"flutter"}' || true
           flutter pub get
