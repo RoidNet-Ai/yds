@@ -183,7 +183,37 @@ void main() {
     }
 
     final sp = await SharedPreferences.getInstance();
-    await sp.setString('progress_v1', jsonEncode({'onboarded': true, 'disclaimerAccepted': true, 'welcomeShown': true, 'firstPaywallShown': true, 'resultPaywallShown': true}));
+    // Fixture: a plausible used device, for screenshots only. Never runs in a real install.
+    final _n = DateTime.now();
+    String _d(int ago) {
+      final x = _n.subtract(Duration(days: ago));
+      return '${x.year.toString().padLeft(4, '0')}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}';
+    }
+    await sp.setString('progress_v1', jsonEncode({
+      'attempts': {'v001': 1, 'v002': 1, 'v003': 1, 'v004': 1, 'v005': 1, 'v006': 1, 'v007': 1, 'v008': 1, 'v009': 1, 'v010': 1, 'v011': 1, 'v012': 1, 'v013': 1, 'v014': 1, 'v015': 1, 'x001': 1, 'x002': 1, 'x003': 1, 'x004': 1, 'x005': 1, 'x006': 1, 'x007': 1, 'x008': 1, 'x009': 1, 'x010': 1, 'x011': 1, 'x012': 1, 'x013': 1, 'x014': 1, 'x015': 1, 'v061': 1, 'v062': 1, 'v063': 2, 'v064': 2, 'v065': 2, 'v066': 2, 'v067': 1, 'v068': 1, 'v069': 1, 'v070': 1},
+      'correct': {'v001': 1, 'v002': 1, 'v003': 1, 'v004': 1, 'v005': 1, 'v006': 1, 'v007': 1, 'v008': 1, 'v009': 1, 'v010': 1, 'v011': 1, 'v012': 1, 'v013': 1, 'v014': 1, 'v015': 1, 'x001': 1, 'x002': 1, 'x003': 1, 'x004': 1, 'x005': 1, 'x006': 1, 'x007': 1, 'x008': 1, 'x009': 1, 'x010': 1, 'x011': 1, 'x012': 1, 'x013': 1, 'x014': 1, 'x015': 1, 'v061': 1, 'v062': 1, 'v063': 1, 'v064': 1, 'v065': 1, 'v066': 1, 'v067': 0, 'v068': 0, 'v069': 0, 'v070': 0},
+      'missedStreak': {'v067': 1, 'v068': 1},
+      'bookmarks': ['v011', 'v012', 'v013'],
+      'exams': [
+        {'categoryId': 'vocab1', 'correct': 16, 'total': 20, 'passed': true, 'secondsUsed': 842, 'dateIso': '${_d(1)}T19:20:00'},
+        {'categoryId': 'vocab1', 'correct': 18, 'total': 20, 'passed': true, 'secondsUsed': 905, 'dateIso': '${_d(3)}T20:05:00'},
+        {'categoryId': 'vocab2', 'correct': 12, 'total': 20, 'passed': false, 'secondsUsed': 1180, 'dateIso': '${_d(5)}T18:40:00'},
+      ],
+      'daily': {_d(0): 34, _d(1): 22, _d(2): 41, _d(3): 18, _d(4): 26, _d(5): 12, _d(6): 30},
+      'practiceDaily': {_d(0): 34, _d(1): 22},
+      'themeCode': 'system',
+      'dailyGoal': 20,
+      'onboarded': true,
+      'targetClass': 'A',
+      'endorsements': <String>[],
+      'disclaimerAccepted': true,
+      'lastCategory': 'vocab1',
+      'localeCode': 'system',
+      'testWindow': 'month',
+      'firstPaywallShown': true,
+      'resultPaywallShown': true,
+      'welcomeShown': true,
+    }));
     await Future.any([app.main(), Future<void>.delayed(const Duration(seconds: 45))]);
     await pumpFor(t, 7000);
 
