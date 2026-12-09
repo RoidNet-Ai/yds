@@ -45,6 +45,17 @@ Offset? goButton(WidgetTester t) {
       if (best == null || c.dy > best.dy) best = c;
     } catch (_) {}
   }
+  if (best != null) return best;
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  for (final e in find.byType(Text).evaluate()) {
+    final w = e.widget as Text;
+    final s = (w.data ?? '').trim().toLowerCase();
+    if (s.isEmpty || s == 'back' || s == 'skip' || s == 'geri' || s.startsWith('skip')) continue;
+    try {
+      final c = t.getCenter(find.byElementPredicate((x) => x == e));
+      if (c.dy > size.height * 0.85 && c.dy < size.height - 4 && (best == null || c.dx > best.dx)) best = c;
+    } catch (_) {}
+  }
   return best;
 }
 
