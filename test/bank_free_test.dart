@@ -6,11 +6,13 @@ import 'package:yds/core/config/free_tier.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a free user opens the first 100 questions of a bank, not a share', () {
+  test('a free user opens 35% of a bank, rounded, capped at 100', () {
     expect(freeCountFor(339), 100);
-    expect(freeCountFor(100), 100);
-    expect(freeCountFor(101), 100);
-    expect(freeCountFor(66), 66);
+    expect(freeCountFor(100), 35);
+    expect(freeCountFor(101), 35);
+    expect(freeCountFor(66), 23);
+    expect(freeCountFor(20), 7);
+    expect(freeCountFor(14), 5);
     expect(freeCountFor(0), 0);
   });
 
