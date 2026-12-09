@@ -144,6 +144,29 @@ Offset? midRow(WidgetTester t) {
   return best;
 }
 
+
+const _cta = [
+  'mock exam', 'exam simulator', 'full exam', 'practice test', 'deneme s\u0131nav\u0131',
+  'quick', 'flashcards', 'quiz', 'study plan', '\u00e7al\u0131\u015fma plan\u0131',
+];
+
+Offset? ctaButton(WidgetTester t) {
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  Offset? best;
+  for (final e in find.byType(Text).evaluate()) {
+    final w = e.widget as Text;
+    final s = (w.data ?? '').trim().toLowerCase();
+    if (s.isEmpty) continue;
+    if (!_cta.any((k) => s.contains(k))) continue;
+    try {
+      final c = t.getCenter(find.byElementPredicate((x) => x == e));
+      if (c.dy < size.height * 0.15 || c.dy > size.height * 0.9) continue;
+      if (best == null || c.dy < best.dy) best = c;
+    } catch (_) {}
+  }
+  return best;
+}
+
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('store shots', (t) async {
@@ -209,6 +232,18 @@ void main() {
       if (s3 != sig) {
         sig = s3;
         await shot('scroll');
+      }
+    }
+    if (n < 6) {
+      final cta = ctaButton(t);
+      if (cta != null) {
+        debugPrint('STEP cta');
+        await t.tapAt(cta);
+        await pumpFor(t, 3000);
+        if (pageSig(t) != sig) {
+          sig = pageSig(t);
+          await shot('cta');
+        }
       }
     }
     if (n < 6) {
