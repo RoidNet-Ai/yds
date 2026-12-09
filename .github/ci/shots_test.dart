@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -72,10 +74,12 @@ void main() {
       File('$dirPath/${(++n).toString().padLeft(2, '0')}.png').writeAsBytesSync(bytes);
     }
 
+    final sp = await SharedPreferences.getInstance();
+    await sp.setString('progress_v1', jsonEncode({'onboarded': true, 'disclaimerAccepted': true, 'welcomeShown': true, 'firstPaywallShown': true, 'resultPaywallShown': true}));
     await app.main();
     await pumpFor(t, 7000);
     var steps = 0;
-    while (steps < 10 && bottomIcons(t).length < 3) {
+    while (steps < 10 && bottomIcons(t).length < 2) {
       final p = goButton(t);
       if (p == null) break;
       await t.tapAt(p);
@@ -84,7 +88,7 @@ void main() {
     }
     await shot();
     final tabs = bottomIcons(t);
-    if (tabs.length >= 3) {
+    if (tabs.length >= 2) {
       for (final p in tabs) {
         if (n >= 6) break;
         await t.tapAt(p);
