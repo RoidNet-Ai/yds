@@ -68,17 +68,21 @@ class _BannerAdBarState extends ConsumerState<BannerAdBar> {
     super.dispose();
   }
 
+  /// Height held open before the ad arrives, so nothing on screen moves when
+  /// it loads. A banner is 50 dp tall on every density.
+  static const double reservedHeight = 50;
+
   @override
   Widget build(BuildContext context) {
     if (ref.watch(billingProvider).pro) return const SizedBox.shrink();
     final ad = _ad;
-    if (!_loaded || ad == null) return const SizedBox.shrink();
+    final loaded = _loaded && ad != null;
     return SafeArea(
       top: false,
       child: SizedBox(
-        width: ad.size.width.toDouble(),
-        height: ad.size.height.toDouble(),
-        child: AdWidget(ad: ad),
+        width: double.infinity,
+        height: loaded ? ad.size.height.toDouble() : reservedHeight,
+        child: loaded ? AdWidget(ad: ad) : const SizedBox.shrink(),
       ),
     );
   }

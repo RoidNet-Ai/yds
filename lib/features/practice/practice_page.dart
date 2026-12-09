@@ -19,13 +19,19 @@ class PracticePage extends ConsumerWidget {
     final cats = ref.watch(categoriesProvider).value ?? const <QuizCategory>[];
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('practiceTitle'))),
-      bottomNavigationBar: const BannerAdBar(),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          const _SmartModes(),
-          const SizedBox(height: 8),
-          for (final c in cats) _PracticeTile(category: c),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const _SmartModes(),
+                const SizedBox(height: 8),
+                for (final c in cats) _PracticeTile(category: c),
+              ],
+            ),
+          ),
+          const BannerAdBar(),
         ],
       ),
     );

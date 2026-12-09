@@ -52,127 +52,133 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: const BannerAdBar(),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12, left: 4, right: 4),
-            child: Text(
-              context.tr('homeGreeting'),
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ),
-          _Hero(
-            progress: progress,
-            total: total,
-            onContinue: () {
-              final id = cats.any((c) => c.id == progress.lastCategory)
-                  ? progress.lastCategory
-                  : (cats.isNotEmpty ? cats.first.id : '');
-              if (id.isEmpty) return;
-              final c = cats.firstWhere((c) => c.id == id);
-              final qs =
-                  ref.read(categoryQuestionsProvider(id)).value ??
-                  const <Question>[];
-              if (qs.isEmpty) return;
-              context.push(
-                '/quiz',
-                extra: QuizConfig(
-                  title: context.cat(c.id, c.title),
-                  questions: List.of(qs)..shuffle(),
-                  mode: QuizMode.practice,
-                  categoryId: c.id,
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12, left: 4, right: 4),
+                  child: Text(
+                    context.tr('homeGreeting'),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
                 ),
-              );
-            },
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _QuickAction(
-                  icon: Icons.timer_outlined,
-                  tint: const Color(0xFF00838F),
-                  label: context.tr('homeQuickExam'),
-                  onTap: () => context.push('/exam'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _QuickAction(
-                  icon: Icons.replay_outlined,
-                  tint: const Color(0xFFE0603A),
-                  label: context.tr('homeQuickMissed'),
-                  onTap: () => context.push('/review'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _QuickAction(
-                  icon: Icons.wb_sunny_outlined,
-                  tint: const Color(0xFFE0A100),
-                  label: context.tr('homeQuickDaily'),
-                  onTap: () {
-                    final all = allAsync.value ?? const <Question>[];
-                    if (all.isEmpty) return;
-                    // Same question all day: index from the calendar date.
-                    final now = DateTime.now();
-                    final day =
-                        DateTime(
-                          now.year,
-                          now.month,
-                          now.day,
-                        ).millisecondsSinceEpoch ~/
-                        86400000;
-                    final q = all[(day * 7919) % all.length];
+                _Hero(
+                  progress: progress,
+                  total: total,
+                  onContinue: () {
+                    final id = cats.any((c) => c.id == progress.lastCategory)
+                        ? progress.lastCategory
+                        : (cats.isNotEmpty ? cats.first.id : '');
+                    if (id.isEmpty) return;
+                    final c = cats.firstWhere((c) => c.id == id);
+                    final qs =
+                        ref.read(categoryQuestionsProvider(id)).value ??
+                        const <Question>[];
+                    if (qs.isEmpty) return;
                     context.push(
                       '/quiz',
                       extra: QuizConfig(
-                        title: context.tr('homeQuickDaily'),
-                        questions: [q],
+                        title: context.cat(c.id, c.title),
+                        questions: List.of(qs)..shuffle(),
                         mode: QuizMode.practice,
-                        categoryId: 'daily',
+                        categoryId: c.id,
                       ),
                     );
                   },
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _QuickAction(
-                  icon: Icons.event_note_outlined,
-                  tint: const Color(0xFF6A5ACD),
-                  label: context.tr('planTitle'),
-                  onTap: () => context.push('/plan'),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickAction(
+                        icon: Icons.timer_outlined,
+                        tint: const Color(0xFF00838F),
+                        label: context.tr('homeQuickExam'),
+                        onTap: () => context.push('/exam'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _QuickAction(
+                        icon: Icons.replay_outlined,
+                        tint: const Color(0xFFE0603A),
+                        label: context.tr('homeQuickMissed'),
+                        onTap: () => context.push('/review'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _QuickAction(
+                        icon: Icons.wb_sunny_outlined,
+                        tint: const Color(0xFFE0A100),
+                        label: context.tr('homeQuickDaily'),
+                        onTap: () {
+                          final all = allAsync.value ?? const <Question>[];
+                          if (all.isEmpty) return;
+                          // Same question all day: index from the calendar date.
+                          final now = DateTime.now();
+                          final day =
+                              DateTime(
+                                now.year,
+                                now.month,
+                                now.day,
+                              ).millisecondsSinceEpoch ~/
+                              86400000;
+                          final q = all[(day * 7919) % all.length];
+                          context.push(
+                            '/quiz',
+                            extra: QuizConfig(
+                              title: context.tr('homeQuickDaily'),
+                              questions: [q],
+                              mode: QuizMode.practice,
+                              categoryId: 'daily',
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _QuickAction(
-                  icon: Icons.menu_book_outlined,
-                  tint: const Color(0xFF2E9E5B),
-                  label: context.tr('glossaryTitle'),
-                  onTap: () => context.push('/glossary'),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickAction(
+                        icon: Icons.event_note_outlined,
+                        tint: const Color(0xFF6A5ACD),
+                        label: context.tr('planTitle'),
+                        onTap: () => context.push('/plan'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _QuickAction(
+                        icon: Icons.menu_book_outlined,
+                        tint: const Color(0xFF2E9E5B),
+                        label: context.tr('glossaryTitle'),
+                        onTap: () => context.push('/glossary'),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                Text(
+                  context.tr('homeCategories'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                for (final c in cats) ...[
+                  _CategoryTile(category: c, icons: _icons),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            context.tr('homeCategories'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          for (final c in cats) ...[
-            _CategoryTile(category: c, icons: _icons),
-            const SizedBox(height: 8),
-          ],
+          const BannerAdBar(),
         ],
       ),
     );

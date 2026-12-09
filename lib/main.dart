@@ -83,10 +83,44 @@ Future<void> main() async {
   }
 
   WidgetsBinding.instance.addObserver(_AdLifecycle());
+  // A failing widget must never hand the user a blank grey screen: show the
+  // exception and the first frames of the stack instead of Flutter's grey box.
+  ErrorWidget.builder = (details) => _BuildErrorCard(details);
+
   runApp(
     ProviderScope(
       overrides: [prefsProvider.overrideWithValue(prefs)],
       child: const CdlPrepApp(),
     ),
   );
+}
+
+/// Shown in place of Flutter's grey box when a build throws.
+class _BuildErrorCard extends StatelessWidget {
+  const _BuildErrorCard(this.details);
+  final FlutterErrorDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    final stack =
+        details.stack?.toString().split('\n').take(6).join('\n') ?? '';
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Container(
+        color: const Color(0xFFFDF3E7),
+        alignment: Alignment.topLeft,
+        padding: const EdgeInsets.fromLTRB(14, 40, 14, 14),
+        child: SingleChildScrollView(
+          child: Text(
+            'Build error\n\n${details.exceptionAsString()}\n\n$stack',
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.35,
+              color: Color(0xFF7A1F1F),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
