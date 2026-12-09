@@ -47,27 +47,49 @@ Future<void> main() async {
   if (AppConfig.adsEnabled && !kIsWeb) {
     // Ask for consent where required (EEA/UK), then start the ads SDK.
     // Never block app start on it.
-    Future<void> startAdsWhenAllowed() async {
-      if (await ConsentInformation.instance.canRequestAds()) {
-          // iOS: ask for tracking permission before the ads SDK starts.
-          // If it is not granted, only non-personalized ads are requested.
-          if (defaultTargetPlatform == TargetPlatform.iOS) {
-            try {
-              var status =
-                  await AppTrackingTransparency.trackingAuthorizationStatus;
-              if (status == TrackingStatus.notDetermined) {
-                status =
-                    await AppTrackingTransparency.requestTrackingAuthorization();
-              }
-              AdConfig.nonPersonalized = status != TrackingStatus.authorized;
-            } catch (_) {
-              AdConfig.nonPersonalized = true;
-            }
+    Future<void> startAdsWhenAllowed([int attempt = 0]) async {
+      // canRequestAds() reflects the UMP state, so this stays policy-safe:
+      // it only starts the SDK when consent is not required or was given.
+      // A single false here used to leave the app with no ads for the whole
+      // session, so re-check and retry with backoff instead of checking once.
+      var allowed = false;
+      try {
+        allowed = await ConsentInformation.instance.canRequestAds();
+      } catch (_) {
+        // Treat an SDK error as "not yet": the retry below covers it.
+      }
+      if (!allowed) {
+        if (attempt < 4) {
+          await Future<void>.delayed(Duration(seconds: 3 * (attempt + 1)));
+          return startAdsWhenAllowed(attempt + 1);
+        }
+        debugPrint('Ads: consent not granted after ${attempt + 1} checks');
+        return;
+      }
+      if (attempt == 0 && defaultTargetPlatform == TargetPlatform.iOS) {
+        // Ask for tracking permission once, before the ads SDK starts. If it is
+        // not granted, only non-personalized ads are requested.
+        try {
+          var status = await AppTrackingTransparency.trackingAuthorizationStatus;
+          if (status == TrackingStatus.notDetermined) {
+            status = await AppTrackingTransparency.requestTrackingAuthorization();
           }
-          await MobileAds.instance.initialize();
-          AdConfig.adsReady.value = true;
+          AdConfig.nonPersonalized = status != TrackingStatus.authorized;
+        } catch (_) {
+          AdConfig.nonPersonalized = true;
         }
       }
+      try {
+        await MobileAds.instance.initialize();
+        AdConfig.adsReady.value = true;
+      } catch (e) {
+        debugPrint('MobileAds init failed: $e');
+        if (attempt < 4) {
+          await Future<void>.delayed(Duration(seconds: 3 * (attempt + 1)));
+          return startAdsWhenAllowed(attempt + 1);
+        }
+      }
+    }
 
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
