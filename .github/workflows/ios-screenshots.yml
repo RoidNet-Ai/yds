@@ -1,6 +1,10 @@
 name: iOS simulator screenshots
 on:
   workflow_dispatch:
+    inputs:
+      lang:
+        description: en, ar or tr
+        default: en
 jobs:
   shots:
     runs-on: macos-latest
@@ -21,15 +25,26 @@ jobs:
         run: |
           sudo sh -c 'printf "127.0.0.1 googleads.g.doubleclick.net\n127.0.0.1 pagead2.googlesyndication.com\n127.0.0.1 googleads4.g.doubleclick.net\n127.0.0.1 www.googleadservices.com\n127.0.0.1 admob-gmats.uc.r.appspot.com\n127.0.0.1 fundingchoicesmessages.google.com\n" >> /etc/hosts'
       - name: Capture
+        env:
+          LANG_CODE: ${{ github.event.inputs.lang || 'en' }}
         run: |
+          case "$LANG_CODE" in ar) LOC=ar_SA;; tr) LOC=tr_TR;; *) LOC=en_US;; esac
           PHONE=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
           PAD=$(xcrun simctl list devices available | grep -E "iPad Pro 13" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
-          echo "phone=$PHONE pad=$PAD"
+          echo "phone=$PHONE pad=$PAD lang=$LANG_CODE"
           for entry in "phone:$PHONE" "pad:$PAD"; do
             kind=${entry%%:*}; UDID=${entry#*:}
             xcrun simctl boot "$UDID" || true
             sleep 25
-            perl -e 'alarm 1200; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_en || echo "FAILED $kind"
+            if [ "$LANG_CODE" != "en" ]; then
+              perl -e 'alarm 90; exec @ARGV' xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANG_CODE" || true
+              perl -e 'alarm 90; exec @ARGV' xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOC" || true
+              xcrun simctl shutdown "$UDID" || true
+              sleep 5
+              xcrun simctl boot "$UDID" || true
+              sleep 40
+            fi
+            perl -e 'alarm 1200; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} || echo "FAILED $kind"
             xcrun simctl shutdown "$UDID" || true
           done
           find /tmp/shots -name '*.png' | sort
