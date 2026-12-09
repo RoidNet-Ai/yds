@@ -75,6 +75,54 @@ Offset? closeIcon(WidgetTester t) {
   return best;
 }
 
+String pageSig(WidgetTester t) {
+  final parts = <String>[];
+  for (final e in find.byType(Text).evaluate().take(40)) {
+    final w = e.widget as Text;
+    final s = (w.data ?? w.textSpan?.toPlainText() ?? '').trim();
+    if (s.isNotEmpty) parts.add(s);
+  }
+  return parts.join('|');
+}
+
+List<Offset> navBar(WidgetTester t) {
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  final pts = <Offset>[];
+  for (final e in find.byType(Icon).evaluate()) {
+    try {
+      final c = t.getCenter(find.byElementPredicate((x) => x == e));
+      if (c.dy > size.height * 0.78) pts.add(c);
+    } catch (_) {}
+  }
+  if (pts.length < 2) return const [];
+  final buckets = <List<Offset>>[];
+  for (final p in pts) {
+    var placed = false;
+    for (final b in buckets) {
+      if ((b.first.dy - p.dy).abs() < 14) {
+        b.add(p);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) buckets.add(<Offset>[p]);
+  }
+  buckets.removeWhere((b) => b.length < 2);
+  if (buckets.isEmpty) return const [];
+  buckets.sort((a, b) {
+    final c = b.length.compareTo(a.length);
+    if (c != 0) return c;
+    return b.first.dy.compareTo(a.first.dy);
+  });
+  final row = buckets.first;
+  row.sort((a, b) => a.dx.compareTo(b.dx));
+  final out = <Offset>[];
+  for (final o in row) {
+    if (out.isEmpty || (o.dx - out.last.dx).abs() > 30) out.add(o);
+  }
+  return out.length >= 2 ? out : const [];
+}
+
 Offset? midRow(WidgetTester t) {
   final size = t.view.physicalSize / t.view.devicePixelRatio;
   Offset? best;
@@ -87,7 +135,10 @@ Offset? midRow(WidgetTester t) {
       final c = t.getCenter(find.byElementPredicate((x) => x == e));
       if (c.dy < size.height * 0.22 || c.dy > size.height * 0.85) continue;
       final d = (c.dy - size.height * 0.5).abs();
-      if (d < bestD) { bestD = d; best = c; }
+      if (d < bestD) {
+        bestD = d;
+        best = c;
+      }
     } catch (_) {}
   }
   return best;
@@ -122,7 +173,7 @@ void main() {
     }
 
     var steps = 0;
-    while (steps < 12 && bottomIcons(t).length < 2) {
+    while (steps < 12 && navBar(t).length < 2) {
       final p = goButton(t);
       if (p == null) break;
       debugPrint('STEP go $steps');
@@ -131,11 +182,19 @@ void main() {
       steps++;
     }
     await shot('main');
-    final tabs = bottomIcons(t);
+    var sig = pageSig(t);
+    final tabs = navBar(t);
+    debugPrint('STEP tabs ${tabs.length}');
     for (final p in tabs) {
-      if (n >= 5) break;
+      if (n >= 6) break;
       await t.tapAt(p);
       await pumpFor(t, 2500);
+      final s2 = pageSig(t);
+      if (s2 == sig) {
+        debugPrint('STEP tab unchanged');
+        continue;
+      }
+      sig = s2;
       await shot('tab');
     }
     if (tabs.isNotEmpty) {
@@ -146,7 +205,11 @@ void main() {
     if (sc.evaluate().isNotEmpty && n < 6) {
       await t.drag(sc.first, const Offset(0, -420));
       await pumpFor(t, 1500);
-      await shot('scroll');
+      final s3 = pageSig(t);
+      if (s3 != sig) {
+        sig = s3;
+        await shot('scroll');
+      }
     }
     if (n < 6) {
       final row = midRow(t);
@@ -154,7 +217,7 @@ void main() {
         debugPrint('STEP row');
         await t.tapAt(row);
         await pumpFor(t, 2500);
-        await shot('detail');
+        if (pageSig(t) != sig) await shot('detail');
       }
     }
   });
