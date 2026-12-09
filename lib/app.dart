@@ -52,13 +52,20 @@ final _router = GoRouter(
     ),
     GoRoute(path: '/plan', builder: (_, _) => PlanPage()),
     GoRoute(path: '/glossary', builder: (_, _) => GlossaryPage()),
+    // These two pages need the object they were pushed with. A route can be
+    // re-resolved without it - a restore after the app was killed, a deep link,
+    // or a shell rebuild after the first answer - and an unchecked cast then
+    // throws while the page builds, which is the grey screen. Send the user back
+    // to the subject list instead of painting a broken page.
     GoRoute(
       path: '/quiz',
-      builder: (_, state) => QuizPage(config: state.extra as QuizConfig),
+      redirect: (_, state) => state.extra is QuizConfig ? null : '/home',
+      builder: (_, state) => QuizPage(config: state.extra! as QuizConfig),
     ),
     GoRoute(
       path: '/results',
-      builder: (_, state) => ResultsPage(outcome: state.extra as QuizOutcome),
+      redirect: (_, state) => state.extra is QuizOutcome ? null : '/home',
+      builder: (_, state) => ResultsPage(outcome: state.extra! as QuizOutcome),
     ),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
     GoRoute(
