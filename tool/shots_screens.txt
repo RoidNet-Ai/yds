@@ -1,0 +1,9 @@
+# Screens this capture is expected to walk. tool/verify_shots.sh requires the
+# manifest's ids (the part before #) to be a subset of these.
+home
+tab
+scroll
+cta
+detail
+onboarding
+main

@@ -355,6 +355,9 @@ def check_g10_capture(app):
             ('holds no hashes', 'the guard lets an empty baseline pass'),
             ('nothing was compared', 'the guard lets an empty comparison pass'),
             ('comm -12', 'the guard does not compare the non-English pass with English'),
+            ('shots_screens.txt', 'the guard does not check the manifest ids against the app screens'),
+            ('holds $HASHES hashes', 'the guard does not require a real baseline'),
+            ('tolerance 1', 'the guard does not state its match tolerance'),
         ]:
             if need not in body:
                 problems.append(why)
@@ -367,6 +370,8 @@ def check_g10_capture(app):
             problems.append('a missing baseline does not fail the run')
     if not os.path.exists(os.path.join(app, 'tool', 'shot_baseline_en.txt')):
         problems.append('tool/shot_baseline_en.txt is missing; run an English capture and commit it')
+    if not os.path.exists(os.path.join(app, 'tool', 'shots_screens.txt')):
+        problems.append('tool/shots_screens.txt is missing; the expected screens must be listed')
     if problems:
         return [('G10', False, '; '.join(problems))]
     return [('G10', True,

@@ -183,7 +183,7 @@ void main() {
       final p = '$dirPath/${(++n).toString().padLeft(2, '0')}.png';
       File(p).writeAsBytesSync(bytes);
       // The guard reads this: which screen each file is.
-      File('$dirPath/manifest.txt').writeAsStringSync('$p $label\n', mode: FileMode.append);
+      File('$dirPath/manifest.txt').writeAsStringSync('$p $label#$n\n', mode: FileMode.append);
       debugPrint('SHOT $n $label');
     }
 

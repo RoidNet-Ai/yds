@@ -52,6 +52,19 @@ if [ "$SCREENS" -lt "$MIN_SCREENS" ]; then
   echo "::error::the walker recorded $SCREENS distinct screens; at least $MIN_SCREENS are required"
   exit 1
 fi
+# The screen ids must be the ones this app expects, so an invented id fails.
+VOCAB=${SCREENS_FILE:-tool/shots_screens.txt}
+if [ ! -f "$VOCAB" ]; then
+  echo "::error::no $VOCAB; the expected screens of this capture must be listed"
+  exit 1
+fi
+UNKNOWN=$(awk '{print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u \
+  | comm -23 - <(grep -v '^#' "$VOCAB" | grep -c . >/dev/null; grep -v '^#' "$VOCAB" | sed '/^$/d' | sort -u))
+if [ -n "$UNKNOWN" ]; then
+  echo "::error::the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
+  exit 1
+fi
+echo "manifest screens all appear in $VOCAB"
 
 # Coarse hash per image: 16x16, so layout matters and pixels do not.
 TMP=$(mktemp -d)
@@ -92,14 +105,24 @@ if [ "$HASHES" -eq 0 ]; then
   echo "::error::$BASELINE holds no hashes; the comparison would compare nothing"
   exit 1
 fi
-SAME=$(comm -12 <(sort -u "$TMP/coarse.txt") <(grep -v '^#' "$BASELINE" | sort -u) | wc -l | tr -d ' ')
+if [ "$HASHES" -lt "$MIN_DISTINCT" ]; then
+  echo "::error::$BASELINE holds $HASHES hashes, fewer than the $MIN_DISTINCT a real English run produces"
+  exit 1
+fi
 TOTAL=$(sort -u "$TMP/coarse.txt" | wc -l | tr -d ' ')
-echo "$LANG_CODE pass: $SAME of $TOTAL frames match the $HASHES English hashes"
-if [ "$TOTAL" -eq 0 ] || [ "$HASHES" -eq 0 ]; then
+if [ "$TOTAL" -eq 0 ]; then
   echo "::error::nothing was compared"
   exit 1
 fi
-if [ "$SAME" -ge "$TOTAL" ]; then
-  echo "::error::the $LANG_CODE pass produced the same frames as English; the language switch did not take effect"
+if [ "$HASHES" -lt "$TOTAL" ]; then
+  echo "::error::$BASELINE holds $HASHES hashes but this pass produced $TOTAL frames; a short baseline cannot prove anything"
+  exit 1
+fi
+# Inverted test: a translated pass must NOT repeat the English frames. One
+# match is tolerated (a splash or a language-neutral chart), more is not.
+SAME=$(comm -12 <(sort -u "$TMP/coarse.txt") <(grep -v '^#' "$BASELINE" | sort -u) | wc -l | tr -d ' ')
+echo "$LANG_CODE pass: $SAME of $TOTAL frames appear in the $HASHES English hashes (tolerance 1)"
+if [ "$SAME" -gt 1 ]; then
+  echo "::error::$SAME of $TOTAL $LANG_CODE frames are identical to the English ones; the language switch did not take effect"
   exit 1
 fi
