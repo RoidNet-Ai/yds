@@ -355,7 +355,8 @@ def _g10_behaviour(app):
     # layout. The fixture keeps them apart on purpose, which is what the old
     # id-to-hash check got wrong.
     def fixture(root, labels=None, base_pkg='com.example.probe', live=0,
-                extra_line=None, lang='ar', write_table=True, extra_frame=None):
+                extra_line=None, lang='ar', write_table=True, extra_frame=None,
+                extra_table_id=None):
         shots = os.path.join(root, 'shots')
         os.makedirs(shots, exist_ok=True)
         frames = {sid: ('%s-frame-%s' % (lang, sid)).encode() for sid in IDS}
@@ -390,6 +391,8 @@ def _g10_behaviour(app):
             if write_table:
                 for sid in IDS:
                     fh.write('%s %s\n' % (sid, sha(('en-frame-' + sid).encode())))
+                if extra_table_id:
+                    fh.write('%s %s\n' % (extra_table_id, sha(b'en-frame-extra')))
         return shots, base, vocab
 
     def run(root, shots, base, vocab, pkg='com.example.probe', lang='ar'):
@@ -433,6 +436,10 @@ def _g10_behaviour(app):
         root, shots, base, vocab = case('dup', labels=['home', 'home'] + IDS[2:])
         cases.append(('a translated capture stuck on one screen',
                       run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('shrink', lang='en', extra_table_id='onboarding')
+        cases.append(('an English capture that stopped walking a screen the table records',
+                      run(root, shots, base, vocab, lang='en'), 1))
 
         root, shots, base, vocab = case('revisit', extra_frame='main')
         cases.append(('a capture that names one screen twice',
@@ -538,6 +545,8 @@ def check_g10_capture(app):
              'the guard does not check an English manifest against the committed screen table'),
             ('screen ids appear more than once',
              'the guard does not refuse a manifest that names the same screen twice'),
+            ('must not shrink the table',
+             'the guard lets an English run shrink the screen table to what it happened to capture'),
             ('a translated frame swapped between two ids is not caught here',
              'the guard does not say what a translated pass cannot catch'),
             ('from the manifest', 'the guard counts the png files it finds instead of the frames the manifest names'),
@@ -573,7 +582,9 @@ def check_g10_capture(app):
              'screen, a missing frame, another app\'s baseline and a missing baseline are '
              'refused; thirty device screens outside the manifest do not change the verdict; '
              'an English run defines the id table and the next English run is refused when two '
-             'ids are swapped. A translated swap is not caught, and the guard says so. The '
+             'ids are swapped. A translated swap is not caught, and the guard says so. An '
+             'English capture that stopped walking a recorded screen is refused rather than '
+             'shrinking the table. The '
              'workflow\'s own package command resolves to this app\'s id, not to "unknown"')]
 
 

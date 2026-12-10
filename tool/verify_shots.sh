@@ -114,6 +114,13 @@ if [ "$LANG_CODE" = "en" ]; then
   else
     echo "no committed screen table yet; nothing to compare this English manifest against"
   fi
+  # A walker that stops reaching a screen must not quietly redefine the app's
+  # screen set: the table may grow, never shrink.
+  OLDIDS=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}' | sort -u)
+  if [ -n "$OLDIDS" ]; then
+    GONE=$(comm -23 <(echo "$OLDIDS") <(echo "$IDS") | tr '\n' ' ')
+    [ -z "$(echo ${GONE:-} | tr -d ' ')" ] || die "the capture no longer walks screens the table records: $GONE; a walker regression must not shrink the table"
+  fi
   {
     echo "# Coarse 16x16 hashes of the English capture frames."
     echo "# package: $PKG"
