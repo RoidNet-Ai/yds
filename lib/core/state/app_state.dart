@@ -216,6 +216,9 @@ class ProgressData {
   static const localeCodes = {'system', 'tr', 'en', 'ar'};
 
   ProgressData sanitized() => copyWith(
+    targetClass: AppConfig.classCodes.contains(targetClass)
+        ? targetClass
+        : AppConfig.classCodes.first,
     themeCode: themeCodes.contains(themeCode) ? themeCode : 'system',
     localeCode: localeCodes.contains(localeCode) ? localeCode : 'system',
     dailyGoal: AppConfig.dailyGoalOptions.contains(dailyGoal)
@@ -268,7 +271,8 @@ class ProgressNotifier extends Notifier<ProgressData> {
       final clean = data.sanitized();
       if (clean.themeCode != data.themeCode ||
           clean.localeCode != data.localeCode ||
-          clean.dailyGoal != data.dailyGoal) {
+          clean.dailyGoal != data.dailyGoal ||
+          clean.targetClass != data.targetClass) {
         // Write the defaults back once the notifier has its state.
         Future.microtask(_save);
       }

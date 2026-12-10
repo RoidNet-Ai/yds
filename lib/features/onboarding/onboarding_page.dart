@@ -20,7 +20,9 @@ class OnboardingPage extends ConsumerStatefulWidget {
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   int _step = 0;
-  String _klass = 'English';
+  // The class step offers A, B and C; the seed has to be one of them or the
+  // step opens with nothing selected and stores a class the app cannot use.
+  String _klass = AppConfig.classCodes.first;
   final Set<String> _endorsements = {};
   String _window = 'month';
   int _goal = AppConfig.defaultDailyGoal;

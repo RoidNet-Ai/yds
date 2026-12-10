@@ -38,6 +38,9 @@ class AppConfig {
       90; // YDS pace is 135 s/q; 90 keeps mocks brisk
 
   // Daily goal options (questions/day)
+  /// YDS class steps the app supports (A1 beginner to C1 advanced).
+  static const List<String> classCodes = ['A', 'B', 'C'];
+
   static const List<int> dailyGoalOptions = [10, 20, 30];
   static const int defaultDailyGoal = 20;
 

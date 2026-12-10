@@ -16,6 +16,13 @@ void main() {
     expect(clean.dailyGoal, AppConfig.defaultDailyGoal);
   });
 
+  test('a stored class outside the class list falls back to the first one', () {
+    final bad = const ProgressData().copyWith(targetClass: 'English');
+    expect(bad.sanitized().targetClass, AppConfig.classCodes.first);
+    final good = const ProgressData().copyWith(targetClass: 'C');
+    expect(good.sanitized().targetClass, 'C');
+  });
+
   test('a stored setting the control offers is kept as it is', () {
     final good = const ProgressData().copyWith(
       themeCode: 'dark',
