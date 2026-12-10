@@ -58,13 +58,9 @@ jobs:
           find /tmp/shots -name '*.png' | sort
       - name: Verify the capture produced shots
         if: always()
-        run: |
-          n=$(find /tmp/shots -name '*.png' 2>/dev/null | wc -l)
-          echo "captured $n screenshots"
-          if [ "$n" -lt 5 ]; then
-            echo "::error::capture produced $n screenshots; a capture run must produce the full set"
-            exit 1
-          fi
+        env:
+          LANG_CODE: ${{ github.event.inputs.lang || 'en' }}
+        run: bash tool/verify_shots.sh /tmp/shots "$LANG_CODE" tool/shot_baseline_en.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
