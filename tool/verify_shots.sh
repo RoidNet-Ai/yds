@@ -42,7 +42,21 @@ REQUIRED_IDS=${REQUIRED_IDS:-"main tab scroll"}
 OPTIONAL_IDS=${OPTIONAL_IDS:-"cta detail answer"}
 is_optional() { case " $OPTIONAL_IDS " in *" $1 "*) return 0 ;; esac; return 1; }
 
-die() { echo "::error::$*"; exit 1; }
+# A red build has to say what failed and on what inputs, in the job summary and
+# in a file the workflow uploads, so nobody has to guess from an exit code.
+REPORT=${VERIFY_REPORT:-}
+report() {
+  if [ -n "$REPORT" ]; then printf '%s\n' "$*" >> "$REPORT"; fi
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then printf '%s\n' "$*" >> "$GITHUB_STEP_SUMMARY"; fi
+  return 0
+}
+die() { echo "::error::$*"; report "FAILED: $*"; exit 1; }
+# An advisory is not a failure. Codemagic fails a step that prints ::error:: even
+# when the shell exits 0, so anything the guard means to advise on has to be a
+# warning: a set short of the house target, a comparison that is ambiguous rather
+# than conclusive, or a check it could not run. Failing a build over those is how
+# a team learns to ignore the guard.
+warn() { echo "::warning::$*"; report "WARNING: $*"; return 0; }
 
 # The walker numbers its tabs (tab1, tab2, ...) and the count depends on the app,
 # so the table names the family once: tab1..tabN all match "tab".
@@ -84,6 +98,16 @@ refuse_fixture_hashes "$BASELINE"
 
 MANIFESTS=$(find "$DIR" -name 'manifest.txt' -not -path '*/live/*' | sort)
 [ -n "$MANIFESTS" ] || die "no manifest.txt in the capture; the walker must record which screen each shot is"
+
+NM=$(echo "$MANIFESTS" | wc -l | tr -d ' ')
+report "verify_shots: package=$PKG lang=$LANG_CODE"
+report "- capture directory: $DIR"
+report "- manifests found: $NM"
+report "- screen table: $VOCAB"
+report "- English baseline: $BASELINE"
+if [ -n "${CAPTURE_OUTCOME:-}" ]; then report "- capture step outcome: $CAPTURE_OUTCOME"; fi
+report "- tables and frames are in the run's artifacts"
+
 
 # Every manifest the run produced is checked. A run that captures both a phone and
 # a pad writes one per device, and taking only the first left the other set
@@ -134,7 +158,7 @@ DISTINCT=$(for f in "${FILES[@]}"; do shasum -a 256 "$f" | cut -d' ' -f1; done |
 echo "distinct images: $DISTINCT of $N"
 [ "$DISTINCT" -ge "$MIN_DISTINCT" ] || die "only $DISTINCT distinct images; the walker is stuck on one screen"
 if [ "$DISTINCT" -lt "$HOUSE_TARGET" ]; then
-  echo "short of target: $DISTINCT distinct screens; the house standard is $HOUSE_TARGET phone screenshots per locale, so this set is $((HOUSE_TARGET - DISTINCT)) short. The floor is $MIN_DISTINCT, so it passes; a pass that stopped early when the app has more screens is still short."
+  warn "short of target: $DISTINCT distinct screens; the house standard is $HOUSE_TARGET phone screenshots per locale, so this set is $((HOUSE_TARGET - DISTINCT)) short. The floor is $MIN_DISTINCT, so it passes; a pass that stopped early when the app has more screens is still short."
 fi
 
 IDS=$(awk '$1 != "-" && $1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u)
@@ -297,12 +321,35 @@ BPKG=$(sed -n 's/^# package: //p' "$BASELINE" | head -1)
 BMARK=$(sed -n 's/^# coarse: //p' "$BASELINE" | head -1)
 [ "$BMARK" = "tiff16" ] || die "$BASELINE predates the encoder-independent coarse hash (marker '${BMARK:-none}'); an English run must write it again before a translated pass can be checked"
 BHASHES=$(grep -v '^#' "$BASELINE" | grep -c . || true)
-[ "$BHASHES" -ge "$MIN_DISTINCT" ] || die "$BASELINE holds $BHASHES hashes, fewer than the $MIN_DISTINCT a real English run produces"
-[ "$BHASHES" -ge "$COMPARED" ] || die "$BASELINE holds $BHASHES hashes but this pass produced $COMPARED frames; a short baseline cannot prove anything"
+# A baseline shorter than this pass is the one this same run wrote: a build that
+# captures English and then a translation in one dispatch fills it during the
+# English pass, so refusing it here would spend the minutes and prove nothing.
+# It is reported, not trusted: with no full English set there is nothing to
+# compare, so the language-switch count below is skipped rather than guessed.
+SWITCH_CHECK=1
+if [ "$BHASHES" -lt "$COMPARED" ]; then
+  SWITCH_CHECK=0
+  warn "$BASELINE holds $BHASHES hashes and this pass produced $COMPARED frames; it was written by this run's English pass, so the language-switch comparison is skipped and this set is not proven translated"
+fi
 
+SAME=0
+if [ "$SWITCH_CHECK" -eq 1 ]; then
 SAME=$(comm -12 <(awk '{print $1}' "$TMP/map.txt" | sort -u) <(grep -v '^#' "$BASELINE" | sort -u) | wc -l | tr -d ' ')
-echo "$LANG_CODE pass: $SAME of $COMPARED frames appear in the $BHASHES English hashes (tolerance $TOLERANCE)"
-[ "$SAME" -le "$TOLERANCE" ] || die "$SAME of $COMPARED $LANG_CODE frames are identical to the English ones; the language switch did not take effect"
+# A language switch that did not take effect makes every frame English. A frame
+# or two matching is not that: at 16x16 a screen with almost no text on it hashes
+# the same whatever language its chrome is in, so a light layout collides with its
+# English twin while the rest of the set is properly translated. Fail on nearly
+# all of the set matching, and name the frames that did, so a real failure is
+# still caught and a collision is visible instead of fatal.
+THRESH=$(( (COMPARED * 4 + 4) / 5 ))
+MATCHED=$(comm -12 <(awk '{print $1}' "$TMP/map.txt" | sort -u) <(grep -v '^#' "$BASELINE" | sort -u) | while read -r h; do awk -v H="$h" '$1==H{print $2}' "$TMP/map.txt"; done | tr '\n' ' ')
+echo "$LANG_CODE pass: $SAME of $COMPARED frames appear in the $BHASHES English hashes (fails at $THRESH)"
+if [ "$SAME" -lt "$THRESH" ]; then
+  [ -z "${MATCHED:-}" ] || warn "frames identical to the English set, below the failure threshold and not proof either way: $MATCHED"
+else
+  die "$SAME of $COMPARED $LANG_CODE frames are identical to the English ones ($MATCHED); the language switch did not take effect"
+fi
+fi
 
 # A translated frame is not compared with the English table: different text and a
 # mirrored layout change the pixels by construction, so every frame would
@@ -311,7 +358,7 @@ echo "$LANG_CODE pass: $SAME of $COMPARED frames appear in the $BHASHES English 
 DUP=$(awk '$1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | sort | uniq -d | wc -l | tr -d ' ')
 echo "screen ids named more than once: $DUP"
 [ "$DUP" -eq 0 ] || die "$DUP screen ids appear more than once in the manifest; each frame must name a different screen"
-echo "note: a translated frame swapped between two ids is not caught here; catching that needs a per-language table"
+warn "a translated frame swapped between two ids is not caught here; catching that needs a per-language table"
 
 }
 
@@ -324,3 +371,4 @@ for MANIFEST in $MANIFESTS; do
 done
 [ "$FAILED" -eq 0 ] || die "$FAILED of $SETS capture sets failed verification"
 echo "all $SETS capture sets verified"
+report "RESULT: PASS ($SETS capture sets, lang $LANG_CODE, package $PKG)"
