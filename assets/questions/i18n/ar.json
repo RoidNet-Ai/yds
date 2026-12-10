@@ -579,6 +579,106 @@
     "term": "shortage",
     "gloss": "نقص، شحّ"
   },
+  "v222": {
+    "term": "convert",
+    "gloss": "يحوّل، يغيّر الوظيفة"
+  },
+  "v224": {
+    "term": "overflow",
+    "gloss": "يفيض، يخرج عن حدّه"
+  },
+  "v226": {
+    "term": "curb",
+    "gloss": "يكبح، يحدّ من"
+  },
+  "v229": {
+    "term": "relocate",
+    "gloss": "ينقل، يغيّر المكان"
+  },
+  "v230": {
+    "term": "exceptional",
+    "gloss": "استثنائي، خارج المألوف"
+  },
+  "v231": {
+    "term": "reach an agreement",
+    "gloss": "يتوصّل إلى اتفاق، يتفاهم"
+  },
+  "v234": {
+    "term": "accurate",
+    "gloss": "دقيق، مطابق للواقع"
+  },
+  "v235": {
+    "term": "attribute to",
+    "gloss": "ينسب إلى، يعزو الفضل إلى"
+  },
+  "v236": {
+    "term": "excavation",
+    "gloss": "تنقيب، حفر أثري"
+  },
+  "v237": {
+    "term": "appease",
+    "gloss": "يُهدّئ، يسترضي"
+  },
+  "v238": {
+    "term": "systematic",
+    "gloss": "منهجي، منظّم الخطوات"
+  },
+  "v239": {
+    "term": "oblige",
+    "gloss": "يُلزم، يفرض واجبًا"
+  },
+  "v241": {
+    "term": "hurl",
+    "gloss": "يقذف، يرمي بعنف"
+  },
+  "v242": {
+    "term": "expose",
+    "gloss": "يكشف، يُظهر العيوب"
+  },
+  "v243": {
+    "term": "humble",
+    "gloss": "متواضع، بسيط الحال"
+  },
+  "v244": {
+    "term": "subsidize",
+    "gloss": "يدعم ماليًا، يسهم في التكلفة"
+  },
+  "v245": {
+    "term": "intimate",
+    "gloss": "عميق، وثيق المعرفة"
+  },
+  "v246": {
+    "term": "settle",
+    "gloss": "يحسم، ينهي الخلاف"
+  },
+  "v248": {
+    "term": "renegotiate",
+    "gloss": "يعيد التفاوض، يناقش الشروط مجددًا"
+  },
+  "v249": {
+    "term": "outgoing",
+    "gloss": "اجتماعي، منفتح على الناس"
+  },
+  "v251": {
+    "term": "replace",
+    "gloss": "يستبدل، يحلّ محلّ"
+  },
+  "v256": {
+    "term": "restoration",
+    "gloss": "ترميم، إعادة إلى الأصل"
+  },
+  "v257": {
+    "term": "release",
+    "gloss": "يُفرج عن، يطلق سراح"
+  },
+  "v259": {
+    "term": "underline",
+    "gloss": "يشدّد على، يُبرز"
+  },
+  "v260": {
+    "term": "pool",
+    "gloss": "يجمع، يشترك في الموارد"
+  },
   "v341": {
     "term": "hike",
     "gloss": "يرفع، يزيد السعر"
