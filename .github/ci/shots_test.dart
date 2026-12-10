@@ -38,6 +38,11 @@ List<Offset> bottomIcons(WidgetTester t) {
 // The shell's own tab bar, found by widget type: a card chevron sitting in the
 // same bottom strip is never mistaken for a tab. Falls back to the pixel
 // heuristic when an app builds its bar some other way.
+// Destination order in the widget tree is the logical order: index 0 is home
+// in every locale. This used to sort the centres by dx and call the leftmost
+// tab home. In an RTL shell the leftmost destination is the LAST one, usually
+// settings, so the reset tap and the home scroll photographed settings and
+// called it home.
 List<Offset> navTargets(WidgetTester t) {
   final res = <Offset>[];
   for (final bar in find.byType(NavigationBar).evaluate()) {
@@ -45,11 +50,17 @@ List<Offset> navTargets(WidgetTester t) {
       try { res.add(t.getCenter(find.byElementPredicate((x) => x == e))); } catch (_) {}
     }
   }
-  if (res.length >= 2) {
-    res.sort((a, b) => a.dx.compareTo(b.dx));
-    return res;
-  }
-  return navBar(t);
+  if (res.length >= 2) return res;
+  final fb = navBar(t);
+  // The pixel fallback is ordered left to right, which in RTL is the reverse of
+  // the logical order, so flip it back.
+  return _rtlShell(t) ? fb.reversed.toList() : fb;
+}
+
+bool _rtlShell(WidgetTester t) {
+  final els = find.byType(Scaffold).evaluate().toList();
+  if (els.isEmpty) return false;
+  return Directionality.of(els.first) == TextDirection.rtl;
 }
 
 Offset? goButton(WidgetTester t) {
