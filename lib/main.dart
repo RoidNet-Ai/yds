@@ -6,6 +6,8 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Entry point. CI runs analyze and the full suite on every push to main
+// (.github/workflows/ci.yml), including the shared locale-completeness guard.
 import 'app.dart';
 import 'core/ads/fullscreen_ads.dart';
 import 'core/ads/ad_config.dart';
