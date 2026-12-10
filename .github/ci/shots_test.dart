@@ -202,7 +202,7 @@ void main() {
       'daily': {_d(0): 52, _d(1): 38, _d(2): 61, _d(3): 24, _d(4): 45, _d(5): 31, _d(6): 57},
       'practiceDaily': {_d(0): 52, _d(1): 38},
       'themeCode': 'system',
-      'dailyGoal': 40,
+      'dailyGoal': 30,
       'onboarded': true,
       'targetClass': 'A',
       'endorsements': <String>[],
