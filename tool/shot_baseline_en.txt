@@ -1,5 +1,10 @@
-# package: com.roidnet.yds
 # Coarse 16x16 hashes of the English capture frames.
-# Written by tool/verify_shots.sh on an English run and committed here so a
-# non-English pass can be checked. Empty on purpose until that run happens:
-# the guard fails a non-English pass that has nothing to compare against.
+# package: com.roidnet.yds
+# Written by tool/verify_shots.sh. Commit it so a non-English pass can be checked.
+0989471b82b06491c8f8a12015d76b493c32c28daff07358581cfce9836b8d28
+397ff7778cdbeb787bd7370c8945d9b5fe5ed730e5348de6bb87ee55e3702598
+4a09b54bd10ab8ec81860ee05144554cd6c9b1ca748713e0e70a3e830c240592
+4a97b9ef3896d1478eff4ec2309e865bd26d300cc3e596590391c606607df0f5
+564f29f14541eacbce8fe4d1d5db28cfe3606a6037c452f7579c31be93242c32
+66ef9c841df91687a8a5313cc4c4641360f57db8f7231247926b4f9c2b002ecf
+ab3b96160f958087fa811b1693f3b024f4025971be54ae6de837b812c9d62519
