@@ -1,128 +1,112 @@
 #!/bin/bash
 # Checks that a screenshot capture run produced a usable, distinct, translated set.
 #
-#   1. at least MIN_SHOTS png files                  (a silent no-op run must fail)
-#   2. at least MIN_DISTINCT different images        (a stuck screen must fail)
-#   3. a manifest of the screens the walker visited, with at least MIN_SCREENS
-#      distinct screen ids                            (six states of one screen must fail)
-#   4. a non-English pass must differ from the English baseline on a coarse
-#      16x16 hash, and must actually compare something (0 comparisons fail)
+#   Usage: verify_shots.sh <shot dir> <lang> [baseline] [package]
 #
-# Usage: verify_shots.sh <shot dir> <lang> [baseline file]
-# An English run writes the baseline to the path given (default tool/shot_baseline_en.txt)
-# and the workflow uploads it, so it can be committed.
+# What it refuses to pass:
+#   - fewer than MIN_SHOTS png files                     (a silent no-op run)
+#   - fewer than MIN_DISTINCT different images           (a stuck screen)
+#   - no manifest, or fewer than MIN_SCREENS screen ids  (a walker that never moved)
+#   - a screen id that this app does not capture         (an invented id)
+#   - a frame whose coarse hash is not the hash recorded for the id it claims
+#                                                        (a shuffled or mislabelled set)
+#   - a non-English pass with no baseline, a baseline for another package, a
+#     baseline shorter than the pass, or a pass that repeats the English frames
+#                                                        (a language switch that did nothing)
+#
+# An English run writes both tool/shot_baseline_en.txt and tool/shots_screens.txt
+# from its own frames; the workflow uploads them so they can be committed.
 set -u
 DIR=${1:?shot dir}
 LANG_CODE=${2:-en}
 BASELINE=${3:-tool/shot_baseline_en.txt}
+PKG=${4:-unknown}
+VOCAB=${SCREENS_FILE:-tool/shots_screens.txt}
 MIN_SHOTS=${MIN_SHOTS:-5}
 MIN_DISTINCT=${MIN_DISTINCT:-6}
 MIN_SCREENS=${MIN_SCREENS:-6}
+TOLERANCE=${TOLERANCE:-1}
 
-if [ ! -d "$DIR" ]; then
-  echo "::error::no capture directory at $DIR"
-  exit 1
-fi
+die() { echo "::error::$*"; exit 1; }
+
+[ -d "$DIR" ] || die "no capture directory at $DIR"
 
 mapfile -t FILES < <(find "$DIR" -name '*.png' | sort)
 N=${#FILES[@]}
 echo "captured $N screenshots in $DIR"
-if [ "$N" -lt "$MIN_SHOTS" ]; then
-  echo "::error::capture produced $N screenshots; at least $MIN_SHOTS are required"
-  exit 1
-fi
+[ "$N" -ge "$MIN_SHOTS" ] || die "capture produced $N screenshots; at least $MIN_SHOTS are required"
 
-# Distinctness on the full image.
 DISTINCT=$(for f in "${FILES[@]}"; do shasum -a 256 "$f" | cut -d' ' -f1; done | sort -u | wc -l | tr -d ' ')
 echo "distinct images: $DISTINCT of $N"
-if [ "$DISTINCT" -lt "$MIN_DISTINCT" ]; then
-  echo "::error::only $DISTINCT distinct images; the walker is stuck on one screen"
-  exit 1
-fi
+[ "$DISTINCT" -ge "$MIN_DISTINCT" ] || die "only $DISTINCT distinct images; the walker is stuck on one screen"
 
-# The manifest the walker writes next to the shots: "<file> <screen id>".
 MANIFEST=$(find "$DIR" -name 'manifest.txt' | sort | head -1)
-if [ -z "$MANIFEST" ]; then
-  echo "::error::no manifest.txt in the capture; the walker must record which screen each shot is"
-  exit 1
-fi
-SCREENS=$(awk '{print $2}' "$MANIFEST" | grep -v '^$' | sort -u | wc -l | tr -d ' ')
-echo "distinct screens in the manifest: $SCREENS"
-if [ "$SCREENS" -lt "$MIN_SCREENS" ]; then
-  echo "::error::the walker recorded $SCREENS distinct screens; at least $MIN_SCREENS are required"
-  exit 1
-fi
-# The screen ids must be the ones this app expects, so an invented id fails.
-VOCAB=${SCREENS_FILE:-tool/shots_screens.txt}
-if [ ! -f "$VOCAB" ]; then
-  echo "::error::no $VOCAB; the expected screens of this capture must be listed"
-  exit 1
-fi
-UNKNOWN=$(awk '{print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u \
-  | comm -23 - <(grep -v '^#' "$VOCAB" | grep -c . >/dev/null; grep -v '^#' "$VOCAB" | sed '/^$/d' | sort -u))
-if [ -n "$UNKNOWN" ]; then
-  echo "::error::the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
-  exit 1
-fi
-echo "manifest screens all appear in $VOCAB"
+[ -n "$MANIFEST" ] || die "no manifest.txt in the capture; the walker must record which screen each shot is"
+IDS=$(awk '{print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u)
+COUNT=$(echo "$IDS" | grep -c . || true)
+echo "distinct screens in the manifest: $COUNT"
+[ "$COUNT" -ge "$MIN_SCREENS" ] || die "the walker recorded $COUNT distinct screens; at least $MIN_SCREENS are required"
+
+[ -f "$VOCAB" ] || die "no $VOCAB; the screens this app captures must be listed"
+KNOWN=$(grep -v '^#' "$VOCAB" | awk 'NF{print $1}' | sort -u)
+UNKNOWN=$(comm -23 <(echo "$IDS") <(echo "$KNOWN"))
+[ -z "$UNKNOWN" ] || die "the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
 
 # Coarse hash per image: 16x16, so layout matters and pixels do not.
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
-: > "$TMP/coarse.txt"
-SKIPPED=0
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+: > "$TMP/map.txt"
 for f in "${FILES[@]}"; do
-  if ! sips -z 16 16 "$f" --out "$TMP/c.png" >/dev/null 2>&1; then
-    SKIPPED=$((SKIPPED+1))
-    continue
-  fi
-  shasum -a 256 "$TMP/c.png" | cut -d' ' -f1 >> "$TMP/coarse.txt"
+  sips -z 16 16 "$f" --out "$TMP/c.png" >/dev/null 2>&1 || continue
+  echo "$(shasum -a 256 "$TMP/c.png" | cut -d' ' -f1) $f" >> "$TMP/map.txt"
 done
-COMPARED=$(sort -u "$TMP/coarse.txt" | wc -l | tr -d ' ')
-echo "coarse hashes: $COMPARED (skipped $SKIPPED files that could not be downscaled)"
-if [ "$COMPARED" -eq 0 ]; then
-  echo "::error::no frame could be downscaled, so nothing was compared"
-  exit 1
-fi
+COMPARED=$(wc -l < "$TMP/map.txt" | tr -d ' ')
+echo "coarse hashes: $COMPARED (skipped $((N-COMPARED)) files that could not be downscaled)"
+[ "$COMPARED" -gt 0 ] || die "no frame could be downscaled, so nothing was compared"
 
 if [ "$LANG_CODE" = "en" ]; then
   {
     echo "# Coarse 16x16 hashes of the English capture frames."
-    echo "# Written by tool/verify_shots.sh; commit this file so a non-English pass can be checked."
-    sort -u "$TMP/coarse.txt"
+    echo "# package: $PKG"
+    echo "# Written by tool/verify_shots.sh. Commit it so a non-English pass can be checked."
+    awk '{print $1}' "$TMP/map.txt" | sort -u
   } > "$BASELINE"
-  echo "wrote $BASELINE with $COMPARED hashes"
-  cat "$BASELINE"
+  {
+    echo "# Screens this capture walks, with the coarse hash each one produces."
+    echo "# package: $PKG"
+    echo "# Written by tool/verify_shots.sh on an English run. The guard requires every"
+    echo "# labelled frame in another language to match the hash of the id it claims."
+    while read -r f id; do
+      [ -n "${id:-}" ] || continue
+      h=$(awk -v F="$f" '$2==F{print $1; exit}' "$TMP/map.txt")
+      [ -n "$h" ] && echo "${id%%#*} $h"
+    done < "$MANIFEST" | sort -u
+  } > "$VOCAB"
+  echo "wrote $BASELINE ($(grep -vc '^#' "$BASELINE") hashes) and $VOCAB"
   exit 0
 fi
 
-if [ ! -f "$BASELINE" ]; then
-  echo "::error::no English baseline at $BASELINE; run an English capture and commit the file it writes before trusting a non-English pass"
-  exit 1
-fi
-HASHES=$(grep -v '^#' "$BASELINE" | grep -c . || true)
-if [ "$HASHES" -eq 0 ]; then
-  echo "::error::$BASELINE holds no hashes; the comparison would compare nothing"
-  exit 1
-fi
-if [ "$HASHES" -lt "$MIN_DISTINCT" ]; then
-  echo "::error::$BASELINE holds $HASHES hashes, fewer than the $MIN_DISTINCT a real English run produces"
-  exit 1
-fi
-TOTAL=$(sort -u "$TMP/coarse.txt" | wc -l | tr -d ' ')
-if [ "$TOTAL" -eq 0 ]; then
-  echo "::error::nothing was compared"
-  exit 1
-fi
-if [ "$HASHES" -lt "$TOTAL" ]; then
-  echo "::error::$BASELINE holds $HASHES hashes but this pass produced $TOTAL frames; a short baseline cannot prove anything"
-  exit 1
-fi
-# Inverted test: a translated pass must NOT repeat the English frames. One
-# match is tolerated (a splash or a language-neutral chart), more is not.
-SAME=$(comm -12 <(sort -u "$TMP/coarse.txt") <(grep -v '^#' "$BASELINE" | sort -u) | wc -l | tr -d ' ')
-echo "$LANG_CODE pass: $SAME of $TOTAL frames appear in the $HASHES English hashes (tolerance 1)"
-if [ "$SAME" -gt 1 ]; then
-  echo "::error::$SAME of $TOTAL $LANG_CODE frames are identical to the English ones; the language switch did not take effect"
-  exit 1
-fi
+[ -f "$BASELINE" ] || die "no English baseline at $BASELINE; run an English capture and commit the file it writes before trusting a non-English pass"
+BPKG=$(sed -n 's/^# package: //p' "$BASELINE" | head -1)
+[ "$BPKG" = "$PKG" ] || die "$BASELINE belongs to $BPKG, not $PKG; the comparison would be meaningless"
+BHASHES=$(grep -v '^#' "$BASELINE" | grep -c . || true)
+[ "$BHASHES" -ge "$MIN_DISTINCT" ] || die "$BASELINE holds $BHASHES hashes, fewer than the $MIN_DISTINCT a real English run produces"
+[ "$BHASHES" -ge "$COMPARED" ] || die "$BASELINE holds $BHASHES hashes but this pass produced $COMPARED frames; a short baseline cannot prove anything"
+
+SAME=$(comm -12 <(awk '{print $1}' "$TMP/map.txt" | sort -u) <(grep -v '^#' "$BASELINE" | sort -u) | wc -l | tr -d ' ')
+echo "$LANG_CODE pass: $SAME of $COMPARED frames appear in the $BHASHES English hashes (tolerance $TOLERANCE)"
+[ "$SAME" -le "$TOLERANCE" ] || die "$SAME of $COMPARED $LANG_CODE frames are identical to the English ones; the language switch did not take effect"
+
+# Each labelled frame must be the frame its screen id produced in English.
+VPKG=$(sed -n 's/^# package: //p' "$VOCAB" | head -1)
+[ "$VPKG" = "$PKG" ] || die "$VOCAB belongs to $VPKG, not $PKG"
+MISMATCH=0
+while read -r f id; do
+  [ -n "${id:-}" ] || continue
+  base=${id%%#*}
+  want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
+  [ -n "$want" ] || die "no recorded hash for screen $base in $VOCAB"
+  have=$(awk -v F="$f" '$2==F{print $1; exit}' "$TMP/map.txt")
+  [ "$have" = "$want" ] || MISMATCH=$((MISMATCH+1))
+done < "$MANIFEST"
+echo "frames whose id does not match the recorded screen: $MISMATCH (tolerance $TOLERANCE)"
+[ "$MISMATCH" -le "$TOLERANCE" ] || die "$MISMATCH frames do not match the screen they claim; the manifest is shuffled or mislabelled"

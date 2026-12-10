@@ -326,11 +326,13 @@ def check_g9_admob_id(app):
 
 
 def check_g10_capture(app):
-    """A capture workflow that uploads nothing must fail, not pass.
+    """A capture run must fail when it produced nothing, produced one screen
+    over and over, produced frames the app cannot show, or produced a
+    non-English pass that is really the English one.
 
-    Scope: this reads the workflow file and checks the two guards are present.
-    It cannot run the workflow; the guards themselves are what stop a silent
-    empty capture.
+    Scope: this reads tool/verify_shots.sh and requires the behaviours that
+    enforce those, then checks the workflow calls it. It cannot run the
+    workflow; the script is what stops a silent capture.
     """
     p = os.path.join(app, '.github', 'workflows', 'ios-screenshots.yml')
     if not os.path.exists(p):
@@ -339,13 +341,56 @@ def check_g10_capture(app):
     problems = []
     if 'if-no-files-found: error' not in src:
         problems.append('the shots upload does not fail when it has no files')
-    if 'captured $n screenshots' not in src or 'exit 1' not in src:
-        problems.append('no step fails the run when the capture is empty')
+    if 'tool/verify_shots.sh' not in src:
+        problems.append('the shots step does not run tool/verify_shots.sh')
     if re.search(r'continue-on-error:\s*true', src):
         problems.append('continue-on-error lets the capture pass while doing nothing')
+
+    vs = os.path.join(app, 'tool', 'verify_shots.sh')
+    if not os.path.exists(vs):
+        problems.append('tool/verify_shots.sh is missing')
+    else:
+        body = open(vs, encoding='utf-8').read()
+        for need, why in [
+            ('MIN_SHOTS', 'the guard has no floor on the number of shots'),
+            ('MIN_DISTINCT', 'the guard has no distinctness floor'),
+            ('distinct images', 'the guard does not count distinct images'),
+            ('manifest.txt', 'the guard does not read the walker manifest'),
+            ('MIN_SCREENS', 'the guard has no floor on distinct screens'),
+            ('shots_screens.txt', 'the guard does not check the screen ids against the app'),
+            ('no English baseline', 'the guard lets a missing baseline pass'),
+            ('holds $BHASHES hashes', 'the guard does not require a real baseline'),
+            ('# package: ', 'the guard does not bind the baseline to its app'),
+            ('belongs to', 'the guard does not fail a baseline from another app'),
+            ('tolerance $TOLERANCE', 'the guard does not state its match tolerance'),
+            ('comm -12', 'the guard does not compare the non-English pass with English'),
+            ('nothing was compared', 'the guard lets an empty comparison pass'),
+        ]:
+            if need not in body:
+                problems.append(why)
+        # die() is the script's only exit path; it must exit non-zero.
+        m = re.search(r'die\(\)\s*\{[^}]*exit 1', body, re.S)
+        if not m:
+            problems.append('the guard has no failing exit path')
+        for anchor, why in [
+            ('at least $MIN_SHOTS are required', 'an empty capture does not fail the run'),
+            ('no English baseline at', 'a missing baseline does not fail the run'),
+            ('belongs to', 'a baseline from another app does not fail the run'),
+            ('nothing was compared', 'an empty comparison does not fail the run'),
+        ]:
+            line = next((l for l in body.split('\n') if anchor in l), '')
+            if not line or 'die ' not in line:
+                problems.append(why)
+    if not os.path.exists(os.path.join(app, 'tool', 'shot_baseline_en.txt')):
+        problems.append('tool/shot_baseline_en.txt is missing; run an English capture and commit it')
+    if not os.path.exists(os.path.join(app, 'tool', 'shots_screens.txt')):
+        problems.append('tool/shots_screens.txt is missing; the expected screens must be listed')
     if problems:
         return [('G10', False, '; '.join(problems))]
-    return [('G10', True, 'an empty capture fails the run and the upload fails on no files')]
+    return [('G10', True,
+             'an empty or repeated capture fails the run, the manifest must name screens '
+             'this app captures, and a non-English pass must differ from a baseline bound '
+             'to this app')]
 
 
 def main():
