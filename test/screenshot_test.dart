@@ -16,6 +16,7 @@ import 'package:yds/features/search/search_page.dart';
 import 'package:yds/features/settings/settings_page.dart';
 import 'package:yds/core/models/question.dart';
 import 'package:yds/core/data/question_repository.dart';
+import 'package:yds/core/l10n/strings.dart';
 import 'package:yds/core/state/app_state.dart';
 import 'package:yds/core/theme/app_theme.dart';
 import 'package:flutter/services.dart';
@@ -134,6 +135,13 @@ void main() {
     final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
 
     final repo = QuestionRepository(debugShuffleSeed: 42);
+    final cats = (await tester.runAsync(() => repo.categories()))!;
+    // Category titles come from the app's own manifest and its own localizer,
+    // so a second language pass cannot pick up an English category name.
+    String catTitle(String lang, String id) {
+      final t = Strings(lang).t('cat_$id');
+      return t == 'cat_$id' ? cats.firstWhere((c) => c.id == id).title : t;
+    }
     final general = (await tester.runAsync(() => repo.questionsFor('vocab1')))!;
     final hazmat = (await tester.runAsync(() => repo.questionsFor('grammar')))!;
 
@@ -163,7 +171,7 @@ void main() {
 
       final qs = general.take(5).toList();
       final quiz = QuizConfig(
-        title: 'Vocabulary',
+        title: catTitle(lang, 'vocab1'),
         questions: qs,
         mode: QuizMode.practice,
         categoryId: 'vocab1',
@@ -184,7 +192,7 @@ void main() {
           tester,
           QuizPage(
               config: QuizConfig(
-                  title: 'Grammar',
+                  title: catTitle(lang, 'grammar'),
                   questions: hq,
                   mode: QuizMode.practice,
                   categoryId: 'grammar')),
@@ -209,7 +217,7 @@ void main() {
           tester,
           QuizPage(
               config: QuizConfig(
-                  title: 'Vocabulary',
+                  title: catTitle(lang, 'daily'),
                   questions: dq,
                   mode: QuizMode.practice,
                   categoryId: 'daily')),
