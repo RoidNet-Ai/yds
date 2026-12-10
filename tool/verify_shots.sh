@@ -6,6 +6,8 @@
 # What it refuses to pass:
 #   - fewer than MIN_SHOTS png files                     (a silent no-op run)
 #   - fewer than MIN_DISTINCT different images           (a stuck screen)
+#     Five is the number of distinct screens a store set ships per device on
+#     the tightest layout; six was one language's layout leaking into the floor.
 #   - no manifest, or fewer than MIN_SCREENS screen ids  (a walker that never moved)
 #   - a screen id that this app does not capture         (an invented id)
 #   - a frame whose coarse hash is not the hash recorded for the id it claims
@@ -23,8 +25,8 @@ BASELINE=${3:-tool/shot_baseline_en.txt}
 PKG=${4:-unknown}
 VOCAB=${SCREENS_FILE:-tool/shots_screens.txt}
 MIN_SHOTS=${MIN_SHOTS:-5}
-MIN_DISTINCT=${MIN_DISTINCT:-6}
-MIN_SCREENS=${MIN_SCREENS:-6}
+MIN_DISTINCT=${MIN_DISTINCT:-5}
+MIN_SCREENS=${MIN_SCREENS:-5}
 TOLERANCE=${TOLERANCE:-1}
 
 # Required screens are the ones every walker reaches on every app, so losing one is

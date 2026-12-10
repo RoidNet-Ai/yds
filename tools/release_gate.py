@@ -564,6 +564,49 @@ def _g10_behaviour(app):
         if code == 0 and not re.search(r'^tab5 ', open(vocab, encoding='utf-8').read(), re.M):
             problems.append('the table did not record tab5, which this run reached')
 
+        # The distinctness floor is five: a store set on the tightest layout has
+        # five distinct screens. A run that produces exactly five passes, four is
+        # refused, and a stuck walker is refused.
+        def distinct_case(name, contents, ids=None):
+            root, shots, base, vocab = case(name)
+            for f in os.listdir(shots):
+                if f.endswith('.png'):
+                    os.remove(os.path.join(shots, f))
+            ids = ids or ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll']
+            rows = []
+            for i, (data, sid) in enumerate(zip(contents, ids), 1):
+                with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
+                    fh.write(data)
+                rows.append('shots/%02d.png %s#1' % (i, sid))
+            with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
+                fh.write('\n'.join(rows) + '\n')
+            with open(base, 'w') as fh:
+                fh.write('# package: com.example.probe\n')
+                for sid in IDS:
+                    fh.write(sha(('en-frame-' + sid).encode()) + '\n')
+            with open(vocab, 'w') as fh:
+                fh.write('# package: com.example.probe\n')
+                for sid in TABLE:
+                    fh.write('%s\n' % sid)
+            return root, shots, base, vocab
+
+        # The tightest real layout: five screens, five images, no scroll frame.
+        root, shots, base, vocab = distinct_case(
+            'five_distinct', [b'f1', b'f2', b'f3', b'f4', b'f5'],
+            ['main', 'tab1', 'tab2', 'tab3', 'scroll'])
+        cases.append(('a capture with exactly five distinct screens and five distinct images',
+                      run(root, shots, base, vocab), 0))
+
+        root, shots, base, vocab = distinct_case(
+            'four_distinct', [b'f1', b'f2', b'f3', b'f4', b'f4', b'f4'])
+        cases.append(('a capture with four distinct images',
+                      run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = distinct_case(
+            'stuck', [b'f1'] * 6)
+        cases.append(('a walker stuck on one screen',
+                      run(root, shots, base, vocab), 1))
+
         for what, code, want in cases:
             if want == 0 and code != 0:
                 problems.append('the guard refused %s, which it should pass' % what)
@@ -652,6 +695,8 @@ def check_g10_capture(app):
             ('REQUIRED_IDS', 'the guard does not say which screens every walker must reach'),
             ('OPTIONAL_IDS', 'the guard does not say which screens may come and go'),
             ('is_optional', 'the guard cannot tell an optional screen from a required one'),
+            ('MIN_DISTINCT:-5', 'the distinctness floor is not the five a store set ships'),
+            ('MIN_SCREENS:-5', 'the screen floor is not the five a store set ships'),
             ('records the family as', 'the guard does not look a grown tab up through its family'),
         ]:
             if need not in body:
