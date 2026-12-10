@@ -147,6 +147,16 @@ if [ "$LANG_CODE" = "en" ]; then
       base=${id%%#*}
       want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
       if [ -z "$want" ]; then
+        # The table names the tab family once, so a tab the app grew is looked up
+        # through its family instead of being refused as a screen this app cannot
+        # show. Its pixels are not compared: it is a new tab, not a mislabelled
+        # frame, and this run is where the table records it.
+        fam=$(echo "$base" | norm_id)
+        if [ "$fam" != "$base" ] && grep -v '^#' "$VOCAB" | awk 'NF{print $1}' | norm_id | grep -qx "$fam"; then
+          echo "new tab $base: the table records the family as $fam"
+          OPT_NEW=$((OPT_NEW+1))
+          continue
+        fi
         # An optional screen the table has not recorded yet: this run is where it
         # arrives, so there is nothing to compare it against.
         is_optional "$base" || die "no recorded hash for screen $base in $VOCAB"

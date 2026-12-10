@@ -554,6 +554,16 @@ def _g10_behaviour(app):
         cases.append(("the same fixture hash in a scratch table outside tool/",
                       run(root, shots, base, scratch_tbl), 0))
 
+        root, shots, base, vocab = english_case(
+            'tab_grows',
+            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'scroll'],
+            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll'])
+        code = run(root, shots, base, vocab, lang='en')
+        cases.append(('an English capture that grew a tab the table records only through its family',
+                      code, 0))
+        if code == 0 and not re.search(r'^tab5 ', open(vocab, encoding='utf-8').read(), re.M):
+            problems.append('the table did not record tab5, which this run reached')
+
         for what, code, want in cases:
             if want == 0 and code != 0:
                 problems.append('the guard refused %s, which it should pass' % what)
@@ -642,6 +652,7 @@ def check_g10_capture(app):
             ('REQUIRED_IDS', 'the guard does not say which screens every walker must reach'),
             ('OPTIONAL_IDS', 'the guard does not say which screens may come and go'),
             ('is_optional', 'the guard cannot tell an optional screen from a required one'),
+            ('records the family as', 'the guard does not look a grown tab up through its family'),
         ]:
             if need not in body:
                 problems.append(why)
