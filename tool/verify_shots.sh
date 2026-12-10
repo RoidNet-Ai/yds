@@ -56,8 +56,8 @@ if [ "$LANG_CODE" = "en" ]; then
 fi
 
 if [ -z "$BASELINE" ] || [ ! -f "$BASELINE" ]; then
-  echo "::warning::no English baseline at ${BASELINE:-<unset>}; the Arabic pass was not compared"
-  exit 0
+  echo "::error::no English baseline at ${BASELINE:-<unset>}; run an English capture, take the hashes it prints, and commit them as tool/shot_baseline_en.txt before trusting a non-English pass"
+  exit 1
 fi
 
 SAME=$(comm -12 <(sort -u "$TMP/coarse.txt") <(sort -u "$BASELINE") | wc -l | tr -d ' ')

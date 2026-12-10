@@ -350,6 +350,10 @@ def check_g10_capture(app):
             problems.append('verify_shots.sh does not check the images are distinct')
         if 'shot_baseline' in body and 'comm -12' not in body:
             problems.append('verify_shots.sh does not compare the Arabic pass with English')
+        if 'no English baseline' in body and 'exit 1' not in body.split('no English baseline')[1][:200]:
+            problems.append('verify_shots.sh lets a missing baseline pass')
+    if not os.path.exists(os.path.join(app, 'tool', 'shot_baseline_en.txt')):
+        problems.append('tool/shot_baseline_en.txt is missing; a non-English pass cannot be checked')
     if re.search(r'continue-on-error:\s*true', src):
         problems.append('continue-on-error lets the capture pass while doing nothing')
     if problems:
