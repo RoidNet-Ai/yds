@@ -39,6 +39,11 @@ dev_dependencies:
       path: tool/qa_guards
   flutter_test:
     sdk: flutter
+  # The capture walker lives in .github/ci and is tested from test/, so the
+  # package it imports has to be a real dependency rather than something CI
+  # adds at run time.
+  integration_test:
+    sdk: flutter
   # The capture-rule gate hashes the shared script with it.
   crypto: ^3.0.8
   flutter_lints: ^6.0.0
