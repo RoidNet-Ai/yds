@@ -3,6 +3,126 @@
     "term": "enhance",
     "gloss": "يُعزِّز، يُحسِّن"
   },
+  "v002": {
+    "term": "scarce",
+    "gloss": "نادر، قليل الوجود"
+  },
+  "v004": {
+    "term": "compelling",
+    "gloss": "مُقنع، قوي الحُجّة"
+  },
+  "v005": {
+    "term": "demolish",
+    "gloss": "يهدم، يُزيل بالكامل"
+  },
+  "v007": {
+    "term": "remarkable",
+    "gloss": "لافت، جدير بالانتباه"
+  },
+  "v008": {
+    "term": "dismiss",
+    "gloss": "يُسرّح من العمل، يستغني عن"
+  },
+  "v009": {
+    "term": "offensive",
+    "gloss": "جارح، مُهين"
+  },
+  "v010": {
+    "term": "substantiate",
+    "gloss": "يُثبت، يدعم بالأدلة"
+  },
+  "v011": {
+    "term": "persistent",
+    "gloss": "مستمر، لا يزول"
+  },
+  "v012": {
+    "term": "settle",
+    "gloss": "يحسم، يتوصّل إلى تسوية"
+  },
+  "v013": {
+    "term": "erratic",
+    "gloss": "مضطرب، غير منتظم"
+  },
+  "v014": {
+    "term": "reveal",
+    "gloss": "يكشف، يُظهر"
+  },
+  "v015": {
+    "term": "cope with",
+    "gloss": "يتحمّل، يتدبّر أمره"
+  },
+  "v016": {
+    "term": "candid",
+    "gloss": "صريح، يقول الحقيقة بلا مواربة"
+  },
+  "v017": {
+    "term": "render",
+    "gloss": "يجعل، يحوّل إلى حالة"
+  },
+  "v019": {
+    "term": "stimulate",
+    "gloss": "يحفّز، يزيد الاهتمام"
+  },
+  "v020": {
+    "term": "obscure",
+    "gloss": "غامض، عسير الفهم"
+  },
+  "v021": {
+    "term": "generous",
+    "gloss": "كريم، كثير العطاء"
+  },
+  "v023": {
+    "term": "dependent on",
+    "gloss": "يعتمد على، مرهون بـ"
+  },
+  "v024": {
+    "term": "vivid",
+    "gloss": "حيّ، واضح التفاصيل"
+  },
+  "v025": {
+    "term": "eradicate",
+    "gloss": "يستأصل، يقضي نهائيًا"
+  },
+  "v026": {
+    "term": "sturdy",
+    "gloss": "متين، قوي البنية"
+  },
+  "v027": {
+    "term": "recall",
+    "gloss": "يتذكّر، يستعيد الذكرى"
+  },
+  "v029": {
+    "term": "diverse",
+    "gloss": "متنوّع، متعدّد الأنواع"
+  },
+  "v030": {
+    "term": "deteriorate",
+    "gloss": "يسوء، يتدهور"
+  },
+  "v031": {
+    "term": "stalemate",
+    "gloss": "جمود، طريق مسدود"
+  },
+  "v036": {
+    "term": "circumstantial",
+    "gloss": "ظرفي، غير مباشر (دليل)"
+  },
+  "v037": {
+    "term": "illegible",
+    "gloss": "غير مقروء، مستعصٍ على القراءة"
+  },
+  "v038": {
+    "term": "lift",
+    "gloss": "يرفع، يُلغي (عقوبة)"
+  },
+  "v039": {
+    "term": "roughly",
+    "gloss": "نحو، على وجه التقريب"
+  },
+  "v040": {
+    "term": "harsh",
+    "gloss": "قاسٍ، بالغ الشدّة"
+  },
   "v062": {
     "term": "spread",
     "gloss": "ينتشر، يتفشّى"
