@@ -35,6 +35,23 @@ List<Offset> bottomIcons(WidgetTester t) {
   return out;
 }
 
+// The shell's own tab bar, found by widget type: a card chevron sitting in the
+// same bottom strip is never mistaken for a tab. Falls back to the pixel
+// heuristic when an app builds its bar some other way.
+List<Offset> navTargets(WidgetTester t) {
+  final res = <Offset>[];
+  for (final bar in find.byType(NavigationBar).evaluate()) {
+    for (final e in find.descendant(of: find.byElementPredicate((x) => x == bar), matching: find.byType(NavigationDestination)).evaluate()) {
+      try { res.add(t.getCenter(find.byElementPredicate((x) => x == e))); } catch (_) {}
+    }
+  }
+  if (res.length >= 2) {
+    res.sort((a, b) => a.dx.compareTo(b.dx));
+    return res;
+  }
+  return navBar(t);
+}
+
 Offset? goButton(WidgetTester t) {
   Offset? best;
   for (final e in find.byType(Text).evaluate()) {
@@ -175,29 +192,67 @@ void main() {
     // so an Arabic pass really renders the Arabic UI.
     const shotLang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
     Directory(dirPath).createSync(recursive: true);
+    // flutter_test checks that the test left ErrorWidget.builder alone, and the
+    // app sets it in main(). Save it here and put it back when the test ends.
+    final savedErrorBuilder = ErrorWidget.builder;
+    addTearDown(() => ErrorWidget.builder = savedErrorBuilder);
+    // A retried run writes into the same directory; start from an empty manifest
+    // so no screen id is recorded twice.
+    File('$dirPath/manifest.txt').writeAsStringSync('');
     var n = 0;
-    Future<void> shot(String label) async {
-      await b.convertFlutterSurfaceToImage();
-      await t.pump();
-      final bytes = await b.takeScreenshot('s$n');
-      final p = '$dirPath/${(++n).toString().padLeft(2, '0')}.png';
-      File(p).writeAsBytesSync(bytes);
-      // The guard reads this: which screen each file is.
-      File('$dirPath/manifest.txt').writeAsStringSync('$p $label#$n\n', mode: FileMode.append);
-      debugPrint('SHOT $n $label');
+    // Frames already captured in this pass, by their bytes. Two shots that
+    // produce the same image are the same screen however the widget tree got
+    // there, so the second is dropped instead of being written under a new id.
+    final capturedBytes = <List<int>>[];
+    var shotCalls = 0;
+    bool sameAsEarlier(List<int> bytes) {
+      for (final prev in capturedBytes) {
+        if (prev.length != bytes.length) continue;
+        var same = true;
+        for (var i = 0; i < bytes.length; i++) {
+          if (prev[i] != bytes[i]) { same = false; break; }
+        }
+        if (same) return true;
+      }
+      return false;
+    }
+
+    Future<bool> shot(String label) async {
+      // A screenshot taken too early can return the previous surface, so an
+      // image that repeats an earlier frame is retried before it is dropped.
+      for (var attempt = 0; attempt < 3; attempt++) {
+        await b.convertFlutterSurfaceToImage();
+        await t.pump();
+        final bytes = await b.takeScreenshot('s${shotCalls++}');
+        if (sameAsEarlier(bytes)) {
+          debugPrint('SKIP $label: identical to an earlier frame (try ${attempt + 1})');
+          await pumpFor(t, 800);
+          continue;
+        }
+        capturedBytes.add(bytes);
+        final p = '$dirPath/${(++n).toString().padLeft(2, '0')}.png';
+        File(p).writeAsBytesSync(bytes);
+        // The guard reads this: which screen each file is.
+        File('$dirPath/manifest.txt').writeAsStringSync('$p $label#$n' + '\n', mode: FileMode.append);
+        debugPrint('SHOT $n $label');
+        return true;
+      }
+      return false;
     }
 
     // Screens already photographed. A screen captured under one id is never
     // photographed again under another, so a tap that lands in a nested flow
     // cannot fill the set with the same screen under different names.
+    // The screen's text signature is a hint, not the decision: a screen whose
+    // texts repeat is still photographed, and the image comparison above drops
+    // it only when the pixels really are the same. Deciding on the text alone
+    // skipped real screens and missed repeats at the same time.
     final seen = <String>{};
     Future<bool> shotScreen(String label) async {
       if (!seen.add(pageSig(t))) {
-        debugPrint('SKIP $label: screen already captured');
-        return false;
+        debugPrint('NOTE $label: same text signature as an earlier screen');
       }
-      await shot(label);
-      return true;
+      return shot(label);
     }
     final sp = await SharedPreferences.getInstance();
     // Fixture: a plausible used device, for screenshots only. Never runs in a real install.
@@ -252,7 +307,7 @@ void main() {
       steps++;
     }
     await shotScreen('main');
-    final tabs = navBar(t);
+    final tabs = navTargets(t);
     // The tab loop is only meaningful on the home screen. If onboarding never
     // finished, fail here instead of photographing the same screen four times.
     if (tabs.length < 2) {
@@ -269,6 +324,14 @@ void main() {
       await pumpFor(t, 1500);
       await t.tapAt(p);
       await pumpFor(t, 2500);
+      if (navTargets(t).length < 2) {
+        // That tap opened a nested flow instead of switching tabs. Back out so
+        // the next shot is not taken inside it.
+        debugPrint('BACK tab${tabNo + 1}: left the shell');
+        await t.binding.handlePopRoute();
+        await pumpFor(t, 1500);
+        continue;
+      }
       if (await shotScreen('tab${tabNo + 1}')) tabNo++;
     }
     await t.tapAt(home);
