@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/question.dart';
+import 'text_direction.dart';
 
 /// Translated explanations by question id, per language. English is the
 /// source text stored in the question itself; assets/questions/i18n/ LANG .json
@@ -34,6 +35,9 @@ class ExplanationText extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = Localizations.localeOf(context).languageCode;
     final map = ref.watch(explanationsProvider(lang)).value ?? const {};
-    return Text(map[question.id] ?? question.explanation, style: style);
+    final body = map[question.id] ?? question.explanation;
+    // An English explanation on an Arabic screen keeps its full stop at the
+    // end only when the run is isolated from the right-to-left paragraph.
+    return Text(isolateRun(body, Directionality.of(context)), style: style);
   }
 }

@@ -351,7 +351,9 @@ class _QuizPageState extends ConsumerState<QuizPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(config.title),
+          // The id is what the table keys on; config.title is already the
+          // caller's localised text for ids the table does not know.
+          title: Text(context.cat(config.categoryId, config.title)),
           actions: [
             IconButton(
               icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/l10n/text_direction.dart';
 import '../../core/models/question.dart';
 import '../quiz/session.dart';
 
@@ -39,6 +40,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       appBar: AppBar(
         title: TextField(
           autofocus: true,
+          // A Latin query in an Arabic screen must not be clipped at the
+          // edge: the field follows what was typed, not the app language.
+          textDirection:
+              strongDirectionOf(_query) ?? Directionality.of(context),
           decoration: InputDecoration(
             hintText: context.tr('searchHint'),
             border: InputBorder.none,
