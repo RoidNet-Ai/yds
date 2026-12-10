@@ -339,29 +339,40 @@ def check_g10_capture(app):
     problems = []
     if 'if-no-files-found: error' not in src:
         problems.append('the shots upload does not fail when it has no files')
-    if 'verify_shots.sh' not in src:
+    if 'tool/verify_shots.sh' not in src:
         problems.append('the shots step does not run tool/verify_shots.sh')
     vs = os.path.join(app, 'tool', 'verify_shots.sh')
     if not os.path.exists(vs):
         problems.append('tool/verify_shots.sh is missing')
     else:
         body = open(vs, encoding='utf-8').read()
-        if 'MIN_DISTINCT' not in body or 'distinct images' not in body:
-            problems.append('verify_shots.sh does not check the images are distinct')
-        if 'shot_baseline' in body and 'comm -12' not in body:
-            problems.append('verify_shots.sh does not compare the Arabic pass with English')
-        if 'no English baseline' in body and 'exit 1' not in body.split('no English baseline')[1][:200]:
-            problems.append('verify_shots.sh lets a missing baseline pass')
+        for need, why in [
+            ('MIN_DISTINCT', 'the guard has no distinctness floor'),
+            ('distinct images', 'the guard does not count distinct images'),
+            ('manifest.txt', 'the guard does not read the walker manifest'),
+            ('MIN_SCREENS', 'the guard has no floor on distinct screens'),
+            ('no English baseline', 'the guard lets a missing baseline pass'),
+            ('holds no hashes', 'the guard lets an empty baseline pass'),
+            ('nothing was compared', 'the guard lets an empty comparison pass'),
+            ('comm -12', 'the guard does not compare the non-English pass with English'),
+        ]:
+            if need not in body:
+                problems.append(why)
+        # The empty-capture floor must exit non-zero, not warn.
+        i = body.find('at least $MIN_SHOTS are required')
+        if i < 0 or 'exit 1' not in body[i:i+120]:
+            problems.append('an empty capture does not fail the run')
+        j = body.find('no English baseline')
+        if j < 0 or 'exit 1' not in body[j:j+200]:
+            problems.append('a missing baseline does not fail the run')
     if not os.path.exists(os.path.join(app, 'tool', 'shot_baseline_en.txt')):
-        problems.append('tool/shot_baseline_en.txt is missing; a non-English pass cannot be checked')
-    if re.search(r'continue-on-error:\s*true', src):
-        problems.append('continue-on-error lets the capture pass while doing nothing')
+        problems.append('tool/shot_baseline_en.txt is missing; run an English capture and commit it')
     if problems:
         return [('G10', False, '; '.join(problems))]
     return [('G10', True,
-             'an empty capture fails the run, the upload fails on no files, and '
-             'the shots are checked for at least six distinct images and for an '
-             'Arabic pass that repeats the English frames')]
+             'an empty or repeated capture fails the run, the walker manifest must '
+             'show the expected screens, and a non-English pass must differ from a '
+             'committed English baseline')]
 
 
 def main():

@@ -68,3 +68,10 @@ jobs:
           path: /tmp/shots
           if-no-files-found: error
           retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shot-baseline
+          path: tool/shot_baseline_en.txt
+          if-no-files-found: warn
+          retention-days: 14

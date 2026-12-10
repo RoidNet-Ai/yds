@@ -1,20 +1,23 @@
 #!/bin/bash
-# Checks a screenshot capture run actually produced a usable, distinct set.
+# Checks that a screenshot capture run produced a usable, distinct, translated set.
 #
-#   1. at least MIN_SHOTS png files            (a silent no-op run must fail)
-#   2. at least MIN_DISTINCT different images  (a stuck screen must fail)
-#   3. an Arabic pass that repeats the English frames must fail, compared on a
-#      coarse 16x16 hash so antialiasing and status-bar clocks do not matter
+#   1. at least MIN_SHOTS png files                  (a silent no-op run must fail)
+#   2. at least MIN_DISTINCT different images        (a stuck screen must fail)
+#   3. a manifest of the screens the walker visited, with at least MIN_SCREENS
+#      distinct screen ids                            (six states of one screen must fail)
+#   4. a non-English pass must differ from the English baseline on a coarse
+#      16x16 hash, and must actually compare something (0 comparisons fail)
 #
 # Usage: verify_shots.sh <shot dir> <lang> [baseline file]
-# The baseline is a file of coarse hashes, one per line, from an English run
-# (the workflow writes it as an artifact so it can be committed once).
+# An English run writes the baseline to the path given (default tool/shot_baseline_en.txt)
+# and the workflow uploads it, so it can be committed.
 set -u
 DIR=${1:?shot dir}
 LANG_CODE=${2:-en}
-BASELINE=${3:-}
+BASELINE=${3:-tool/shot_baseline_en.txt}
 MIN_SHOTS=${MIN_SHOTS:-5}
 MIN_DISTINCT=${MIN_DISTINCT:-6}
+MIN_SCREENS=${MIN_SCREENS:-6}
 
 if [ ! -d "$DIR" ]; then
   echo "::error::no capture directory at $DIR"
@@ -37,33 +40,66 @@ if [ "$DISTINCT" -lt "$MIN_DISTINCT" ]; then
   exit 1
 fi
 
-# Coarse hash per image: 16x16 greyscale, so layout matters and pixels do not.
+# The manifest the walker writes next to the shots: "<file> <screen id>".
+MANIFEST=$(find "$DIR" -name 'manifest.txt' | sort | head -1)
+if [ -z "$MANIFEST" ]; then
+  echo "::error::no manifest.txt in the capture; the walker must record which screen each shot is"
+  exit 1
+fi
+SCREENS=$(awk '{print $2}' "$MANIFEST" | grep -v '^$' | sort -u | wc -l | tr -d ' ')
+echo "distinct screens in the manifest: $SCREENS"
+if [ "$SCREENS" -lt "$MIN_SCREENS" ]; then
+  echo "::error::the walker recorded $SCREENS distinct screens; at least $MIN_SCREENS are required"
+  exit 1
+fi
+
+# Coarse hash per image: 16x16, so layout matters and pixels do not.
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 : > "$TMP/coarse.txt"
+SKIPPED=0
 for f in "${FILES[@]}"; do
   if ! sips -z 16 16 "$f" --out "$TMP/c.png" >/dev/null 2>&1; then
-    echo "::warning::could not downscale $f; skipping its coarse hash"
+    SKIPPED=$((SKIPPED+1))
     continue
   fi
   shasum -a 256 "$TMP/c.png" | cut -d' ' -f1 >> "$TMP/coarse.txt"
 done
-
-if [ "$LANG_CODE" = "en" ]; then
-  echo "English baseline hashes (commit as tool/shot_baseline_en.txt if it changed):"
-  sort -u "$TMP/coarse.txt"
-  exit 0
-fi
-
-if [ -z "$BASELINE" ] || [ ! -f "$BASELINE" ]; then
-  echo "::error::no English baseline at ${BASELINE:-<unset>}; run an English capture, take the hashes it prints, and commit them as tool/shot_baseline_en.txt before trusting a non-English pass"
+COMPARED=$(sort -u "$TMP/coarse.txt" | wc -l | tr -d ' ')
+echo "coarse hashes: $COMPARED (skipped $SKIPPED files that could not be downscaled)"
+if [ "$COMPARED" -eq 0 ]; then
+  echo "::error::no frame could be downscaled, so nothing was compared"
   exit 1
 fi
 
-SAME=$(comm -12 <(sort -u "$TMP/coarse.txt") <(sort -u "$BASELINE") | wc -l | tr -d ' ')
+if [ "$LANG_CODE" = "en" ]; then
+  {
+    echo "# Coarse 16x16 hashes of the English capture frames."
+    echo "# Written by tool/verify_shots.sh; commit this file so a non-English pass can be checked."
+    sort -u "$TMP/coarse.txt"
+  } > "$BASELINE"
+  echo "wrote $BASELINE with $COMPARED hashes"
+  cat "$BASELINE"
+  exit 0
+fi
+
+if [ ! -f "$BASELINE" ]; then
+  echo "::error::no English baseline at $BASELINE; run an English capture and commit the file it writes before trusting a non-English pass"
+  exit 1
+fi
+HASHES=$(grep -v '^#' "$BASELINE" | grep -c . || true)
+if [ "$HASHES" -eq 0 ]; then
+  echo "::error::$BASELINE holds no hashes; the comparison would compare nothing"
+  exit 1
+fi
+SAME=$(comm -12 <(sort -u "$TMP/coarse.txt") <(grep -v '^#' "$BASELINE" | sort -u) | wc -l | tr -d ' ')
 TOTAL=$(sort -u "$TMP/coarse.txt" | wc -l | tr -d ' ')
-echo "$LANG_CODE pass: $SAME of $TOTAL frames match the English set"
-if [ "$TOTAL" -gt 0 ] && [ "$SAME" -ge "$TOTAL" ]; then
+echo "$LANG_CODE pass: $SAME of $TOTAL frames match the $HASHES English hashes"
+if [ "$TOTAL" -eq 0 ] || [ "$HASHES" -eq 0 ]; then
+  echo "::error::nothing was compared"
+  exit 1
+fi
+if [ "$SAME" -ge "$TOTAL" ]; then
   echo "::error::the $LANG_CODE pass produced the same frames as English; the language switch did not take effect"
   exit 1
 fi
