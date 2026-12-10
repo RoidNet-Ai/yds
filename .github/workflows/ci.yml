@@ -1,0 +1,36 @@
+name: CI (analyze, test)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'fastlane/**'
+      - 'docs/**'
+      - '**.md'
+      - '.github/ISSUE_TEMPLATE/**'
+  pull_request:
+    paths-ignore:
+      - 'fastlane/**'
+      - 'docs/**'
+      - '**.md'
+      - '.github/ISSUE_TEMPLATE/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      # The locale-completeness guard and the rest of the suite run here on
+      # every push. Screenshot tests need a simulator, so they are excluded.
+      - run: flutter test --exclude-tags screenshots
