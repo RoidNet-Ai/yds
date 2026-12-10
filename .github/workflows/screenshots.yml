@@ -1,0 +1,21 @@
+name: Screenshots (render store frames)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Render screenshots
+        run: flutter test test/screenshot_test.dart --update-goldens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yds-screenshots
+          path: test/screenshots/
