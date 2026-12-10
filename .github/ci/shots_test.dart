@@ -1,7 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/material.dart';
+// The app builds its widgets from package:material_ui, a re-hosted copy of the
+// material library with its own Scaffold, InkWell, NavigationBar and the rest. A
+// walker importing flutter/material.dart gets classes the app never builds, so
+// every byType below finds nothing and falls back to pixels: that is how the
+// Arabic tab walk came to treat the leftmost target as home in every repo.
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:yds/main.dart' as app;
