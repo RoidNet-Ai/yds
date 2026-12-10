@@ -207,6 +207,23 @@ def check_locales(app, files):
     return [('G5', not problems, '; '.join(problems) if problems else note)]
 
 
+def check_no_native_note(app, files):
+    """The 'not reviewed by a native speaker' clause is gone from the product.
+
+    It shipped in yds Arabic only, under the language chips, and it must not come
+    back in any table or any screen in any language. Checked as a literal, so a
+    translation cannot reintroduce it by rewording the surrounding sentence.
+    """
+    clause = 'متحدث أصلي'
+    hits = []
+    for p in files:
+        if clause in read(p):
+            hits.append(os.path.relpath(p, app))
+    return [('G11', not hits,
+             'native-speaker note found in: ' + ', '.join(hits[:4]) if hits
+             else 'no native-speaker review note in any string table or screen')]
+
+
 def check_topic_labels(app, files):
     """G8: every topic name rendered on screen needs an Arabic label.
 
@@ -825,6 +842,7 @@ def main():
     rows += check_screen(app)
     rows += check_banner(app)
     rows += check_locales(app, files)
+    rows += check_no_native_note(app, files)
     rows += check_topic_labels(app, files)
     rows += check_ads(app, files)
     rows += check_build(app, args.skip_tests)
