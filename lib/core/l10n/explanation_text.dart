@@ -1,32 +1,14 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/question.dart';
+import 'gloss_asset.dart';
 import 'gloss_text.dart';
 import 'text_direction.dart';
 
-/// Translated explanations by question id, per language. English is the
-/// source text stored in the question itself; assets/questions/i18n/ LANG .json
-/// carries the translations (this app's differentiator: Arabic explanations).
-final explanationsProvider = FutureProvider.family<Map<String, String>, String>(
-  (ref, lang) async {
-    if (lang == 'en') return const {};
-    try {
-      final raw = await rootBundle.loadString(
-        'assets/questions/i18n/$lang.json',
-      );
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      return map.map((k, v) => MapEntry(k, v as String));
-    } catch (_) {
-      return const {};
-    }
-  },
-);
-
-/// The explanation in the app language when a translation exists, else English.
+/// The explanation, and the vocabulary gloss when the reader's language has
+/// one. Glosses are data (`assets/questions/i18n/<lang>.json`, keyed by question
+/// id) drawn as their own line, never parsed back out of the sentence.
 class ExplanationText extends ConsumerWidget {
   const ExplanationText(this.question, {super.key, this.style});
   final Question question;
@@ -35,14 +17,39 @@ class ExplanationText extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = Localizations.localeOf(context).languageCode;
-    final map = ref.watch(explanationsProvider(lang)).value ?? const {};
+    final glosses = ref.watch(glossProvider(lang)).value ?? const {};
+    // Turkish readers keep the gloss that is written into the source text; for
+    // everyone else the fallback strip removes it, and the gloss line below
+    // carries the meaning in their own language instead.
     final body = explanationFor(
       lang: lang,
-      translated: map[question.id],
+      translated: null,
       source: question.explanation,
     );
-    // An English explanation on an Arabic screen keeps its full stop at the
-    // end only when the run is isolated from the right-to-left paragraph.
-    return Text(isolateRun(body, Directionality.of(context)), style: style);
+    final gloss = glosses[question.id];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(isolateRun(body, Directionality.of(context)), style: style),
+        if (gloss != null) ...[
+          const SizedBox(height: 6),
+          Text.rich(
+            TextSpan(
+              children: [
+                // The English term is isolated so it stays left-to-right inside
+                // a right-to-left line.
+                TextSpan(
+                  text: '\u2066${gloss.term}\u2069',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: '  ${gloss.gloss}'),
+              ],
+            ),
+            style: (style ?? Theme.of(context).textTheme.bodyMedium)
+                ?.copyWith(color: Theme.of(context).colorScheme.primary),
+          ),
+        ],
+      ],
+    );
   }
 }
