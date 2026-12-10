@@ -140,6 +140,24 @@ COMPARED=$(wc -l < "$TMP/map.txt" | tr -d ' ')
 echo "coarse hashes: $COMPARED (skipped $((N-COMPARED)) files that could not be downscaled)"
 [ "$COMPARED" -gt 0 ] || die "no frame could be downscaled, so nothing was compared"
 
+# No two different ids may carry the same image. The same id repeating is honest:
+# scrolling one screen produces several frames of one screen. Two ids with one
+# hash is not, because it claims a screen the walker never reached. This is checked
+# inside this run only, so a first run with no table yet is covered too.
+IDMAP="$TMP/idmap.txt"
+: > "$IDMAP"
+while read -r f id; do
+  [ -n "${id:-}" ] || continue
+  base=${id%%#*}
+  have=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
+  [ -n "$have" ] && echo "$have $base" >> "$IDMAP"
+done < "$MANIFEST"
+COLLIDED=$(sort -u "$IDMAP" | awk '{print $1}' | uniq -d | head -1)
+if [ -n "$COLLIDED" ]; then
+  SAMEIDS=$(sort -u "$IDMAP" | awk -v H="$COLLIDED" '$1==H{print $2}' | sort -u | tr '\n' ' ')
+  die "two different screens share one image: ${SAMEIDS:-}; the manifest claims screens the walker never reached"
+fi
+
 if [ "$LANG_CODE" = "en" ]; then
   # This table is written by English runs, so an English manifest is checked
   # against the table the last verified English run left behind. Translated

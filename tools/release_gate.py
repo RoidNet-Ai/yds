@@ -621,6 +621,48 @@ def _g10_behaviour(app):
         cases.append(('a walker stuck on one screen',
                       run(root, shots, base, vocab), 1))
 
+        # QA's shape: many frames, five images, eight ids, and two of those ids
+        # carrying the same image. Repeats of one id are honest (a scrolled screen);
+        # a shared image across ids claims a screen the walker never reached.
+        root, shots, base, vocab = case('id_collision')
+        for f in os.listdir(shots):
+            if f.endswith('.png'):
+                os.remove(os.path.join(shots, f))
+        plan = [('main', b'i1'), ('tab1', b'i2'), ('tab2', b'i3'), ('tab3', b'i4'),
+                ('tab4', b'i5'), ('scroll', b'i1'), ('cta', b'i1'), ('cta', b'i1'),
+                ('cta', b'i1'), ('detail', b'i2'), ('detail', b'i2'), ('detail', b'i2'),
+                ('main', b'i1'), ('main', b'i1')]
+        rows = []
+        for i, (sid, data) in enumerate(plan, 1):
+            with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
+                fh.write(data)
+            rows.append('shots/%02d.png %s#%d' % (i, sid, i))
+        with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
+            fh.write('\n'.join(rows) + '\n')
+        with open(base, 'w') as fh:
+            fh.write('# package: com.example.probe\n')
+            for sid in IDS:
+                fh.write(sha(('en-frame-' + sid).encode()) + '\n')
+        with open(vocab, 'w') as fh:
+            fh.write('# package: com.example.probe\n')
+            for sid in TABLE:
+                fh.write('%s\n' % sid)
+        code, out = run_out(root, shots, base, vocab)
+        cases.append(('fourteen frames over five images where two ids carry one image', code, 1))
+        if code != 0:
+            tail = out.split('share one image:')[-1].split(';')[0]
+            named = tail.split()
+            if len(named) < 2:
+                problems.append('the refusal for two ids sharing one image named fewer than two '
+                                'ids: %r' % tail)
+            else:
+                imgs = {}
+                for sid, data in plan:
+                    imgs.setdefault(sid, set()).add(data)
+                if not (imgs.get(named[0], set()) & imgs.get(named[1], set())):
+                    problems.append('the refusal named %s, which do not share an image'
+                                    % ' and '.join(named[:2]))
+
         for what, code, want in cases:
             if want == 0 and code != 0:
                 problems.append('the guard refused %s, which it should pass' % what)
@@ -713,6 +755,7 @@ def check_g10_capture(app):
             ('MIN_SCREENS:-5', 'the screen floor is not the five a store set ships'),
             ('HOUSE_TARGET:-8', 'the guard does not carry the house standard of eight'),
             ('short of target', 'the guard does not report a set that is short of the house standard'),
+            ('share one image', 'the guard does not refuse two ids that carry the same image'),
             ('records the family as', 'the guard does not look a grown tab up through its family'),
         ]:
             if need not in body:
@@ -760,7 +803,12 @@ def check_g10_capture(app):
              'workflow\'s own package command resolves to this app\'s id, not to "unknown", and '
              'the artifact carries both files the English run writes. A committed table or '
              'baseline carrying the gate\'s own fixture hashes is refused, while a scratch table '
-             'outside tool/ is left alone')]
+             'outside tool/ is left alone. The distinctness floor is five distinct screens and '
+             'five distinct images, because five is what a layout with five screens honestly '
+             'produces; the house standard of eight is reported as a shortfall and never '
+             'enforced as a floor. A run where two different ids carry the same image is '
+             'refused and both ids are named, while the same id repeating across frames is '
+             'accepted, so a scrolled screen can be photographed more than once')]
 
 
 def main():
