@@ -172,9 +172,14 @@ fi
 # Coarse hash per image: 16x16, so layout matters and pixels do not.
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 : > "$TMP/map.txt"
+# Hash the pixels, not the file: the downscale is written as uncompressed TIFF
+# so the bytes are the pixels. Hashing a PNG downscale made the check depend on
+# the image encoder on the runner image, and a runner update then refused every
+# frame of a run whose pixels had not moved at all (48554676486 and 48558170385
+# both failed that way against a table whose frames matched byte for byte).
 for f in "${FILES[@]}"; do
-  sips -z 16 16 "$f" --out "$TMP/c.png" >/dev/null 2>&1 || continue
-  echo "$(shasum -a 256 "$TMP/c.png" | cut -d' ' -f1) $(basename "$f")" >> "$TMP/map.txt"
+  sips -z 16 16 -s format tiff "$f" --out "$TMP/c.tiff" >/dev/null 2>&1 || continue
+  echo "$(shasum -a 256 "$TMP/c.tiff" | cut -d' ' -f1) $(basename "$f")" >> "$TMP/map.txt"
 done
 COMPARED=$(wc -l < "$TMP/map.txt" | tr -d ' ')
 echo "coarse hashes: $COMPARED (skipped $((N-COMPARED)) files that could not be downscaled)"
@@ -207,15 +212,17 @@ if [ "$LANG_CODE" = "en" ]; then
   # A table with no rows is a first run. One that names another app is refused
   # even when it is empty, so a table copied from another app cannot be reused.
   [ -z "$VPKG0" ] || [ "$VPKG0" = "$PKG" ] || die "$VOCAB belongs to $VPKG0, not $PKG"
+  VMARK=$(sed -n 's/^# coarse: //p' "$VOCAB" 2>/dev/null | head -1)
+  if [ "${VROWS:-0}" -gt 0 ] && [ "$VMARK" != "tiff16" ]; then
+    die "$VOCAB was written before the coarse hash became encoder-independent (marker '${VMARK:-none}'); clear its rows and let an English run write it again"
+  fi
   if [ -f "$VOCAB" ] && [ "${VROWS:-0}" -gt 0 ]; then
     EMIS=0
     OPT_NEW=0
     while read -r f id; do
       [ -n "${id:-}" ] || continue
       # A screen the manifest marks not applicable has no frame and no hash, so it
-      # cannot be a screen this run failed to record. Its line reads "- <id>#0
-      # not-applicable:<why>" and is skipped here, as it already is when the frames
-      # are collected.
+      # cannot be a screen this run failed to record.
       case "$f" in -) continue ;; esac
       base=${id%%#*}
       want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
@@ -261,12 +268,14 @@ if [ "$LANG_CODE" = "en" ]; then
   : > "$BASE_ONCE"
   {
     echo "# Coarse 16x16 hashes of the English capture frames."
+    echo "# coarse: tiff16"
     echo "# package: $PKG"
     echo "# Written by tool/verify_shots.sh. Commit it so a non-English pass can be checked."
     awk '{print $1}' "$TMP/map.txt" | sort -u
   } > "$BASELINE"
   {
     echo "# Screens this capture walks, with the coarse hash each one produces."
+    echo "# coarse: tiff16"
     echo "# package: $PKG"
     echo "# Written by tool/verify_shots.sh on an English run. English manifests are checked"
     echo "# against it. Translated frames are not: different text and a mirrored layout change"
@@ -285,6 +294,8 @@ fi
 [ -f "$BASELINE" ] || die "no English baseline at $BASELINE; run an English capture and commit the file it writes before trusting a non-English pass"
 BPKG=$(sed -n 's/^# package: //p' "$BASELINE" | head -1)
 [ "$BPKG" = "$PKG" ] || die "$BASELINE belongs to $BPKG, not $PKG; the comparison would be meaningless"
+BMARK=$(sed -n 's/^# coarse: //p' "$BASELINE" | head -1)
+[ "$BMARK" = "tiff16" ] || die "$BASELINE predates the encoder-independent coarse hash (marker '${BMARK:-none}'); an English run must write it again before a translated pass can be checked"
 BHASHES=$(grep -v '^#' "$BASELINE" | grep -c . || true)
 [ "$BHASHES" -ge "$MIN_DISTINCT" ] || die "$BASELINE holds $BHASHES hashes, fewer than the $MIN_DISTINCT a real English run produces"
 [ "$BHASHES" -ge "$COMPARED" ] || die "$BASELINE holds $BHASHES hashes but this pass produced $COMPARED frames; a short baseline cannot prove anything"
