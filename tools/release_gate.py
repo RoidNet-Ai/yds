@@ -511,6 +511,8 @@ def check_g10_capture(app):
         problems.append('the shots step does not run tool/verify_shots.sh')
     if re.search(r'continue-on-error:\s*true', src):
         problems.append('continue-on-error lets the capture pass while doing nothing')
+    if 'tool/shots_screens.txt' not in src:
+        problems.append('the shot-baseline artifact does not carry tool/shots_screens.txt, so the table dies with the runner')
     if '!/tmp/shots/live' not in src:
         problems.append('the shots artifact still uploads the live device screens')
     m = re.search(r'PKG=\$\((.*)\)[ \t]*$', src, re.M)
@@ -593,7 +595,8 @@ def check_g10_capture(app):
              'translated swap is not caught, and the guard says so. An '
              'English capture that stopped walking a recorded screen is refused rather than '
              'shrinking the table. The '
-             'workflow\'s own package command resolves to this app\'s id, not to "unknown"')]
+             'workflow\'s own package command resolves to this app\'s id, not to "unknown", and '
+             'the artifact carries both files the English run writes')]
 
 
 def main():

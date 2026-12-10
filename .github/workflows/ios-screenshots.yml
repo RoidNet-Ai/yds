@@ -78,6 +78,8 @@ jobs:
         if: always()
         with:
           name: shot-baseline
-          path: tool/shot_baseline_en.txt
+          path: |
+            tool/shot_baseline_en.txt
+            tool/shots_screens.txt
           if-no-files-found: warn
           retention-days: 14

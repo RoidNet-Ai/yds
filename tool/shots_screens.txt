@@ -1,4 +1,11 @@
-# Screens this capture walks, with the coarse hash each one produces.
+# Screens this app's walker emits, one per line. tool/verify_shots.sh requires
+# every manifest id to be listed here, and refuses a run that stops walking one.
+# The walker numbers its tabs; the table names the family once as "tab".
+# tool/verify_shots.sh rewrites this file with the coarse hash of each screen on
+# an English run; the ids below are the ones the walker emits today.
 # package: com.roidnet.yds
-# Written by tool/verify_shots.sh on an English run. Kept empty until the
-# first English run of the seeded harness defines it.
+main
+tab
+scroll
+cta
+detail
