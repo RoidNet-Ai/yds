@@ -196,8 +196,11 @@ void main() {
     // app sets it in main(). Save it here and put it back when the test ends.
     final savedErrorBuilder = ErrorWidget.builder;
     addTearDown(() => ErrorWidget.builder = savedErrorBuilder);
-    // A retried run writes into the same directory; start from an empty manifest
-    // so no screen id is recorded twice.
+    // A retried run writes into the same directory, so the rows are kept in memory
+    // and the file is rewritten whole on every frame. Appending to a file that
+    // already holds an earlier pass is how a manifest ends up naming every screen
+    // twice while only half of them exist as files.
+    final manifestLines = <String>[];
     File('$dirPath/manifest.txt').writeAsStringSync('');
     var n = 0;
     // Frames already captured in this pass, by their bytes. Two shots that
@@ -233,7 +236,9 @@ void main() {
         final p = '$dirPath/${(++n).toString().padLeft(2, '0')}.png';
         File(p).writeAsBytesSync(bytes);
         // The guard reads this: which screen each file is.
-        File('$dirPath/manifest.txt').writeAsStringSync('$p $label#$n' + '\n', mode: FileMode.append);
+        manifestLines.add('$p $label#$n');
+        File('$dirPath/manifest.txt')
+            .writeAsStringSync('${manifestLines.join('\n')}\n');
         debugPrint('SHOT $n $label');
         return true;
       }
@@ -354,8 +359,9 @@ void main() {
       // reason to have no scroll screen, and it is recorded rather than left
       // to look like a walker that stopped walking.
       debugPrint('NA scroll: no scroll extent on this device');
+      manifestLines.add('- scroll#0 not-applicable:no-scroll-extent');
       File('$dirPath/manifest.txt')
-          .writeAsStringSync('- scroll#0 not-applicable:no-scroll-extent\n', mode: FileMode.append);
+          .writeAsStringSync('${manifestLines.join('\n')}\n');
     } else if (extent < 0) {
       throw StateError('the capture could not read the scroll position on this device, so it '
           'cannot say whether this screen scrolls');
