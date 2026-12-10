@@ -29,6 +29,13 @@ dependencies:
   flutter_timezone: ^5.1.1
 
 dev_dependencies:
+  roidnet_qa_guards:
+    # Pinned to a commit, not a branch: a guard that changes under the app is
+    # not a gate. Bump this SHA deliberately when the package changes.
+    git:
+      url: https://github.com/RoidNet-Ai/ykstytdeneme.git
+      ref: 0a185152a47dce4fd57d251a350ac6589fbc5c81
+      path: tool/qa_guards
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

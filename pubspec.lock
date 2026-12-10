@@ -613,6 +613,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
+  roidnet_qa_guards:
+    dependency: "direct dev"
+    description:
+      path: "tool/qa_guards"
+      ref: "0a185152a47dce4fd57d251a350ac6589fbc5c81"
+      resolved-ref: "0a185152a47dce4fd57d251a350ac6589fbc5c81"
+      url: "https://github.com/RoidNet-Ai/ykstytdeneme.git"
+    source: git
+    version: "1.0.0"
   share_plus:
     dependency: "direct main"
     description:
