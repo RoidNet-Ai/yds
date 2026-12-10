@@ -339,11 +339,14 @@ def _g10_behaviour(app):
     def sha(data):
         return hashlib.sha256(data).hexdigest()
 
-    def fixture(root, labels=None, base_pkg='com.example.probe', frames=None,
-                live=0, extra_line=None):
+    # A translated capture is not the English capture: different text, mirrored
+    # layout. The fixture keeps them apart on purpose, which is what the old
+    # id-to-hash check got wrong.
+    def fixture(root, labels=None, base_pkg='com.example.probe', live=0,
+                extra_line=None, lang='ar', write_table=True, extra_frame=None):
         shots = os.path.join(root, 'shots')
         os.makedirs(shots, exist_ok=True)
-        frames = frames or {sid: ('frame-' + sid).encode() for sid in IDS}
+        frames = {sid: ('%s-frame-%s' % (lang, sid)).encode() for sid in IDS}
         for i, sid in enumerate(IDS, 1):
             with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
                 fh.write(frames[sid])
@@ -351,6 +354,10 @@ def _g10_behaviour(app):
         for i, sid in enumerate(IDS, 1):
             claim = labels[i - 1] if labels else sid
             rows.append('shots/%02d.png %s#1' % (i, claim))
+        if extra_frame:
+            with open(os.path.join(shots, '07.png'), 'wb') as fh:
+                fh.write(b'extra-frame')
+            rows.append('shots/07.png %s#2' % extra_frame)
         if extra_line:
             rows.append(extra_line)
         with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
@@ -364,19 +371,20 @@ def _g10_behaviour(app):
         with open(base, 'w') as fh:
             fh.write('# package: %s\n' % base_pkg)
             for sid in IDS:
-                fh.write(sha(('english-' + sid).encode()) + '\n')
+                fh.write(sha(('en-frame-' + sid).encode()) + '\n')
         vocab = os.path.join(root, 'screens.txt')
         with open(vocab, 'w') as fh:
-            fh.write('# package: %s\n' % 'com.example.probe')
-            for sid in IDS:
-                fh.write('%s %s\n' % (sid, sha(frames[sid])))
+            fh.write('# package: com.example.probe\n')
+            if write_table:
+                for sid in IDS:
+                    fh.write('%s %s\n' % (sid, sha(('en-frame-' + sid).encode())))
         return shots, base, vocab
 
-    def run(root, shots, base, vocab, pkg='com.example.probe'):
+    def run(root, shots, base, vocab, pkg='com.example.probe', lang='ar'):
         env = dict(os.environ)
         env['SCREENS_FILE'] = vocab
         env['PATH'] = bin_dir + os.pathsep + env.get('PATH', '')
-        return subprocess.run(['bash', vs, shots, 'ar', base, pkg], cwd=root, env=env,
+        return subprocess.run(['bash', vs, shots, lang, base, pkg], cwd=root, env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT).returncode
 
     work = tempfile.mkdtemp(prefix='g10-')
@@ -390,40 +398,63 @@ def _g10_behaviour(app):
                      'cp "$4" "$out"\n')
         os.chmod(stub, 0o755)
 
+        def case(name, **kw):
+            root = os.path.join(work, name)
+            os.makedirs(root, exist_ok=True)
+            shots, base, vocab = fixture(root, **kw)
+            return root, shots, base, vocab
+
         cases = []
-        root = os.path.join(work, 'pass')
-        os.makedirs(root)
-        shots, base, vocab = fixture(root)
-        cases.append(('a correctly labelled capture', run(root, shots, base, vocab), 0))
-
-        root = os.path.join(work, 'shuffled')
-        os.makedirs(root)
-        shuffled = list(IDS)
-        shuffled[0], shuffled[1] = shuffled[1], shuffled[0]
-        shots, base, vocab = fixture(root, labels=shuffled)
-        cases.append(('a manifest whose ids are swapped', run(root, shots, base, vocab), 1))
-
-        root = os.path.join(work, 'otherpkg')
-        os.makedirs(root)
-        shots, base, vocab = fixture(root, base_pkg='com.example.other')
-        cases.append(('a baseline written for another app', run(root, shots, base, vocab), 1))
-
-        root = os.path.join(work, 'extras')
-        os.makedirs(root)
-        shots, base, vocab = fixture(root, live=30)
-        cases.append(('a capture with thirty device screens outside the manifest',
+        root, shots, base, vocab = case('pass')
+        cases.append(('a correctly labelled translated capture',
                       run(root, shots, base, vocab), 0))
 
-        root = os.path.join(work, 'missing')
-        os.makedirs(root)
-        shots, base, vocab = fixture(root, extra_line='shots/99.png ghost#1')
-        cases.append(('a manifest naming a frame that is not there', run(root, shots, base, vocab), 1))
+        swapped = list(IDS)
+        swapped[0], swapped[1] = swapped[1], swapped[0]
+        root, shots, base, vocab = case('shuffled', labels=swapped)
+        # Not caught in a translated pass: pixels differ from English by
+        # construction, so there is no table to compare a translated id against.
+        # Asserting the pass records the gap instead of hiding it.
+        cases.append(('a translated manifest whose ids are swapped (known gap)',
+                      run(root, shots, base, vocab), 0))
 
-        root = os.path.join(work, 'dup')
-        os.makedirs(root)
-        same = {sid: b'frame-identical' for sid in IDS}
-        shots, base, vocab = fixture(root, frames=same)
-        cases.append(('a capture stuck on one screen', run(root, shots, base, vocab), 1))
+        root, shots, base, vocab = case('dup', labels=['home', 'home'] + IDS[2:])
+        cases.append(('a translated capture stuck on one screen',
+                      run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('revisit', extra_frame='main')
+        cases.append(('a capture that names one screen twice',
+                      run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('otherpkg', base_pkg='com.example.other')
+        cases.append(('a baseline written for another app', run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('extras', live=30)
+        cases.append(('thirty device screens outside the manifest',
+                      run(root, shots, base, vocab), 0))
+
+        root, shots, base, vocab = case('missing', extra_line='shots/99.png ghost#1')
+        cases.append(('a manifest naming a frame that is not there',
+                      run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('nobase')
+        os.remove(base)
+        cases.append(('a translated pass with no English baseline',
+                      run(root, shots, base, vocab), 1))
+
+        # English writes the table, so the id binding is proved the only way it
+        # can be: a first English run defines it, a second run with two ids
+        # swapped is checked against it.
+        root, shots, base, vocab = case('en1', lang='en', write_table=False)
+        first = run(root, shots, base, vocab, lang='en')
+        if first != 0:
+            problems.append('the guard refused the first English run, which has no table to check against')
+        root2 = os.path.join(work, 'en2')
+        os.makedirs(root2, exist_ok=True)
+        shots2, base2, vocab2 = fixture(root2, labels=swapped, lang='en', write_table=False)
+        open(vocab2, 'w').write(open(vocab).read())
+        cases.append(('an English manifest whose ids are swapped, against the table the last run wrote',
+                      run(root2, shots2, base2, vocab2, lang='en'), 1))
 
         for what, code, want in cases:
             if want == 0 and code != 0:
@@ -433,6 +464,7 @@ def _g10_behaviour(app):
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return problems
+
 
 def check_g10_capture(app):
     """A capture run must fail when it produced nothing, produced one screen
@@ -476,10 +508,14 @@ def check_g10_capture(app):
             ('# package: ', 'the guard does not bind the baseline to its app'),
             ('belongs to', 'the guard does not fail a baseline from another app'),
             ('tolerance $TOLERANCE', 'the guard does not state its match tolerance'),
-            ('do not match the screen they claim',
-             'the guard does not fail a shuffled or mislabelled manifest'),
-            ('frames whose id does not match',
-             'the guard does not count frames that do not match the id they claim'),
+            ('no committed screen table yet; this English run defines it',
+             'the guard cannot bootstrap the first English run, which defines the table'),
+            ('English frames whose id does not match the committed screen table',
+             'the guard does not check an English manifest against the committed screen table'),
+            ('screen ids appear more than once',
+             'the guard does not refuse a manifest that names the same screen twice'),
+            ('a translated frame swapped between two ids is not caught here',
+             'the guard does not say what a translated pass cannot catch'),
             ('from the manifest', 'the guard counts the png files it finds instead of the frames the manifest names'),
             ("-not -path '*/live/*'", 'the guard does not exclude a live device preview directory'),
             ('comm -12', 'the guard does not compare the non-English pass with English'),
@@ -496,6 +532,7 @@ def check_g10_capture(app):
             ('no English baseline at', 'a missing baseline does not fail the run'),
             ('belongs to', 'a baseline from another app does not fail the run'),
             ('nothing was compared', 'an empty comparison does not fail the run'),
+            ('screen ids appear more than once', 'a manifest naming one screen twice does not fail the run'),
         ]:
             line = next((l for l in body.split('\n') if anchor in l), '')
             if not line or 'die ' not in line:
@@ -508,11 +545,11 @@ def check_g10_capture(app):
     if problems:
         return [('G10', False, '; '.join(problems))]
     return [('G10', True,
-             'run against synthetic captures: a stuck screen, a swapped manifest, a missing '
-             'frame, a baseline from another app and a missing baseline are each refused, a '
-             'correct capture passes, and thirty device screens outside the manifest neither '
-             'pass nor fail it; the workflow passes the package so the baseline is bound to '
-             'this app and keeps live device screens out of the artifact')]
+             'run against synthetic captures: a genuine translated capture passes; a stuck '
+             'screen, a missing frame, another app\'s baseline and a missing baseline are '
+             'refused; thirty device screens outside the manifest do not change the verdict; '
+             'an English run defines the id table and the next English run is refused when two '
+             'ids are swapped. A translated swap is not caught, and the guard says so')]
 
 
 def main():

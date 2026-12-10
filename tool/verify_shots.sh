@@ -62,9 +62,16 @@ echo "distinct screens in the manifest: $COUNT"
 [ "$COUNT" -ge "$MIN_SCREENS" ] || die "the walker recorded $COUNT distinct screens; at least $MIN_SCREENS are required"
 
 [ -f "$VOCAB" ] || die "no $VOCAB; the screens this app captures must be listed"
-KNOWN=$(grep -v '^#' "$VOCAB" | awk 'NF{print $1}' | sort -u)
-UNKNOWN=$(comm -23 <(echo "$IDS") <(echo "$KNOWN"))
-[ -z "$UNKNOWN" ] || die "the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
+VROWS=$(grep -v '^#' "$VOCAB" 2>/dev/null | grep -c . || true)
+if [ "$LANG_CODE" = "en" ] && [ "${VROWS:-0}" -eq 0 ]; then
+  # The first English run defines the table, so there is nothing to check its ids
+  # against yet. Every later run is checked, including other English runs.
+  echo "no committed screen table yet; this English run defines it"
+else
+  KNOWN=$(grep -v '^#' "$VOCAB" | awk 'NF{print $1}' | sort -u)
+  UNKNOWN=$(comm -23 <(echo "$IDS") <(echo "$KNOWN"))
+  [ -z "$UNKNOWN" ] || die "the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
+fi
 
 # Coarse hash per image: 16x16, so layout matters and pixels do not.
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
@@ -78,6 +85,27 @@ echo "coarse hashes: $COMPARED (skipped $((N-COMPARED)) files that could not be 
 [ "$COMPARED" -gt 0 ] || die "no frame could be downscaled, so nothing was compared"
 
 if [ "$LANG_CODE" = "en" ]; then
+  # This table is written by English runs, so an English manifest is checked
+  # against the table the last verified English run left behind. Translated
+  # frames are never compared to it: different text and a mirrored layout change
+  # the pixels by construction.
+  if [ -f "$VOCAB" ] && [ "${VROWS:-0}" -gt 0 ]; then
+    VPKG0=$(sed -n 's/^# package: //p' "$VOCAB" | head -1)
+    [ "$VPKG0" = "$PKG" ] || die "$VOCAB belongs to $VPKG0, not $PKG"
+    EMIS=0
+    while read -r f id; do
+      [ -n "${id:-}" ] || continue
+      base=${id%%#*}
+      want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
+      [ -n "$want" ] || die "no recorded hash for screen $base in $VOCAB"
+      have=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
+      [ "$have" = "$want" ] || EMIS=$((EMIS+1))
+    done < "$MANIFEST"
+    echo "English frames whose id does not match the committed screen table: $EMIS (tolerance $TOLERANCE)"
+    [ "$EMIS" -le "$TOLERANCE" ] || die "$EMIS English frames do not match the screen table for the id they claim; the manifest is shuffled or mislabelled"
+  else
+    echo "no committed screen table yet; nothing to compare this English manifest against"
+  fi
   {
     echo "# Coarse 16x16 hashes of the English capture frames."
     echo "# package: $PKG"
@@ -87,8 +115,9 @@ if [ "$LANG_CODE" = "en" ]; then
   {
     echo "# Screens this capture walks, with the coarse hash each one produces."
     echo "# package: $PKG"
-    echo "# Written by tool/verify_shots.sh on an English run. The guard requires every"
-    echo "# labelled frame in another language to match the hash of the id it claims."
+    echo "# Written by tool/verify_shots.sh on an English run. English manifests are checked"
+    echo "# against it. Translated frames are not: different text and a mirrored layout change"
+    echo "# the pixels, so a comparison with this table would refuse every translated pass."
     while read -r f id; do
       [ -n "${id:-}" ] || continue
       h=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
@@ -110,17 +139,11 @@ SAME=$(comm -12 <(awk '{print $1}' "$TMP/map.txt" | sort -u) <(grep -v '^#' "$BA
 echo "$LANG_CODE pass: $SAME of $COMPARED frames appear in the $BHASHES English hashes (tolerance $TOLERANCE)"
 [ "$SAME" -le "$TOLERANCE" ] || die "$SAME of $COMPARED $LANG_CODE frames are identical to the English ones; the language switch did not take effect"
 
-# Each labelled frame must be the frame its screen id produced in English.
-VPKG=$(sed -n 's/^# package: //p' "$VOCAB" | head -1)
-[ "$VPKG" = "$PKG" ] || die "$VOCAB belongs to $VPKG, not $PKG"
-MISMATCH=0
-while read -r f id; do
-  [ -n "${id:-}" ] || continue
-  base=${id%%#*}
-  want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
-  [ -n "$want" ] || die "no recorded hash for screen $base in $VOCAB"
-  have=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
-  [ "$have" = "$want" ] || MISMATCH=$((MISMATCH+1))
-done < "$MANIFEST"
-echo "frames whose id does not match the recorded screen: $MISMATCH (tolerance $TOLERANCE)"
-[ "$MISMATCH" -le "$TOLERANCE" ] || die "$MISMATCH frames do not match the screen they claim; the manifest is shuffled or mislabelled"
+# A translated frame is not compared with the English table: different text and a
+# mirrored layout change the pixels by construction, so every frame would
+# mismatch. What is left to check is that each frame names a different screen of
+# this app, and that the pass is really translated (the count above).
+DUP=$(awk '$1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | sort | uniq -d | wc -l | tr -d ' ')
+echo "screen ids named more than once: $DUP"
+[ "$DUP" -eq 0 ] || die "$DUP screen ids appear more than once in the manifest; each frame must name a different screen"
+echo "note: a translated frame swapped between two ids is not caught here; catching that needs a per-language table"
