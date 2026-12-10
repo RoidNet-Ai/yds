@@ -481,6 +481,39 @@ def _g10_behaviour(app):
         cases.append(('an English manifest whose ids are swapped, against the table the last run wrote',
                       run(root2, shots2, base2, vocab2, lang='en'), 1))
 
+        # The gate's own synthetic captures produce these hashes. A committed table
+        # carrying one refuses the first real run and blames the walker for a
+        # shuffled manifest, so the guard refuses it. The check is limited to a
+        # file under a tool/ directory, which is where the committed table and
+        # baseline live; a scratch table outside tool/ is left alone.
+        guard_src = open(vs, encoding='utf-8').read()
+        listed = re.search(r'FIXTURE_HASHES="([^"]*)"', guard_src, re.S)
+        known = re.findall(r'\b[0-9a-f]{64}\b', listed.group(1)) if listed else []
+        if not known:
+            return problems + ['the guard lists no fixture hashes, so a poisoned committed table '
+                               'cannot be told apart from a real one']
+        fixture_hash = known[0]
+        root, shots, base, vocab = case('fixture_committed')
+        os.makedirs(os.path.join(root, 'tool'), exist_ok=True)
+        poisoned = os.path.join(root, 'tool', 'screens.txt')
+        with open(poisoned, 'w') as fh:
+            # Otherwise a valid table, so the fixture check is the only thing that
+            # can refuse it: a translated pass skips the id-to-hash comparison.
+            fh.write('# package: com.example.probe\n')
+            for i, sid in enumerate(TABLE):
+                fh.write('%s %s\n' % (sid, fixture_hash if i == 0 else sha(('en-frame-' + sid).encode())))
+        cases.append(("a committed screen table carrying the gate's own fixture hashes",
+                      run(root, shots, base, poisoned), 1))
+
+        root, shots, base, vocab = case('fixture_scratch')
+        os.makedirs(os.path.join(root, 'scratch'), exist_ok=True)
+        scratch_tbl = os.path.join(root, 'scratch', 'screens.txt')
+        shutil.copy(vocab, scratch_tbl)
+        with open(scratch_tbl, 'a') as fh:
+            fh.write('onboarding %s\n' % fixture_hash)
+        cases.append(("the same fixture hash in a scratch table outside tool/",
+                      run(root, shots, base, scratch_tbl), 0))
+
         for what, code, want in cases:
             if want == 0 and code != 0:
                 problems.append('the guard refused %s, which it should pass' % what)
@@ -562,6 +595,10 @@ def check_g10_capture(app):
             ("-not -path '*/live/*'", 'the guard does not exclude a live device preview directory'),
             ('comm -12', 'the guard does not compare the non-English pass with English'),
             ('nothing was compared', 'the guard lets an empty comparison pass'),
+            ('FIXTURE_HASHES', 'the guard does not know the hashes its own synthetic captures produce'),
+            ("carries the gate's own synthetic fixture hash",
+             'the guard does not refuse a committed table or baseline carrying the gate\'s fixture hashes'),
+            ('basename "$(dirname "$f")"', 'the guard does not keep the fixture check to the committed files'),
         ]:
             if need not in body:
                 problems.append(why)
@@ -569,12 +606,21 @@ def check_g10_capture(app):
         m = re.search(r'die\(\)\s*\{[^}]*exit 1', body, re.S)
         if not m:
             problems.append('the guard has no failing exit path')
+        # A floor on the list itself: an emptied or truncated list would let a
+        # committed table carrying a fixture hash through.
+        listed = re.search(r'FIXTURE_HASHES="([^"]*)"', body, re.S)
+        known = re.findall(r'\b[0-9a-f]{64}\b', listed.group(1)) if listed else []
+        if len(set(known)) < 6:
+            problems.append('the guard lists %d fixture hashes; at least 6 are needed to cover '
+                            'the synthetic set a poisoned table carries' % len(set(known)))
         for anchor, why in [
             ('at least $MIN_SHOTS are required', 'an empty capture does not fail the run'),
             ('no English baseline at', 'a missing baseline does not fail the run'),
             ('belongs to', 'a baseline from another app does not fail the run'),
             ('nothing was compared', 'an empty comparison does not fail the run'),
             ('screen ids appear more than once', 'a manifest naming one screen twice does not fail the run'),
+            ("carries the gate's own synthetic fixture hash",
+             'a committed table carrying the gate\'s fixture hashes does not fail the run'),
         ]:
             line = next((l for l in body.split('\n') if anchor in l), '')
             if not line or 'die ' not in line:
@@ -596,7 +642,9 @@ def check_g10_capture(app):
              'English capture that stopped walking a recorded screen is refused rather than '
              'shrinking the table. The '
              'workflow\'s own package command resolves to this app\'s id, not to "unknown", and '
-             'the artifact carries both files the English run writes')]
+             'the artifact carries both files the English run writes. A committed table or '
+             'baseline carrying the gate\'s own fixture hashes is refused, while a scratch table '
+             'outside tool/ is left alone')]
 
 
 def main():

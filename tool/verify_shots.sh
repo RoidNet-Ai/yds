@@ -33,9 +33,37 @@ die() { echo "::error::$*"; exit 1; }
 # so the table names the family once: tab1..tabN all match "tab".
 norm_id() { sed -E 's/^tab[0-9]+$/tab/'; }
 
+# The gate's own synthetic captures produce these hashes. They belong in the gate's
+# tests, never in a committed table: a table carrying them refuses the first real
+# run and blames the walker for a shuffled manifest. Only a file under a tool/
+# directory is checked, which is where the committed table and baseline live, so a
+# scratch run (including the gate's own probe) is left alone.
+FIXTURE_HASHES="0e13daeeced75fbfad26d8265b0d826ded004bbfc75276a93cdd6c66e3fd72b8
+11a13fc03f9c31511c4c69fbb7435c150293b23f049e6123eeb1c95990eb46cd
+3c9e15a03eec6442eed90479e46de4cfb4ad893630844403363fbd063c1f5956
+46cafe36867df75014d72dcace89fe053ba5010d91c4bf917631b95ea617f6aa
+a3edf40403af60cde0dac5e032e47765e8c3c142acffdb1534e9d260d8d7dd51
+b2f52e583d3620c18b7d65ddf198a2b2c2a09bf75ca1e901d529cb5a39761272
+c898e17cd9040d633ba643e103ada73c9d3a94566e6cb40e93307d28b2577227
+dfff4b1b72d7d6f2a5b8ac36463d475f03a5790231f5c57cf8b0e74313439cc6"
+refuse_fixture_hashes() {
+  local f=$1 h
+  [ -f "$f" ] || return 0
+  [ "$(basename "$(dirname "$f")")" = "tool" ] || return 0
+  for h in $FIXTURE_HASHES; do
+    if grep -qi "$h" "$f"; then
+      die "$f carries the gate's own synthetic fixture hash $h; that file was not written by a real capture. Strip it to ids only, or empty the baseline, and let the first English run write it."
+    fi
+  done
+  return 0
+}
+
 case "$PKG" in
   ""|unknown) die "the package id did not resolve (got '$PKG'); without it the baseline cannot be bound to an app" ;;
 esac
+
+refuse_fixture_hashes "$VOCAB"
+refuse_fixture_hashes "$BASELINE"
 
 [ -d "$DIR" ] || die "no capture directory at $DIR"
 
