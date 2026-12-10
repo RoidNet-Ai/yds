@@ -187,6 +187,18 @@ void main() {
       debugPrint('SHOT $n $label');
     }
 
+    // Screens already photographed. A screen captured under one id is never
+    // photographed again under another, so a tap that lands in a nested flow
+    // cannot fill the set with the same screen under different names.
+    final seen = <String>{};
+    Future<bool> shotScreen(String label) async {
+      if (!seen.add(pageSig(t))) {
+        debugPrint('SKIP $label: screen already captured');
+        return false;
+      }
+      await shot(label);
+      return true;
+    }
     final sp = await SharedPreferences.getInstance();
     // Fixture: a plausible used device, for screenshots only. Never runs in a real install.
     final _n = DateTime.now();
@@ -239,8 +251,7 @@ void main() {
       await pumpFor(t, 2500);
       steps++;
     }
-    await shot('main');
-    var sig = pageSig(t);
+    await shotScreen('main');
     final tabs = navBar(t);
     // The tab loop is only meaningful on the home screen. If onboarding never
     // finished, fail here instead of photographing the same screen four times.
@@ -248,32 +259,25 @@ void main() {
       throw StateError('home screen not reached: ${tabs.length} tabs after onboarding');
     }
     debugPrint('STEP tabs ${tabs.length} lang=$shotLang');
+    final home = tabs.first;
     var tabNo = 0;
     for (final p in tabs) {
       if (n >= 9) break;
+      // Back to the home tab before every tab shot: a tap that lands in a nested
+      // flow would otherwise leave the next tab shot photographing that flow.
+      await t.tapAt(home);
+      await pumpFor(t, 1500);
       await t.tapAt(p);
       await pumpFor(t, 2500);
-      final s2 = pageSig(t);
-      if (s2 == sig) {
-        debugPrint('STEP tab unchanged');
-        continue;
-      }
-      sig = s2;
-      await shot('tab${++tabNo}');
+      if (await shotScreen('tab${tabNo + 1}')) tabNo++;
     }
-    if (tabs.isNotEmpty) {
-      await t.tapAt(tabs.first);
-      await pumpFor(t, 2000);
-    }
+    await t.tapAt(home);
+    await pumpFor(t, 2000);
     final sc = find.byType(Scrollable);
     if (sc.evaluate().isNotEmpty && n < 9) {
       await t.drag(sc.first, const Offset(0, -420));
       await pumpFor(t, 1500);
-      final s3 = pageSig(t);
-      if (s3 != sig) {
-        sig = s3;
-        await shot('scroll');
-      }
+      await shotScreen('scroll');
     }
     if (n < 9) {
       final cta = ctaButton(t);
@@ -281,10 +285,7 @@ void main() {
         debugPrint('STEP cta');
         await t.tapAt(cta);
         await pumpFor(t, 3000);
-        if (pageSig(t) != sig) {
-          sig = pageSig(t);
-          await shot('cta');
-        }
+        await shotScreen('cta');
       }
     }
     if (n < 9) {
@@ -293,7 +294,7 @@ void main() {
         debugPrint('STEP row');
         await t.tapAt(row);
         await pumpFor(t, 2500);
-        if (pageSig(t) != sig) await shot('detail');
+        await shotScreen('detail');
       }
     }
   });
