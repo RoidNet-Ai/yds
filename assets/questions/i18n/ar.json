@@ -2,5 +2,177 @@
   "v001": {
     "term": "enhance",
     "gloss": "يُعزِّز، يُحسِّن"
+  },
+  "v062": {
+    "term": "spread",
+    "gloss": "ينتشر، يتفشّى"
+  },
+  "v064": {
+    "term": "mistake A for B",
+    "gloss": "يخلط بين أمرين، يحسب أحدهما الآخر"
+  },
+  "v066": {
+    "term": "truthful",
+    "gloss": "صادق، يقول الحق"
+  },
+  "v067": {
+    "term": "endangered",
+    "gloss": "مهدَّد بالانقراض، معرَّض للفناء"
+  },
+  "v068": {
+    "term": "replace",
+    "gloss": "يستبدل، يضع شيئًا مكان آخر"
+  },
+  "v069": {
+    "term": "trigger",
+    "gloss": "يُثير، يُشعل بداية شيء"
+  },
+  "v070": {
+    "term": "priceless",
+    "gloss": "لا يُقدَّر بثمن، بالغ القيمة"
+  },
+  "v072": {
+    "term": "realistic",
+    "gloss": "واقعي، مطابق للواقع"
+  },
+  "v073": {
+    "term": "impair",
+    "gloss": "يُضعف، يُفسد"
+  },
+  "v074": {
+    "term": "owe",
+    "gloss": "يَرجع الفضل إلى، يكون مدينًا لـ"
+  },
+  "v075": {
+    "term": "unchanged",
+    "gloss": "باقٍ على حاله، لم يتغيّر"
+  },
+  "v076": {
+    "term": "resolve",
+    "gloss": "يحلّ، ينهي الخلاف"
+  },
+  "v077": {
+    "term": "constitute",
+    "gloss": "يُشكّل، يُكوّن"
+  },
+  "v078": {
+    "term": "reluctant",
+    "gloss": "مُتردّد، غير راغب"
+  },
+  "v079": {
+    "term": "encourage",
+    "gloss": "يُشجّع، يحثّ"
+  },
+  "v080": {
+    "term": "extensive",
+    "gloss": "واسع، ممتد على نطاق كبير"
+  },
+  "v081": {
+    "term": "identify",
+    "gloss": "يتعرّف على، يحدّد"
+  },
+  "v082": {
+    "term": "stable",
+    "gloss": "مستقر، لا يتغيّر"
+  },
+  "v084": {
+    "term": "captivating",
+    "gloss": "آسر، يشدّ الانتباه"
+  },
+  "v085": {
+    "term": "contradict",
+    "gloss": "يتناقض مع، يناقض"
+  },
+  "v087": {
+    "term": "expand",
+    "gloss": "يتوسّع، ينمو"
+  },
+  "v088": {
+    "term": "ambiguous",
+    "gloss": "غامض، يحتمل معنيين"
+  },
+  "v089": {
+    "term": "enrich",
+    "gloss": "يُثري، يزيد غنى"
+  },
+  "v090": {
+    "term": "endurance",
+    "gloss": "تحمّل، قدرة على الاستمرار"
+  },
+  "v091": {
+    "term": "suspicion",
+    "gloss": "شكّ، ارتياب"
+  },
+  "v092": {
+    "term": "shorten",
+    "gloss": "يُقصّر، يقلّل المدة"
+  },
+  "v093": {
+    "term": "diligent",
+    "gloss": "مجتهد، مواظب بجدّ"
+  },
+  "v095": {
+    "term": "precious",
+    "gloss": "ثمين، عزيز القيمة"
+  },
+  "v096": {
+    "term": "merge",
+    "gloss": "يدمج، يوحّد"
+  },
+  "v097": {
+    "term": "diagnose",
+    "gloss": "يشخّص، يحدّد المرض"
+  },
+  "v099": {
+    "term": "recall",
+    "gloss": "يتذكّر، يستعيد من الذاكرة"
+  },
+  "v100": {
+    "term": "meet standards",
+    "gloss": "يستوفي المعايير، يبلغ المستوى المطلوب"
+  },
+  "x001": {
+    "term": "endemic",
+    "gloss": "متوطّن، مستوطن في منطقة"
+  },
+  "x004": {
+    "term": "discredit",
+    "gloss": "يشكّك في مصداقية، يطعن في الثقة"
+  },
+  "x005": {
+    "term": "conflicting",
+    "gloss": "متناقض، متعارض"
+  },
+  "x006": {
+    "term": "curtail",
+    "gloss": "يقلّص، يحدّ من"
+  },
+  "x007": {
+    "term": "phenomenal",
+    "gloss": "استثنائي، خارج المألوف"
+  },
+  "x009": {
+    "term": "sarcastic",
+    "gloss": "ساخر، فيه تهكّم خفي"
+  },
+  "x010": {
+    "term": "divert",
+    "gloss": "يحوّل المسار، يغيّر الاتجاه"
+  },
+  "x011": {
+    "term": "exemplary",
+    "gloss": "مثالي، جدير بالاحتذاء"
+  },
+  "x013": {
+    "term": "fallacious",
+    "gloss": "زائف، قائم على منطق خاطئ"
+  },
+  "x014": {
+    "term": "renowned",
+    "gloss": "مشهور، واسع الشهرة"
+  },
+  "x018": {
+    "term": "curb",
+    "gloss": "يكبح، يحدّ من التصاعد"
   }
 }
