@@ -31,19 +31,32 @@ die() { echo "::error::$*"; exit 1; }
 
 [ -d "$DIR" ] || die "no capture directory at $DIR"
 
+MANIFEST=$(find "$DIR" -name 'manifest.txt' -not -path '*/live/*' | sort | head -1)
+[ -n "$MANIFEST" ] || die "no manifest.txt in the capture; the walker must record which screen each shot is"
+
+# Only the frames the manifest names are screenshots of the app. Anything else in
+# the capture directory, such as a live device preview written by a background
+# simctl loop, is not, and must not reach the counts below.
 FILES=()
-while IFS= read -r f; do FILES+=("$f"); done < <(find "$DIR" -name '*.png' | sort)
+MISSING=0
+while read -r p id; do
+  [ -n "${p:-}" ] || continue
+  case "$p" in live/*|*/live/*) continue ;; esac
+  if [ -f "$p" ]; then FILES+=("$p")
+  elif [ -f "$DIR/$p" ]; then FILES+=("$DIR/$p")
+  elif [ -f "$DIR/$(basename "$p")" ]; then FILES+=("$DIR/$(basename "$p")")
+  else MISSING=$((MISSING+1)); fi
+done < "$MANIFEST"
+[ "$MISSING" -eq 0 ] || die "$MISSING frames named in the manifest are not in the capture; the set is incomplete"
 N=${#FILES[@]}
-echo "captured $N screenshots in $DIR"
+echo "captured $N screenshots in $DIR, from the manifest"
 [ "$N" -ge "$MIN_SHOTS" ] || die "capture produced $N screenshots; at least $MIN_SHOTS are required"
 
 DISTINCT=$(for f in "${FILES[@]}"; do shasum -a 256 "$f" | cut -d' ' -f1; done | sort -u | wc -l | tr -d ' ')
 echo "distinct images: $DISTINCT of $N"
 [ "$DISTINCT" -ge "$MIN_DISTINCT" ] || die "only $DISTINCT distinct images; the walker is stuck on one screen"
 
-MANIFEST=$(find "$DIR" -name 'manifest.txt' | sort | head -1)
-[ -n "$MANIFEST" ] || die "no manifest.txt in the capture; the walker must record which screen each shot is"
-IDS=$(awk '{print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u)
+IDS=$(awk '$1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u)
 COUNT=$(echo "$IDS" | grep -c . || true)
 echo "distinct screens in the manifest: $COUNT"
 [ "$COUNT" -ge "$MIN_SCREENS" ] || die "the walker recorded $COUNT distinct screens; at least $MIN_SCREENS are required"

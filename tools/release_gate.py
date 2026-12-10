@@ -339,7 +339,8 @@ def _g10_behaviour(app):
     def sha(data):
         return hashlib.sha256(data).hexdigest()
 
-    def fixture(root, labels=None, base_pkg='com.example.probe', frames=None):
+    def fixture(root, labels=None, base_pkg='com.example.probe', frames=None,
+                live=0, extra_line=None):
         shots = os.path.join(root, 'shots')
         os.makedirs(shots, exist_ok=True)
         frames = frames or {sid: ('frame-' + sid).encode() for sid in IDS}
@@ -350,8 +351,15 @@ def _g10_behaviour(app):
         for i, sid in enumerate(IDS, 1):
             claim = labels[i - 1] if labels else sid
             rows.append('shots/%02d.png %s#1' % (i, claim))
+        if extra_line:
+            rows.append(extra_line)
         with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
             fh.write('\n'.join(rows) + '\n')
+        if live:
+            os.makedirs(os.path.join(shots, 'live'), exist_ok=True)
+            for i in range(live):
+                with open(os.path.join(shots, 'live', 'phone_%02d.png' % i), 'wb') as fh:
+                    fh.write(b'device-screen-%d' % i)
         base = os.path.join(root, 'baseline.txt')
         with open(base, 'w') as fh:
             fh.write('# package: %s\n' % base_pkg)
@@ -400,6 +408,17 @@ def _g10_behaviour(app):
         shots, base, vocab = fixture(root, base_pkg='com.example.other')
         cases.append(('a baseline written for another app', run(root, shots, base, vocab), 1))
 
+        root = os.path.join(work, 'extras')
+        os.makedirs(root)
+        shots, base, vocab = fixture(root, live=30)
+        cases.append(('a capture with thirty device screens outside the manifest',
+                      run(root, shots, base, vocab), 0))
+
+        root = os.path.join(work, 'missing')
+        os.makedirs(root)
+        shots, base, vocab = fixture(root, extra_line='shots/99.png ghost#1')
+        cases.append(('a manifest naming a frame that is not there', run(root, shots, base, vocab), 1))
+
         root = os.path.join(work, 'dup')
         os.makedirs(root)
         same = {sid: b'frame-identical' for sid in IDS}
@@ -435,6 +454,8 @@ def check_g10_capture(app):
         problems.append('the shots step does not run tool/verify_shots.sh')
     if re.search(r'continue-on-error:\s*true', src):
         problems.append('continue-on-error lets the capture pass while doing nothing')
+    if '!/tmp/shots/live' not in src:
+        problems.append('the shots artifact still uploads the live device screens')
     if 'shot_baseline_en.txt "$PKG"' not in src:
         problems.append('the shots step does not pass the package, so the baseline is not bound to the app')
 
@@ -459,6 +480,8 @@ def check_g10_capture(app):
              'the guard does not fail a shuffled or mislabelled manifest'),
             ('frames whose id does not match',
              'the guard does not count frames that do not match the id they claim'),
+            ('from the manifest', 'the guard counts the png files it finds instead of the frames the manifest names'),
+            ("-not -path '*/live/*'", 'the guard does not exclude a live device preview directory'),
             ('comm -12', 'the guard does not compare the non-English pass with English'),
             ('nothing was compared', 'the guard lets an empty comparison pass'),
         ]:
@@ -485,10 +508,11 @@ def check_g10_capture(app):
     if problems:
         return [('G10', False, '; '.join(problems))]
     return [('G10', True,
-             'run against synthetic captures: a stuck screen, a swapped manifest, a baseline '
-             'from another app and a missing baseline are each refused, and a correctly '
-             'labelled capture passes; the workflow passes the package so the baseline is '
-             'bound to this app')]
+             'run against synthetic captures: a stuck screen, a swapped manifest, a missing '
+             'frame, a baseline from another app and a missing baseline are each refused, a '
+             'correct capture passes, and thirty device screens outside the manifest neither '
+             'pass nor fail it; the workflow passes the package so the baseline is bound to '
+             'this app and keeps live device screens out of the artifact')]
 
 
 def main():

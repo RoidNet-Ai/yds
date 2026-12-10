@@ -68,7 +68,9 @@ jobs:
         if: always()
         with:
           name: shots
-          path: /tmp/shots
+          path: |
+            /tmp/shots/**
+            !/tmp/shots/live/**
           if-no-files-found: error
           retention-days: 3
       - uses: actions/upload-artifact@v4
