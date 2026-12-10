@@ -16,20 +16,18 @@ void main() {
     expect(freeCountFor(0), 0);
   });
 
-  test('a rewarded video grants 10 unlocks, three videos a day, last paid question locked',
+  test('a rewarded video grants 10 unlocks, three videos a day, 40% is the ceiling',
       () async {
     SharedPreferences.setMockInitialValues({});
     expect(await BankUnlocks.of('c'), 0);
     expect(await BankUnlocks.grant('c', 10, 39), 10);
     expect(await BankUnlocks.of('c'), 10);
-    expect(await BankUnlocks.grant('c', 10, 39), 10);
-    expect(await BankUnlocks.of('c'), 20);
-    // Three videos a day is the ceiling: the third still grants ten, the
-    // fourth is refused, and the last paid question stays locked.
-    expect(await BankUnlocks.grant('c', 10, 39), 10);
-    expect(await BankUnlocks.of('c'), 30);
+    // 40% of 39 paid questions is 15, so the second video stops at 15 and the
+    // third buys nothing even though three videos a day are allowed.
+    expect(await BankUnlocks.grant('c', 10, 39), 5);
+    expect(await BankUnlocks.of('c'), 15);
     expect(await BankUnlocks.grant('c', 10, 39), 0);
-    expect(await BankUnlocks.of('c'), 30);
+    expect(await BankUnlocks.of('c'), 15);
     expect(await BankUnlocks.of('other'), 0);
   });
 }
