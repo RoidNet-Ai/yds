@@ -41,6 +41,11 @@ class _QuizPageState extends ConsumerState<QuizPage> {
 
   static const _bonusDayKey = 'yds_practice_bonus_day';
   static const _bonusKey = 'yds_practice_bonus';
+  static const _bonusVideosKey = 'yds_practice_bonus_videos';
+
+  /// Rewarded videos one day may pay out. Without a ceiling the +10 could be
+  /// repeated all day and the daily limit would never bind.
+  static const int kAdBonusVideosPerDay = 3;
 
   String _today() {
     final n = DateTime.now();
@@ -53,21 +58,49 @@ class _QuizPageState extends ConsumerState<QuizPage> {
     return prefs.getInt(_bonusKey) ?? 0;
   }
 
+  Future<int> _videosLeft() async {
+    final prefs = await SharedPreferences.getInstance();
+    final used = prefs.getString(_bonusDayKey) == _today()
+        ? (prefs.getInt(_bonusVideosKey) ?? 0)
+        : 0;
+    final left = kAdBonusVideosPerDay - used;
+    return left > 0 ? left : 0;
+  }
+
   Future<void> _grantBonus() async {
     final prefs = await SharedPreferences.getInstance();
     final b = prefs.getString(_bonusDayKey) == _today()
         ? (prefs.getInt(_bonusKey) ?? 0)
         : 0;
+    final v = prefs.getString(_bonusDayKey) == _today()
+        ? (prefs.getInt(_bonusVideosKey) ?? 0)
+        : 0;
     await prefs.setString(_bonusDayKey, _today());
     await prefs.setInt(_bonusKey, b + 10);
+    await prefs.setInt(_bonusVideosKey, v + 1);
   }
 
   Future<void> _offerLimitChoices() async {
+    final canAd = await _videosLeft() > 0;
+    if (!mounted) return;
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.tr('limitTitle')),
-        content: Text(ctx.tr('limitBody')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(ctx.tr('limitBody')),
+            // The ad button used to vanish here, which reads as a broken
+            // screen. Say the day's answers are used up instead.
+            if (!canAd)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(ctx.tr('dailyBonusUsed')),
+              ),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('later'),
@@ -77,10 +110,11 @@ class _QuizPageState extends ConsumerState<QuizPage> {
             onPressed: () => Navigator.of(ctx).pop('pro'),
             child: Text(ctx.tr('seePro')),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop('ad'),
-            child: Text(ctx.tr('watchAdBonus')),
-          ),
+          if (canAd)
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop('ad'),
+              child: Text(ctx.tr('watchAdBonus')),
+            ),
         ],
       ),
     );
