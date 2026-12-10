@@ -9,6 +9,12 @@ import '../state/app_state.dart';
 /// `--dart-define=RC_ANDROID_KEY=goog_xxx --dart-define=RC_IOS_KEY=appl_xxx`.
 /// Without a key for the current platform billing stays off: nothing is
 /// gated and no paywall is shown, so a build without keys never locks users.
+/// A screenshot capture build opens the whole app, so the store images show the
+/// real lessons, question banks and answered states instead of rows with a lock
+/// on them. Only the capture workflow passes this define; a release build never
+/// sets it, so shipped users are gated exactly as before.
+const bool captureUnlocked = bool.fromEnvironment('SHOTS_UNLOCKED');
+
 class BillingConfig {
   BillingConfig._();
 
@@ -52,7 +58,7 @@ class BillingState {
   final String? error;
 
   /// True when free-tier limits and paywalls apply.
-  bool get gating => configured && !pro;
+  bool get gating => !captureUnlocked && configured && !pro;
 
   BillingState copyWith({
     bool? configured,

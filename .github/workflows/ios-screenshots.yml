@@ -48,10 +48,10 @@ jobs:
               xcrun simctl boot "$UDID" || true
               sleep 40
             fi
-            perl -e 'alarm 900; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} --dart-define=SHOT_LANG=${LANG_CODE} || {
+            perl -e 'alarm 900; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} --dart-define=SHOT_LANG=${LANG_CODE} --dart-define=SHOTS_UNLOCKED=true || {
               echo "::warning::capture failed for $kind; retrying once"
               sleep 15
-              perl -e 'alarm 900; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} --dart-define=SHOT_LANG=${LANG_CODE} || { echo "::error::capture failed for $kind on both attempts"; exit 1; }
+              perl -e 'alarm 900; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} --dart-define=SHOT_LANG=${LANG_CODE} --dart-define=SHOTS_UNLOCKED=true || { echo "::error::capture failed for $kind on both attempts"; exit 1; }
             }
             xcrun simctl shutdown "$UDID" || true
           done
