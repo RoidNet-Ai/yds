@@ -208,6 +208,20 @@ class ProgressData {
       welcomeShown: welcomeShown ?? this.welcomeShown,
     );
   }
+
+  /// Values the settings controls can show. A stored value outside these lists
+  /// (an older build, a restored backup, a hand-edited fixture) would leave a
+  /// dropdown with no selected label, so it is clamped on load, not in the widget.
+  static const themeCodes = {'system', 'light', 'dark'};
+  static const localeCodes = {'system', 'tr', 'en', 'ar'};
+
+  ProgressData sanitized() => copyWith(
+    themeCode: themeCodes.contains(themeCode) ? themeCode : 'system',
+    localeCode: localeCodes.contains(localeCode) ? localeCode : 'system',
+    dailyGoal: AppConfig.dailyGoalOptions.contains(dailyGoal)
+        ? dailyGoal
+        : AppConfig.defaultDailyGoal,
+  );
 }
 
 class ProgressNotifier extends Notifier<ProgressData> {
@@ -224,7 +238,7 @@ class ProgressNotifier extends Notifier<ProgressData> {
           ((j[k] as Map<String, dynamic>?) ?? {}).map(
             (key, value) => MapEntry(key, (value as num).toInt()),
           );
-      return ProgressData(
+      final data = ProgressData(
         attempts: mapOf('attempts'),
         correct: mapOf('correct'),
         missedStreak: mapOf('missedStreak'),
@@ -251,7 +265,14 @@ class ProgressNotifier extends Notifier<ProgressData> {
         resultPaywallShown: j['resultPaywallShown'] as bool? ?? false,
         welcomeShown: j['welcomeShown'] as bool? ?? false,
       );
-    } on Exception {
+      final clean = data.sanitized();
+      if (clean.themeCode != data.themeCode ||
+          clean.localeCode != data.localeCode ||
+          clean.dailyGoal != data.dailyGoal) {
+        // Write the defaults back once the notifier has its state.
+        Future.microtask(_save);
+      }
+      return clean;    } on Exception {
       return const ProgressData();
     }
   }
