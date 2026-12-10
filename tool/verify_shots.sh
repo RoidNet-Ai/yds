@@ -31,7 +31,8 @@ die() { echo "::error::$*"; exit 1; }
 
 [ -d "$DIR" ] || die "no capture directory at $DIR"
 
-mapfile -t FILES < <(find "$DIR" -name '*.png' | sort)
+FILES=()
+while IFS= read -r f; do FILES+=("$f"); done < <(find "$DIR" -name '*.png' | sort)
 N=${#FILES[@]}
 echo "captured $N screenshots in $DIR"
 [ "$N" -ge "$MIN_SHOTS" ] || die "capture produced $N screenshots; at least $MIN_SHOTS are required"
@@ -57,7 +58,7 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 : > "$TMP/map.txt"
 for f in "${FILES[@]}"; do
   sips -z 16 16 "$f" --out "$TMP/c.png" >/dev/null 2>&1 || continue
-  echo "$(shasum -a 256 "$TMP/c.png" | cut -d' ' -f1) $f" >> "$TMP/map.txt"
+  echo "$(shasum -a 256 "$TMP/c.png" | cut -d' ' -f1) $(basename "$f")" >> "$TMP/map.txt"
 done
 COMPARED=$(wc -l < "$TMP/map.txt" | tr -d ' ')
 echo "coarse hashes: $COMPARED (skipped $((N-COMPARED)) files that could not be downscaled)"
@@ -77,7 +78,7 @@ if [ "$LANG_CODE" = "en" ]; then
     echo "# labelled frame in another language to match the hash of the id it claims."
     while read -r f id; do
       [ -n "${id:-}" ] || continue
-      h=$(awk -v F="$f" '$2==F{print $1; exit}' "$TMP/map.txt")
+      h=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
       [ -n "$h" ] && echo "${id%%#*} $h"
     done < "$MANIFEST" | sort -u
   } > "$VOCAB"
@@ -105,7 +106,7 @@ while read -r f id; do
   base=${id%%#*}
   want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
   [ -n "$want" ] || die "no recorded hash for screen $base in $VOCAB"
-  have=$(awk -v F="$f" '$2==F{print $1; exit}' "$TMP/map.txt")
+  have=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
   [ "$have" = "$want" ] || MISMATCH=$((MISMATCH+1))
 done < "$MANIFEST"
 echo "frames whose id does not match the recorded screen: $MISMATCH (tolerance $TOLERANCE)"

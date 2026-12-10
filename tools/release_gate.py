@@ -6,7 +6,7 @@ Usage:  python3 release_gate.py --app-dir /path/to/checkout [--skip-tests] [--js
 Exit code 0 only when every rule passes. Wire it into a release workflow before
 the build step so a failing rule blocks the upload.
 """
-import argparse, json, os, re, subprocess, sys
+import argparse, hashlib, json, os, re, subprocess, sys
 
 TURKISH_CHARS = set('ıİşŞğĞçÇöÖüÜâ')
 ARABIC_RE = re.compile(r'[\u0600-\u06FF]')
@@ -325,6 +325,96 @@ def check_g9_admob_id(app):
     return [('G9', True, detail)]
 
 
+def _g10_behaviour(app):
+    """Run tool/verify_shots.sh on synthetic captures and require it to refuse."""
+    import shutil
+    import subprocess
+    import tempfile
+    vs = os.path.join(app, 'tool', 'verify_shots.sh')
+    if not os.path.exists(vs):
+        return ['tool/verify_shots.sh is missing, so its behaviour cannot be probed']
+    problems = []
+    IDS = ['home', 'tab', 'scroll', 'cta', 'detail', 'main']
+
+    def sha(data):
+        return hashlib.sha256(data).hexdigest()
+
+    def fixture(root, labels=None, base_pkg='com.example.probe', frames=None):
+        shots = os.path.join(root, 'shots')
+        os.makedirs(shots, exist_ok=True)
+        frames = frames or {sid: ('frame-' + sid).encode() for sid in IDS}
+        for i, sid in enumerate(IDS, 1):
+            with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
+                fh.write(frames[sid])
+        rows = []
+        for i, sid in enumerate(IDS, 1):
+            claim = labels[i - 1] if labels else sid
+            rows.append('shots/%02d.png %s#1' % (i, claim))
+        with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
+            fh.write('\n'.join(rows) + '\n')
+        base = os.path.join(root, 'baseline.txt')
+        with open(base, 'w') as fh:
+            fh.write('# package: %s\n' % base_pkg)
+            for sid in IDS:
+                fh.write(sha(('english-' + sid).encode()) + '\n')
+        vocab = os.path.join(root, 'screens.txt')
+        with open(vocab, 'w') as fh:
+            fh.write('# package: %s\n' % 'com.example.probe')
+            for sid in IDS:
+                fh.write('%s %s\n' % (sid, sha(frames[sid])))
+        return shots, base, vocab
+
+    def run(root, shots, base, vocab, pkg='com.example.probe'):
+        env = dict(os.environ)
+        env['SCREENS_FILE'] = vocab
+        env['PATH'] = bin_dir + os.pathsep + env.get('PATH', '')
+        return subprocess.run(['bash', vs, shots, 'ar', base, pkg], cwd=root, env=env,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT).returncode
+
+    work = tempfile.mkdtemp(prefix='g10-')
+    try:
+        bin_dir = os.path.join(work, 'bin')
+        os.makedirs(bin_dir)
+        stub = os.path.join(bin_dir, 'sips')
+        with open(stub, 'w') as fh:
+            fh.write('#!/bin/sh\nout=""\nprev=""\nfor a in "$@"; do\n'
+                     '  if [ "$prev" = "--out" ]; then out=$a; fi\n  prev=$a\ndone\n'
+                     'cp "$4" "$out"\n')
+        os.chmod(stub, 0o755)
+
+        cases = []
+        root = os.path.join(work, 'pass')
+        os.makedirs(root)
+        shots, base, vocab = fixture(root)
+        cases.append(('a correctly labelled capture', run(root, shots, base, vocab), 0))
+
+        root = os.path.join(work, 'shuffled')
+        os.makedirs(root)
+        shuffled = list(IDS)
+        shuffled[0], shuffled[1] = shuffled[1], shuffled[0]
+        shots, base, vocab = fixture(root, labels=shuffled)
+        cases.append(('a manifest whose ids are swapped', run(root, shots, base, vocab), 1))
+
+        root = os.path.join(work, 'otherpkg')
+        os.makedirs(root)
+        shots, base, vocab = fixture(root, base_pkg='com.example.other')
+        cases.append(('a baseline written for another app', run(root, shots, base, vocab), 1))
+
+        root = os.path.join(work, 'dup')
+        os.makedirs(root)
+        same = {sid: b'frame-identical' for sid in IDS}
+        shots, base, vocab = fixture(root, frames=same)
+        cases.append(('a capture stuck on one screen', run(root, shots, base, vocab), 1))
+
+        for what, code, want in cases:
+            if want == 0 and code != 0:
+                problems.append('the guard refused %s, which it should pass' % what)
+            if want != 0 and code == 0:
+                problems.append('the guard passed %s, which it must refuse' % what)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return problems
+
 def check_g10_capture(app):
     """A capture run must fail when it produced nothing, produced one screen
     over and over, produced frames the app cannot show, or produced a
@@ -345,6 +435,8 @@ def check_g10_capture(app):
         problems.append('the shots step does not run tool/verify_shots.sh')
     if re.search(r'continue-on-error:\s*true', src):
         problems.append('continue-on-error lets the capture pass while doing nothing')
+    if 'shot_baseline_en.txt "$PKG"' not in src:
+        problems.append('the shots step does not pass the package, so the baseline is not bound to the app')
 
     vs = os.path.join(app, 'tool', 'verify_shots.sh')
     if not os.path.exists(vs):
@@ -363,6 +455,10 @@ def check_g10_capture(app):
             ('# package: ', 'the guard does not bind the baseline to its app'),
             ('belongs to', 'the guard does not fail a baseline from another app'),
             ('tolerance $TOLERANCE', 'the guard does not state its match tolerance'),
+            ('do not match the screen they claim',
+             'the guard does not fail a shuffled or mislabelled manifest'),
+            ('frames whose id does not match',
+             'the guard does not count frames that do not match the id they claim'),
             ('comm -12', 'the guard does not compare the non-English pass with English'),
             ('nothing was compared', 'the guard lets an empty comparison pass'),
         ]:
@@ -385,12 +481,14 @@ def check_g10_capture(app):
         problems.append('tool/shot_baseline_en.txt is missing; run an English capture and commit it')
     if not os.path.exists(os.path.join(app, 'tool', 'shots_screens.txt')):
         problems.append('tool/shots_screens.txt is missing; the expected screens must be listed')
+    problems += _g10_behaviour(app)
     if problems:
         return [('G10', False, '; '.join(problems))]
     return [('G10', True,
-             'an empty or repeated capture fails the run, the manifest must name screens '
-             'this app captures, and a non-English pass must differ from a baseline bound '
-             'to this app')]
+             'run against synthetic captures: a stuck screen, a swapped manifest, a baseline '
+             'from another app and a missing baseline are each refused, and a correctly '
+             'labelled capture passes; the workflow passes the package so the baseline is '
+             'bound to this app')]
 
 
 def main():

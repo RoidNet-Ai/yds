@@ -60,7 +60,10 @@ jobs:
         if: always()
         env:
           LANG_CODE: ${{ github.event.inputs.lang || 'en' }}
-        run: bash tool/verify_shots.sh /tmp/shots "$LANG_CODE" tool/shot_baseline_en.txt
+        run: |
+          PKG=$(grep -oE 'applicationId[[:space:]]+"[^"]+"' android/app/build.gradle | head -1 | sed -E 's/.*"([^"]+)"/\1/')
+          echo "package $PKG"
+          bash tool/verify_shots.sh /tmp/shots "$LANG_CODE" tool/shot_baseline_en.txt "$PKG"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
