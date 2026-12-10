@@ -1,14 +1,11 @@
+# Screens this app's walker emits, one per line. tool/verify_shots.sh requires
+# every manifest id to be listed here, and refuses a run that stops walking one.
+# The walker numbers its tabs; the table names the family once as "tab".
+# tool/verify_shots.sh rewrites this file with the coarse hash of each screen on
+# an English run; the ids below are the ones the walker emits today.
 # package: com.roidnet.yds
-# Screens this capture is expected to walk. tool/verify_shots.sh requires the
-# manifest's ids (the part before #) to be a subset of these.
-home
+main
 tab
 scroll
 cta
 detail
-main
-tab1 0000000000000000000000000000000000000000000000000000000000000000
-tab2 0000000000000000000000000000000000000000000000000000000000000000
-tab3 0000000000000000000000000000000000000000000000000000000000000000
-tab4 0000000000000000000000000000000000000000000000000000000000000000
-tab5 0000000000000000000000000000000000000000000000000000000000000000

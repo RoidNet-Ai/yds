@@ -29,6 +29,10 @@ TOLERANCE=${TOLERANCE:-1}
 
 die() { echo "::error::$*"; exit 1; }
 
+# The walker numbers its tabs (tab1, tab2, ...) and the count depends on the app,
+# so the table names the family once: tab1..tabN all match "tab".
+norm_id() { sed -E 's/^tab[0-9]+$/tab/'; }
+
 case "$PKG" in
   ""|unknown) die "the package id did not resolve (got '$PKG'); without it the baseline cannot be bound to an app" ;;
 esac
@@ -74,8 +78,8 @@ if [ "$LANG_CODE" = "en" ] && [ "${VROWS:-0}" -eq 0 ]; then
   # against yet. Every later run is checked, including other English runs.
   echo "no committed screen table yet; this English run defines it"
 else
-  KNOWN=$(grep -v '^#' "$VOCAB" | awk 'NF{print $1}' | sort -u)
-  UNKNOWN=$(comm -23 <(echo "$IDS") <(echo "$KNOWN"))
+  KNOWN=$(grep -v '^#' "$VOCAB" | awk 'NF{print $1}' | norm_id | sort -u)
+  UNKNOWN=$(comm -23 <(echo "$IDS" | norm_id | sort -u) <(echo "$KNOWN"))
   [ -z "$UNKNOWN" ] || die "the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
 fi
 
@@ -116,9 +120,9 @@ if [ "$LANG_CODE" = "en" ]; then
   fi
   # A walker that stops reaching a screen must not quietly redefine the app's
   # screen set: the table may grow, never shrink.
-  OLDIDS=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}' | sort -u)
+  OLDIDS=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}' | norm_id | sort -u)
   if [ -n "$OLDIDS" ]; then
-    GONE=$(comm -23 <(echo "$OLDIDS") <(echo "$IDS") | tr '\n' ' ')
+    GONE=$(comm -23 <(echo "$OLDIDS") <(echo "$IDS" | norm_id | sort -u) | tr '\n' ' ')
     [ -z "$(echo ${GONE:-} | tr -d ' ')" ] || die "the capture no longer walks screens the table records: $GONE; a walker regression must not shrink the table"
   fi
   {

@@ -346,7 +346,9 @@ def _g10_behaviour(app):
     if not os.path.exists(vs):
         return ['tool/verify_shots.sh is missing, so its behaviour cannot be probed']
     problems = []
-    IDS = ['home', 'tab', 'scroll', 'cta', 'detail', 'main']
+    IDS = ['main', 'tab1', 'tab2', 'scroll', 'cta', 'detail']
+    # The table names the tab family once; the walker numbers its tabs.
+    TABLE = ['main', 'tab', 'scroll', 'cta', 'detail']
 
     def sha(data):
         return hashlib.sha256(data).hexdigest()
@@ -389,7 +391,7 @@ def _g10_behaviour(app):
         with open(vocab, 'w') as fh:
             fh.write('# package: com.example.probe\n')
             if write_table:
-                for sid in IDS:
+                for sid in TABLE:
                     fh.write('%s %s\n' % (sid, sha(('en-frame-' + sid).encode())))
                 if extra_table_id:
                     fh.write('%s %s\n' % (extra_table_id, sha(b'en-frame-extra')))
@@ -433,7 +435,11 @@ def _g10_behaviour(app):
         cases.append(('a translated manifest whose ids are swapped (known gap)',
                       run(root, shots, base, vocab), 0))
 
-        root, shots, base, vocab = case('dup', labels=['home', 'home'] + IDS[2:])
+        root, shots, base, vocab = case('unknown', labels=['home'] + IDS[1:])
+        cases.append(('a manifest naming a screen the table does not list',
+                      run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('dup', labels=['main', 'main'] + IDS[2:])
         cases.append(('a translated capture stuck on one screen',
                       run(root, shots, base, vocab), 1))
 
@@ -543,6 +549,7 @@ def check_g10_capture(app):
              'the guard cannot bootstrap the first English run, which defines the table'),
             ('English frames whose id does not match the committed screen table',
              'the guard does not check an English manifest against the committed screen table'),
+            ('tab[0-9]+', 'the guard does not treat tab1..tabN as the tab family the table names'),
             ('screen ids appear more than once',
              'the guard does not refuse a manifest that names the same screen twice'),
             ('must not shrink the table',
@@ -582,7 +589,8 @@ def check_g10_capture(app):
              'screen, a missing frame, another app\'s baseline and a missing baseline are '
              'refused; thirty device screens outside the manifest do not change the verdict; '
              'an English run defines the id table and the next English run is refused when two '
-             'ids are swapped. A translated swap is not caught, and the guard says so. An '
+             'ids are swapped, and a manifest naming a screen the table lacks is refused. A '
+             'translated swap is not caught, and the guard says so. An '
              'English capture that stopped walking a recorded screen is refused rather than '
              'shrinking the table. The '
              'workflow\'s own package command resolves to this app\'s id, not to "unknown"')]
