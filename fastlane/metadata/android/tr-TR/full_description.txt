@@ -6,7 +6,7 @@ YDS ve YÖKDİL'e kelime ve gramerle hazırlan.
 - Öğrenilen ve tekrar edilecek kelimeler, istatistik
 - İnternet olmadan çalışır
 
-Ücretsiz: günde 25 alıştırma cevabı ve günde 1 tam deneme, reklamlarla. Pro: sınırsız alıştırma ve deneme, tüm reklamlar kaldırılır.
+Ücretsiz: her bankanın %35'i (en fazla 100 soru), günde 25 alıştırma cevabı ve günde 1 tam deneme, reklamlarla. Pro: sınırsız alıştırma ve deneme, tüm reklamlar kaldırılır.
 
 Uygulamada reklamlar bulunur (Google AdMob); reklamlar cihazınızın reklam kimliğini kullanabilir. Herhangi bir satın alma tüm reklamları kaldırır.
 
