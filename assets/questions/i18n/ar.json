@@ -1,4 +1,80 @@
 {
+  "g008": {
+    "term": "be used to + V-ing",
+    "gloss": "معتاد على؛ to حرف جرّ يليه فعل بـ ing"
+  },
+  "g011": {
+    "term": "apologise for + V-ing",
+    "gloss": "يعتذر عن؛ الحرف الثابت for"
+  },
+  "g012": {
+    "term": "depend on",
+    "gloss": "يعتمد على؛ الحرف الثابت on"
+  },
+  "g014": {
+    "term": "guilty of",
+    "gloss": "مذنب بـ؛ الحرف الثابت of"
+  },
+  "g016": {
+    "term": "famous for",
+    "gloss": "مشهور بـ؛ الحرف الثابت for"
+  },
+  "g017": {
+    "term": "insist on + V-ing",
+    "gloss": "يُصرّ على؛ الحرف الثابت on"
+  },
+  "g018": {
+    "term": "on time",
+    "gloss": "في الموعد تمامًا؛ يقابلها تعبير آخر يعني قبل الفوات"
+  },
+  "g019": {
+    "term": "accuse somebody of",
+    "gloss": "يتّهم شخصًا بـ؛ الحرف الثابت of"
+  },
+  "g020": {
+    "term": "on the coast",
+    "gloss": "على الساحل؛ الحرف الثابت on"
+  },
+  "g021": {
+    "term": "Although + clause",
+    "gloss": "رغم أنّ؛ يليها جملة كاملة"
+  },
+  "g022": {
+    "term": "Despite + noun phrase",
+    "gloss": "رغم؛ يليها اسم أو عبارة اسمية"
+  },
+  "g023": {
+    "term": "so that + can/could",
+    "gloss": "كي، لغرض؛ يليها can أو could"
+  },
+  "g024": {
+    "term": "unless",
+    "gloss": "إلّا إذا؛ شرط نفي بمعنى الاستثناء"
+  },
+  "g026": {
+    "term": "so + adjective + that",
+    "gloss": "إلى حدّ أنّ؛ so مع الصفة"
+  },
+  "g028": {
+    "term": "neither ... nor",
+    "gloss": "لا هذا ولا ذاك؛ رابطان متلازمان"
+  },
+  "g032": {
+    "term": "the + comparative ..., the + comparative",
+    "gloss": "كلّما زاد الأول زاد الثاني"
+  },
+  "g034": {
+    "term": "It's high time + past simple",
+    "gloss": "قد آن الأوان؛ يتبعها ماضٍ صوري"
+  },
+  "g035": {
+    "term": "make + object + bare infinitive",
+    "gloss": "يجعل أحدًا يفعل؛ الفعل مجرّد بلا حرف جرّ"
+  },
+  "g036": {
+    "term": "have + object + V3",
+    "gloss": "يُنجز عملًا بوسيط؛ ثم المفعول ثم التصريف الثالث"
+  },
   "v001": {
     "term": "enhance",
     "gloss": "يُعزِّز، يُحسِّن"
