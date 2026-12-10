@@ -41,15 +41,30 @@ class BankUnlocks {
 
   /// Grants up to [n] unlocks for today, capped at [cap] (the bank's paid
   /// questions); returns the number actually granted.
+  /// Videos one bank may reward in one day. The page promises +10 questions
+  /// per video per bank per day; without a ceiling a user could watch their way
+  /// through a whole small bank and never need Pro.
+  static const int kAdGrantsPerBankPerDay = 3;
+
+  static String _videoKey(String bankId) => 'grants_$bankId';
+
+  /// Grants up to [n] unlocks for today. [cap] is the number of paid questions
+  /// in the bank; one of them always stays locked, so the bank is never fully
+  /// open without Pro, and at most [kAdGrantsPerBankPerDay] videos count in one
+  /// bank in one day.
   static Future<int> grant(String bankId, int n, int cap) async {
     final prefs = await SharedPreferences.getInstance();
-    final cur = prefs.getString(_dayKey) == _today()
-        ? (prefs.getInt(_key(bankId)) ?? 0)
-        : 0;
-    final add = n.clamp(0, cap - cur);
+    final fresh = prefs.getString(_dayKey) == _today();
+    final cur = fresh ? (prefs.getInt(_key(bankId)) ?? 0) : 0;
+    final videos = fresh ? (prefs.getInt(_videoKey(bankId)) ?? 0) : 0;
+    if (videos >= kAdGrantsPerBankPerDay) return 0;
+    final limit = cap > 1 ? cap - 1 : 0;
+    final room = limit - cur;
+    final add = room <= 0 ? 0 : n.clamp(0, room);
     if (add > 0) {
       await prefs.setString(_dayKey, _today());
       await prefs.setInt(_key(bankId), cur + add);
+      await prefs.setInt(_videoKey(bankId), videos + 1);
     }
     return add;
   }
