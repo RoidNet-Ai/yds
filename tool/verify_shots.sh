@@ -82,8 +82,17 @@ refuse_fixture_hashes "$BASELINE"
 
 [ -d "$DIR" ] || die "no capture directory at $DIR"
 
-MANIFEST=$(find "$DIR" -name 'manifest.txt' -not -path '*/live/*' | sort | head -1)
-[ -n "$MANIFEST" ] || die "no manifest.txt in the capture; the walker must record which screen each shot is"
+MANIFESTS=$(find "$DIR" -name 'manifest.txt' -not -path '*/live/*' | sort)
+[ -n "$MANIFESTS" ] || die "no manifest.txt in the capture; the walker must record which screen each shot is"
+
+# Every manifest the run produced is checked. A run that captures both a phone and
+# a pad writes one per device, and taking only the first left the other set
+# unverified: its completeness, its distinctness and its language switch were never
+# looked at. Each set is checked in its own subshell, so one failing set cannot hide
+# the result for the others.
+BASE_ONCE=$(mktemp)
+
+verify_manifest() {
 
 # A screen this device's layout cannot honestly produce is recorded in the
 # manifest as not applicable, with the reason, rather than left out silently.
@@ -203,6 +212,11 @@ if [ "$LANG_CODE" = "en" ]; then
     OPT_NEW=0
     while read -r f id; do
       [ -n "${id:-}" ] || continue
+      # A screen the manifest marks not applicable has no frame and no hash, so it
+      # cannot be a screen this run failed to record. Its line reads "- <id>#0
+      # not-applicable:<why>" and is skipped here, as it already is when the frames
+      # are collected.
+      case "$f" in -) continue ;; esac
       base=${id%%#*}
       want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
       if [ -z "$want" ]; then
@@ -241,6 +255,10 @@ if [ "$LANG_CODE" = "en" ]; then
     for na in $NA_IDS; do GONE=$(echo ${GONE:-} | tr ' ' '\n' | grep -vx "$na" | tr '\n' ' '); done
     [ -z "$(echo ${GONE:-} | tr -d ' ')" ] || die "the capture no longer walks required screens the table records: $GONE; a walker regression must not shrink the table"
   fi
+  if [ -s "$BASE_ONCE" ]; then
+    echo "the first capture set already wrote $BASELINE and $VOCAB; leaving them alone"
+  else
+  : > "$BASE_ONCE"
   {
     echo "# Coarse 16x16 hashes of the English capture frames."
     echo "# package: $PKG"
@@ -260,7 +278,8 @@ if [ "$LANG_CODE" = "en" ]; then
     done < "$MANIFEST" | sort -u
   } > "$VOCAB"
   echo "wrote $BASELINE ($(grep -vc '^#' "$BASELINE") hashes) and $VOCAB"
-  exit 0
+  fi
+  return 0
 fi
 
 [ -f "$BASELINE" ] || die "no English baseline at $BASELINE; run an English capture and commit the file it writes before trusting a non-English pass"
@@ -282,3 +301,15 @@ DUP=$(awk '$1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | sort | 
 echo "screen ids named more than once: $DUP"
 [ "$DUP" -eq 0 ] || die "$DUP screen ids appear more than once in the manifest; each frame must name a different screen"
 echo "note: a translated frame swapped between two ids is not caught here; catching that needs a per-language table"
+
+}
+
+FAILED=0
+SETS=0
+for MANIFEST in $MANIFESTS; do
+  SETS=$((SETS + 1))
+  echo "== capture set $MANIFEST"
+  ( verify_manifest ) || FAILED=$((FAILED + 1))
+done
+[ "$FAILED" -eq 0 ] || die "$FAILED of $SETS capture sets failed verification"
+echo "all $SETS capture sets verified"
