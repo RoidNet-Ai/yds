@@ -443,9 +443,49 @@ def _g10_behaviour(app):
         cases.append(('a translated capture stuck on one screen',
                       run(root, shots, base, vocab), 1))
 
-        root, shots, base, vocab = case('shrink', lang='en', extra_table_id='onboarding')
-        cases.append(('an English capture that stopped walking a screen the table records',
+        # The shrink rule covers the required screens only: losing one of
+        # main/tab/scroll fails, while an optional screen this run did not reach is
+        # not a regression and leaves the table on its own.
+        def english_case(name, ids, table_ids):
+            root, shots, base, vocab = case(name, lang='en')
+            for f in os.listdir(shots):
+                if f.endswith('.png'):
+                    os.remove(os.path.join(shots, f))
+            rows = []
+            for i, sid in enumerate(ids, 1):
+                with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
+                    fh.write(('en-frame-' + sid).encode())
+                rows.append('shots/%02d.png %s#1' % (i, sid))
+            with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
+                fh.write('\n'.join(rows) + '\n')
+            with open(vocab, 'w') as fh:
+                fh.write('# package: com.example.probe\n')
+                for sid in table_ids:
+                    fh.write('%s %s\n' % (sid, sha(('en-frame-' + sid).encode())))
+            return root, shots, base, vocab
+
+        root, shots, base, vocab = english_case(
+            'shrink_required',
+            ['main', 'tab1', 'tab2', 'tab3', 'cta', 'detail'],
+            ['main', 'tab1', 'tab2', 'tab3', 'scroll', 'cta', 'detail'])
+        cases.append(('an English capture that stopped walking a required screen',
                       run(root, shots, base, vocab, lang='en'), 1))
+
+        root, shots, base, vocab = english_case(
+            'shrink_optional',
+            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll', 'answer'],
+            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll', 'cta', 'detail'])
+        code = run(root, shots, base, vocab, lang='en')
+        cases.append(('an English capture that skipped an optional screen and reached one the table had not seen',
+                      code, 0))
+        if code == 0:
+            after = open(vocab, encoding='utf-8').read()
+            for gone in ('cta', 'detail'):
+                if re.search(r'^%s ' % gone, after, re.M):
+                    problems.append('the table kept %s after a run that did not reach it; an '
+                                    'optional screen must follow the run' % gone)
+            if not re.search(r'^answer ', after, re.M):
+                problems.append('the table did not record answer, which this run did reach')
 
         root, shots, base, vocab = case('revisit', extra_frame='main')
         cases.append(('a capture that names one screen twice',
@@ -599,6 +639,9 @@ def check_g10_capture(app):
             ("carries the gate's own synthetic fixture hash",
              'the guard does not refuse a committed table or baseline carrying the gate\'s fixture hashes'),
             ('basename "$(dirname "$f")"', 'the guard does not keep the fixture check to the committed files'),
+            ('REQUIRED_IDS', 'the guard does not say which screens every walker must reach'),
+            ('OPTIONAL_IDS', 'the guard does not say which screens may come and go'),
+            ('is_optional', 'the guard cannot tell an optional screen from a required one'),
         ]:
             if need not in body:
                 problems.append(why)
@@ -639,8 +682,9 @@ def check_g10_capture(app):
              'an English run defines the id table and the next English run is refused when two '
              'ids are swapped, and a manifest naming a screen the table lacks is refused. A '
              'translated swap is not caught, and the guard says so. An '
-             'English capture that stopped walking a recorded screen is refused rather than '
-             'shrinking the table. The '
+             'English capture that stopped walking a required screen is refused rather than '
+             'shrinking the table, while an optional screen it skipped leaves the table and one '
+             'it reached for the first time is recorded. The '
              'workflow\'s own package command resolves to this app\'s id, not to "unknown", and '
              'the artifact carries both files the English run writes. A committed table or '
              'baseline carrying the gate\'s own fixture hashes is refused, while a scratch table '

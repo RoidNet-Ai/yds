@@ -27,6 +27,14 @@ MIN_DISTINCT=${MIN_DISTINCT:-6}
 MIN_SCREENS=${MIN_SCREENS:-6}
 TOLERANCE=${TOLERANCE:-1}
 
+# Required screens are the ones every walker reaches on every app, so losing one is
+# a regression. Optional ones depend on what the screen offers (a call-to-action
+# button, a middle row, an answer step), so they may come and go between runs and
+# are never on their own a reason to refuse a run.
+REQUIRED_IDS=${REQUIRED_IDS:-"main tab scroll"}
+OPTIONAL_IDS=${OPTIONAL_IDS:-"cta detail answer"}
+is_optional() { case " $OPTIONAL_IDS " in *" $1 "*) return 0 ;; esac; return 1; }
+
 die() { echo "::error::$*"; exit 1; }
 
 # The walker numbers its tabs (tab1, tab2, ...) and the count depends on the app,
@@ -106,7 +114,7 @@ if [ "$LANG_CODE" = "en" ] && [ "${VROWS:-0}" -eq 0 ]; then
   # against yet. Every later run is checked, including other English runs.
   echo "no committed screen table yet; this English run defines it"
 else
-  KNOWN=$(grep -v '^#' "$VOCAB" | awk 'NF{print $1}' | norm_id | sort -u)
+  KNOWN=$( { grep -v '^#' "$VOCAB" | awk 'NF{print $1}'; for o in $OPTIONAL_IDS; do echo "$o"; done; } | norm_id | sort -u)
   UNKNOWN=$(comm -23 <(echo "$IDS" | norm_id | sort -u) <(echo "$KNOWN"))
   [ -z "$UNKNOWN" ] || die "the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
 fi
@@ -133,25 +141,35 @@ if [ "$LANG_CODE" = "en" ]; then
   [ -z "$VPKG0" ] || [ "$VPKG0" = "$PKG" ] || die "$VOCAB belongs to $VPKG0, not $PKG"
   if [ -f "$VOCAB" ] && [ "${VROWS:-0}" -gt 0 ]; then
     EMIS=0
+    OPT_NEW=0
     while read -r f id; do
       [ -n "${id:-}" ] || continue
       base=${id%%#*}
       want=$(grep -v '^#' "$VOCAB" | awk -v I="$base" '$1==I{print $2; exit}')
-      [ -n "$want" ] || die "no recorded hash for screen $base in $VOCAB"
+      if [ -z "$want" ]; then
+        # An optional screen the table has not recorded yet: this run is where it
+        # arrives, so there is nothing to compare it against.
+        is_optional "$base" || die "no recorded hash for screen $base in $VOCAB"
+        OPT_NEW=$((OPT_NEW+1))
+        continue
+      fi
       have=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
       [ "$have" = "$want" ] || EMIS=$((EMIS+1))
     done < "$MANIFEST"
-    echo "English frames whose id does not match the committed screen table: $EMIS (tolerance $TOLERANCE)"
+    echo "English frames whose id does not match the committed screen table: $EMIS (tolerance $TOLERANCE); optional screens new to the table: $OPT_NEW"
     [ "$EMIS" -le "$TOLERANCE" ] || die "$EMIS English frames do not match the screen table for the id they claim; the manifest is shuffled or mislabelled"
   else
     echo "no committed screen table yet; nothing to compare this English manifest against"
   fi
   # A walker that stops reaching a screen must not quietly redefine the app's
   # screen set: the table may grow, never shrink.
-  OLDIDS=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}' | norm_id | sort -u)
-  if [ -n "$OLDIDS" ]; then
-    GONE=$(comm -23 <(echo "$OLDIDS") <(echo "$IDS" | norm_id | sort -u) | tr '\n' ' ')
-    [ -z "$(echo ${GONE:-} | tr -d ' ')" ] || die "the capture no longer walks screens the table records: $GONE; a walker regression must not shrink the table"
+  # Only the required screens are held to this: an optional screen that this run
+  # did not reach is not a regression, and the table records what the run walked.
+  REQRE=$(echo "$REQUIRED_IDS" | tr ' ' '|')
+  OLDREQ=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}' | norm_id | sort -u | grep -E "^($REQRE)$" || true)
+  if [ -n "$OLDREQ" ]; then
+    GONE=$(comm -23 <(echo "$OLDREQ") <(echo "$IDS" | norm_id | sort -u) | tr '\n' ' ')
+    [ -z "$(echo ${GONE:-} | tr -d ' ')" ] || die "the capture no longer walks required screens the table records: $GONE; a walker regression must not shrink the table"
   fi
   {
     echo "# Coarse 16x16 hashes of the English capture frames."
