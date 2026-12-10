@@ -6,8 +6,11 @@
 # What it refuses to pass:
 #   - fewer than MIN_SHOTS png files                     (a silent no-op run)
 #   - fewer than MIN_DISTINCT different images           (a stuck screen)
-#     Five is the number of distinct screens a store set ships per device on
-#     the tightest layout; six was one language's layout leaking into the floor.
+#     Five is the floor, not the target: it is the smallest honest set, the count a
+#     layout with five screens really produces. The house standard is HOUSE_TARGET
+#     phone screenshots per locale, and a set under it is reported as short below
+#     without being refused, because a layout that only has five screens is not a
+#     stuck walker.
 #   - no manifest, or fewer than MIN_SCREENS screen ids  (a walker that never moved)
 #   - a screen id that this app does not capture         (an invented id)
 #   - a frame whose coarse hash is not the hash recorded for the id it claims
@@ -27,6 +30,8 @@ VOCAB=${SCREENS_FILE:-tool/shots_screens.txt}
 MIN_SHOTS=${MIN_SHOTS:-5}
 MIN_DISTINCT=${MIN_DISTINCT:-5}
 MIN_SCREENS=${MIN_SCREENS:-5}
+# The house standard, reported and never enforced as a floor.
+HOUSE_TARGET=${HOUSE_TARGET:-8}
 TOLERANCE=${TOLERANCE:-1}
 
 # Required screens are the ones every walker reaches on every app, so losing one is
@@ -101,6 +106,9 @@ echo "captured $N screenshots in $DIR, from the manifest"
 DISTINCT=$(for f in "${FILES[@]}"; do shasum -a 256 "$f" | cut -d' ' -f1; done | sort -u | wc -l | tr -d ' ')
 echo "distinct images: $DISTINCT of $N"
 [ "$DISTINCT" -ge "$MIN_DISTINCT" ] || die "only $DISTINCT distinct images; the walker is stuck on one screen"
+if [ "$DISTINCT" -lt "$HOUSE_TARGET" ]; then
+  echo "short of target: $DISTINCT distinct screens; the house standard is $HOUSE_TARGET phone screenshots per locale, so this set is $((HOUSE_TARGET - DISTINCT)) short. The floor is $MIN_DISTINCT, so it passes; a pass that stopped early when the app has more screens is still short."
+fi
 
 IDS=$(awk '$1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u)
 COUNT=$(echo "$IDS" | grep -c . || true)

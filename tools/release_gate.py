@@ -404,6 +404,14 @@ def _g10_behaviour(app):
         return subprocess.run(['bash', vs, shots, lang, base, pkg], cwd=root, env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT).returncode
 
+    def run_out(root, shots, base, vocab, pkg='com.example.probe', lang='ar'):
+        env = dict(os.environ)
+        env['SCREENS_FILE'] = vocab
+        env['PATH'] = bin_dir + os.pathsep + env.get('PATH', '')
+        p = subprocess.run(['bash', vs, shots, lang, base, pkg], cwd=root, env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        return p.returncode, p.stdout.decode('utf-8', 'replace')
+
     work = tempfile.mkdtemp(prefix='g10-')
     try:
         bin_dir = os.path.join(work, 'bin')
@@ -594,8 +602,14 @@ def _g10_behaviour(app):
         root, shots, base, vocab = distinct_case(
             'five_distinct', [b'f1', b'f2', b'f3', b'f4', b'f5'],
             ['main', 'tab1', 'tab2', 'tab3', 'scroll'])
+        code, out = run_out(root, shots, base, vocab)
         cases.append(('a capture with exactly five distinct screens and five distinct images',
-                      run(root, shots, base, vocab), 0))
+                      code, 0))
+        # Five is the floor, not the target: the set passes and still says how far
+        # it is from the house standard of eight.
+        if code == 0 and 'house standard is 8' not in out:
+            problems.append('a five-screen set passed without saying it is short of the house '
+                            'standard of eight, so the target would quietly become the floor')
 
         root, shots, base, vocab = distinct_case(
             'four_distinct', [b'f1', b'f2', b'f3', b'f4', b'f4', b'f4'])
@@ -697,6 +711,8 @@ def check_g10_capture(app):
             ('is_optional', 'the guard cannot tell an optional screen from a required one'),
             ('MIN_DISTINCT:-5', 'the distinctness floor is not the five a store set ships'),
             ('MIN_SCREENS:-5', 'the screen floor is not the five a store set ships'),
+            ('HOUSE_TARGET:-8', 'the guard does not carry the house standard of eight'),
+            ('short of target', 'the guard does not report a set that is short of the house standard'),
             ('records the family as', 'the guard does not look a grown tab up through its family'),
         ]:
             if need not in body:
