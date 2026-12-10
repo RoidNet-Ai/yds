@@ -337,10 +337,45 @@ void main() {
     await t.tapAt(home);
     await pumpFor(t, 2000);
     final sc = find.byType(Scrollable);
-    if (sc.evaluate().isNotEmpty && n < 9) {
+    var extent = 0.0;
+    var before = 0.0;
+    if (sc.evaluate().isNotEmpty) {
+      try {
+        final st = t.state<ScrollableState>(sc.first);
+        extent = st.position.maxScrollExtent;
+        before = st.position.pixels;
+      } catch (_) {
+        extent = -1;
+      }
+    }
+    debugPrint('SCROLL extent=$extent before=$before');
+    if (extent == 0) {
+      // The content genuinely fits on this device. That is the only honest
+      // reason to have no scroll screen, and it is recorded rather than left
+      // to look like a walker that stopped walking.
+      debugPrint('NA scroll: no scroll extent on this device');
+      File('$dirPath/manifest.txt')
+          .writeAsStringSync('- scroll#0 not-applicable:no-scroll-extent\n', mode: FileMode.append);
+    } else if (extent < 0) {
+      throw StateError('the capture could not read the scroll position on this device, so it '
+          'cannot say whether this screen scrolls');
+    } else if (n < 9) {
       await t.drag(sc.first, const Offset(0, -420));
       await pumpFor(t, 1500);
-      await shotScreen('scroll');
+      var after = before;
+      try {
+        after = t.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+      } catch (_) {}
+      debugPrint('SCROLL extent=$extent before=$before after=$after');
+      if (after == before) {
+        throw StateError('the scroll drag did not move the scrollable: extent=$extent '
+            'before=$before after=$after; the walker never scrolled, so this is a walker '
+            'defect and not a screen this device cannot produce');
+      }
+      if (!await shotScreen('scroll')) {
+        throw StateError('the scrollable moved from $before to $after but the frame is '
+            'identical to one already taken; a pinned header or a stuck scrollable');
+      }
     }
     if (n < 9) {
       final cta = ctaButton(t);

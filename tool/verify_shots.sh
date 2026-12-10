@@ -85,6 +85,23 @@ refuse_fixture_hashes "$BASELINE"
 MANIFEST=$(find "$DIR" -name 'manifest.txt' -not -path '*/live/*' | sort | head -1)
 [ -n "$MANIFEST" ] || die "no manifest.txt in the capture; the walker must record which screen each shot is"
 
+# A screen this device's layout cannot honestly produce is recorded in the
+# manifest as not applicable, with the reason, rather than left out silently.
+# Only reasons this guard knows are accepted, a screen cannot be both
+# photographed and marked not applicable, and a required screen that is missing
+# has to carry one of these lines or the capture is incomplete.
+NA_REASONS="no-scroll-extent"
+NA_IDS=$(awk '$1=="-" {print $2}' "$MANIFEST" | cut -d'#' -f1 | grep . | sort -u)
+if awk '$1=="-"' "$MANIFEST" | grep -qv ' not-applicable:'; then
+  die "a manifest line marks a screen not applicable without a reason; it must read: - <id>#0 not-applicable:<why>"
+fi
+for r in $(awk '$1=="-" {print $3}' "$MANIFEST" | sed 's/^not-applicable://' | grep . | sort -u); do
+  case " $NA_REASONS " in *" $r "*) ;; *) die "a screen is marked not applicable for a reason this guard does not know: $r" ;; esac
+done
+if [ -n "$NA_IDS" ]; then
+  echo "not applicable on this device: $(echo "$NA_IDS" | tr '\n' ' ')"
+fi
+
 # Only the frames the manifest names are screenshots of the app. Anything else in
 # the capture directory, such as a live device preview written by a background
 # simctl loop, is not, and must not reach the counts below.
@@ -92,6 +109,7 @@ FILES=()
 MISSING=0
 while read -r p id; do
   [ -n "${p:-}" ] || continue
+  case "$p" in -) continue ;; esac
   case "$p" in live/*|*/live/*) continue ;; esac
   if [ -f "$p" ]; then FILES+=("$p")
   elif [ -f "$DIR/$p" ]; then FILES+=("$DIR/$p")
@@ -110,10 +128,23 @@ if [ "$DISTINCT" -lt "$HOUSE_TARGET" ]; then
   echo "short of target: $DISTINCT distinct screens; the house standard is $HOUSE_TARGET phone screenshots per locale, so this set is $((HOUSE_TARGET - DISTINCT)) short. The floor is $MIN_DISTINCT, so it passes; a pass that stopped early when the app has more screens is still short."
 fi
 
-IDS=$(awk '$1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u)
+IDS=$(awk '$1 != "-" && $1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | cut -d'#' -f1 | sort -u)
 COUNT=$(echo "$IDS" | grep -c . || true)
 echo "distinct screens in the manifest: $COUNT"
 [ "$COUNT" -ge "$MIN_SCREENS" ] || die "the walker recorded $COUNT distinct screens; at least $MIN_SCREENS are required"
+
+for want in $REQUIRED_IDS; do
+  echo "$IDS" | norm_id | grep -qx "$want" && continue
+  echo "$NA_IDS" | grep -qx "$want" && continue
+  die "the capture never reached the required screen $want and did not record why it could not"
+done
+# A screen recorded as not applicable was not photographed, so it must not also
+# appear among the frames.
+for na in $NA_IDS; do
+  if echo "$IDS" | norm_id | grep -qx "$na"; then
+    die "$na is both photographed and marked not applicable; the manifest contradicts itself"
+  fi
+done
 
 [ -f "$VOCAB" ] || die "no $VOCAB; the screens this app captures must be listed"
 # A table row is a screen id plus the hash that screen produced, so a file of ids
@@ -207,6 +238,7 @@ if [ "$LANG_CODE" = "en" ]; then
   OLDREQ=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}' | norm_id | sort -u | grep -E "^($REQRE)$" || true)
   if [ -n "$OLDREQ" ]; then
     GONE=$(comm -23 <(echo "$OLDREQ") <(echo "$IDS" | norm_id | sort -u) | tr '\n' ' ')
+    for na in $NA_IDS; do GONE=$(echo ${GONE:-} | tr ' ' '\n' | grep -vx "$na" | tr '\n' ' '); done
     [ -z "$(echo ${GONE:-} | tr -d ' ')" ] || die "the capture no longer walks required screens the table records: $GONE; a walker regression must not shrink the table"
   fi
   {
