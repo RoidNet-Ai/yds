@@ -39,6 +39,8 @@ dev_dependencies:
       path: tool/qa_guards
   flutter_test:
     sdk: flutter
+  # The capture-rule gate hashes the shared script with it.
+  crypto: ^3.0.8
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
 

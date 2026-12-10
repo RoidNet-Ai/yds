@@ -49,11 +49,24 @@ jobs:
               xcrun simctl boot "$UDID" || true
               sleep 40
             fi
-            perl -e 'alarm 2400; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} --dart-define=SHOT_LANG=${LANG_CODE} || {
-              echo "::warning::capture failed for $kind; retrying once"
+            SHOTS=/tmp/shots/${kind}_${LANG_CODE}
+            # The capture rule is one script, shared by every repo and pinned by
+            # its sha256 in test/capture_rule_test.dart. Do not inline a copy here.
+            . scripts/capture_done.sh
+            attempt=0
+            while [ "$attempt" -lt 2 ]; do
+              attempt=$((attempt + 1))
+              if perl -e "alarm $CAPTURE_ALARM_SECONDS; exec @ARGV" flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR="$SHOTS" --dart-define=SHOT_LANG=${LANG_CODE}; then
+                break
+              fi
+              if capture_done "$SHOTS"; then
+                echo "::warning::flutter test exited non-zero for $kind after a complete capture; keeping the set the walker wrote"
+                break
+              fi
+              echo "::warning::capture attempt $attempt of 2 failed for $kind"
               sleep 15
-              perl -e 'alarm 2400; exec @ARGV' flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR=/tmp/shots/${kind}_${LANG_CODE} --dart-define=SHOT_LANG=${LANG_CODE} || { echo "::error::capture failed for $kind on both attempts"; exit 1; }
-            }
+            done
+            if ! capture_done "$SHOTS"; then echo "::error::capture produced no complete set for $kind"; exit 1; fi
             xcrun simctl shutdown "$UDID" || true
           done
           find /tmp/shots -name '*.png' | sort
