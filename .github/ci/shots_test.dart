@@ -401,5 +401,29 @@ void main() {
         await shotScreen('detail');
       }
     }
+
+    // Leave the app on its shell, then prove the frames are on disk and exit. The
+    // walk ending on a pushed route leaves flutter_test waiting for the app, and on
+    // some apps that wait never returns: two passes finished their walk and the job
+    // still died at its limit. Every frame is written by then, so the capture ends
+    // here, and only after the manifest and the files agree.
+    for (var i = 0; i < 4 && navTargets(t).length < 2; i++) {
+      await t.binding.handlePopRoute();
+      await pumpFor(t, 800);
+    }
+    final rows = File('$dirPath/manifest.txt')
+        .readAsLinesSync()
+        .where((l) => l.trim().isNotEmpty && !l.startsWith('-'))
+        .toList();
+    final missing = rows
+        .map((l) => l.split(' ').first)
+        .where((p) => !File(p).existsSync() || File(p).lengthSync() == 0)
+        .toList();
+    if (missing.isNotEmpty || rows.length != n) {
+      throw StateError('the capture took $n frames but ${rows.length} manifest rows '
+          'name ${missing.length} missing or empty files: ${missing.join(", ")}');
+    }
+    debugPrint('FLUSH ok frames=$n');
+    exit(0);
   });
 }
