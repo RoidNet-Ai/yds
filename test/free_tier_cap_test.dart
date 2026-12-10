@@ -43,4 +43,14 @@ void main() {
     expect(await BankUnlocks.of('bank'), 0);
     expect(await BankUnlocks.grant('bank', 10, 26), 10);
   });
+
+  test('the screen knows when an ad would buy nothing', () async {
+    expect(await BankUnlocks.grantsLeft('b'), 3);
+    await BankUnlocks.grant('b', 10, 26);
+    expect(await BankUnlocks.grantsLeft('b'), 2);
+    expect(BankUnlocks.roomFor(26, 25), 0, reason: 'only the last paid one is left');
+    expect(BankUnlocks.roomFor(26, 20), 5);
+    expect(BankUnlocks.roomFor(1, 0), 0, reason: 'one paid question is never opened');
+    expect(BankUnlocks.roomFor(0, 0), 0);
+  });
 }

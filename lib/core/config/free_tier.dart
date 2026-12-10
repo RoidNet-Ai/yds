@@ -47,6 +47,24 @@ class BankUnlocks {
   static const int kAdGrantsPerBankPerDay = 3;
 
   static String _videoKey(String bankId) => 'grants_$bankId';
+  /// Videos still available today for [bankId]. The screen asks this before it
+  /// offers an ad, so no ad ever plays for zero questions.
+  static Future<int> grantsLeft(String bankId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final videos = prefs.getString(_dayKey) == _today()
+        ? (prefs.getInt(_videoKey(bankId)) ?? 0)
+        : 0;
+    final left = kAdGrantsPerBankPerDay - videos;
+    return left > 0 ? left : 0;
+  }
+
+  /// Paid questions a video can still open in a bank with [cap] paid questions
+  /// of which [unlocked] are already open today. Zero means an ad buys nothing.
+  static int roomFor(int cap, int unlocked) {
+    final limit = cap > 1 ? cap - 1 : 0;
+    final room = limit - unlocked;
+    return room > 0 ? room : 0;
+  }
 
   /// Grants up to [n] unlocks for today. [cap] is the number of paid questions
   /// in the bank; one of them always stays locked, so the bank is never fully

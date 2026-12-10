@@ -369,6 +369,7 @@ class _BankUnlockRow extends ConsumerStatefulWidget {
 
 class _BankUnlockRowState extends ConsumerState<_BankUnlockRow> {
   int _unlocked = 0;
+  int _videosLeft = BankUnlocks.kAdGrantsPerBankPerDay;
 
   @override
   void initState() {
@@ -378,7 +379,13 @@ class _BankUnlockRowState extends ConsumerState<_BankUnlockRow> {
 
   Future<void> _load() async {
     final n = await BankUnlocks.of(widget.bankId);
-    if (mounted) setState(() => _unlocked = n);
+    final v = await BankUnlocks.grantsLeft(widget.bankId);
+    if (mounted) {
+      setState(() {
+        _unlocked = n;
+        _videosLeft = v;
+      });
+    }
   }
 
   Future<void> _watch() async {
@@ -422,7 +429,11 @@ class _BankUnlockRowState extends ConsumerState<_BankUnlockRow> {
             ),
           ],
         ),
-        if (paid > 0)
+        if (paid > 0 &&
+            _videosLeft > 0 &&
+            BankUnlocks.roomFor(widget.count - freeCountFor(widget.count),
+                    _unlocked) >
+                0)
           TextButton.icon(
             onPressed: _watch,
             icon: const Icon(Icons.play_circle_outline, size: 18),
