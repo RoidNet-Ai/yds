@@ -1,12 +1,13 @@
-# Screens this app's walker emits, one per line. tool/verify_shots.sh requires
-# every manifest id to be listed here, and refuses a run that stops walking one.
-# The walker numbers its tabs; the table names the family once as "tab".
-# main, tab and scroll are the screens every walker reaches. cta, detail and
-# answer depend on what the screen offers, so they are optional: they arrive here
-# when a run reaches them and leave when it does not.
-# tool/verify_shots.sh rewrites this file with the coarse hash of each screen on
-# an English run.
+# Screens this capture walks, with the coarse hash each one produces.
+# coarse: tiff16
 # package: com.roidnet.yds
-main
-tab
-scroll
+# Written by tool/verify_shots.sh on an English run. English manifests are checked
+# against it. Translated frames are not: different text and a mirrored layout change
+# the pixels, so a comparison with this table would refuse every translated pass.
+cta e55b01442d85c66d72ec4ead886368b78d1e29d3c4e8e02cf7775206c7a48ce3
+main 1a896e30def67e7dacd1ffc5feeacccf9ad393f837b3302475afa4f0b3b2fb8f
+scroll 1f83c38aaffe19a6771afcef79e0be3f2fedcb7c43fdd90f69ff411864b191d5
+tab1 b1632cdfe5d840467a76688be7d0e77fa536f987303831dabfa6cffbfab4e233
+tab2 9c14d98338dfb4554b827a055f5655321541d9d9fd46cf51ff9b719100184976
+tab3 750e0a96138dd2506d93f64778a21c3aca1b3c12e464133fc6f8411f238badec
+tab4 588bb7f4ae48b37b36174b429eed65324a21f6b0ec8a0c89f21345671484c456
