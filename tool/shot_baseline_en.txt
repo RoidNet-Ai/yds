@@ -1,3 +1,4 @@
+# package: com.roidnet.yds
 # Coarse 16x16 hashes of the English capture frames.
 # Written by tool/verify_shots.sh on an English run and committed here so a
 # non-English pass can be checked. Empty on purpose until that run happens:

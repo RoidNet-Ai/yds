@@ -61,7 +61,8 @@ jobs:
         env:
           LANG_CODE: ${{ github.event.inputs.lang || 'en' }}
         run: |
-          PKG=$(grep -oE 'applicationId[[:space:]]+"[^"]+"' android/app/build.gradle | head -1 | sed -E 's/.*"([^"]+)"/\1/')
+          PKG=$(grep -hoE 'applicationId[[:space:]]*=?[[:space:]]*"[^"]+"' android/app/build.gradle android/app/build.gradle.kts 2>/dev/null | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ -z "$PKG" ]; then echo "::error::could not read applicationId from the app's gradle file"; exit 1; fi
           echo "package $PKG"
           bash tool/verify_shots.sh /tmp/shots "$LANG_CODE" tool/shot_baseline_en.txt "$PKG"
       - uses: actions/upload-artifact@v4

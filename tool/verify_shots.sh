@@ -29,6 +29,10 @@ TOLERANCE=${TOLERANCE:-1}
 
 die() { echo "::error::$*"; exit 1; }
 
+case "$PKG" in
+  ""|unknown) die "the package id did not resolve (got '$PKG'); without it the baseline cannot be bound to an app" ;;
+esac
+
 [ -d "$DIR" ] || die "no capture directory at $DIR"
 
 MANIFEST=$(find "$DIR" -name 'manifest.txt' -not -path '*/live/*' | sort | head -1)
@@ -62,7 +66,9 @@ echo "distinct screens in the manifest: $COUNT"
 [ "$COUNT" -ge "$MIN_SCREENS" ] || die "the walker recorded $COUNT distinct screens; at least $MIN_SCREENS are required"
 
 [ -f "$VOCAB" ] || die "no $VOCAB; the screens this app captures must be listed"
-VROWS=$(grep -v '^#' "$VOCAB" 2>/dev/null | grep -c . || true)
+# A table row is a screen id plus the hash that screen produced, so a file of ids
+# only (the placeholder) still counts as no table yet.
+VROWS=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF>=2' | grep -c . || true)
 if [ "$LANG_CODE" = "en" ] && [ "${VROWS:-0}" -eq 0 ]; then
   # The first English run defines the table, so there is nothing to check its ids
   # against yet. Every later run is checked, including other English runs.
@@ -89,9 +95,11 @@ if [ "$LANG_CODE" = "en" ]; then
   # against the table the last verified English run left behind. Translated
   # frames are never compared to it: different text and a mirrored layout change
   # the pixels by construction.
+  VPKG0=$(sed -n 's/^# package: //p' "$VOCAB" 2>/dev/null | head -1)
+  # A table with no rows is a first run. One that names another app is refused
+  # even when it is empty, so a table copied from another app cannot be reused.
+  [ -z "$VPKG0" ] || [ "$VPKG0" = "$PKG" ] || die "$VOCAB belongs to $VPKG0, not $PKG"
   if [ -f "$VOCAB" ] && [ "${VROWS:-0}" -gt 0 ]; then
-    VPKG0=$(sed -n 's/^# package: //p' "$VOCAB" | head -1)
-    [ "$VPKG0" = "$PKG" ] || die "$VOCAB belongs to $VPKG0, not $PKG"
     EMIS=0
     while read -r f id; do
       [ -n "${id:-}" ] || continue

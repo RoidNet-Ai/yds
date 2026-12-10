@@ -325,6 +325,18 @@ def check_g9_admob_id(app):
     return [('G9', True, detail)]
 
 
+def app_package_id(app):
+    """The applicationId this app declares, from whichever gradle file it uses."""
+    for name in ('build.gradle.kts', 'build.gradle'):
+        path = os.path.join(app, 'android', 'app', name)
+        if not os.path.exists(path):
+            continue
+        m = re.search(r'applicationId\s*=?\s*"([^"]+)"', read(path))
+        if m:
+            return m.group(1)
+    return ''
+
+
 def _g10_behaviour(app):
     """Run tool/verify_shots.sh on synthetic captures and require it to refuse."""
     import shutil
@@ -488,6 +500,17 @@ def check_g10_capture(app):
         problems.append('continue-on-error lets the capture pass while doing nothing')
     if '!/tmp/shots/live' not in src:
         problems.append('the shots artifact still uploads the live device screens')
+    m = re.search(r'PKG=\$\((.*)\)[ \t]*$', src, re.M)
+    if not m:
+        problems.append('the shots step has no package lookup, so the baseline is not bound to the app')
+    else:
+        got = subprocess.run(['bash', '-c', m.group(1)], cwd=app,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.decode().strip()
+        want = app_package_id(app)
+        if not got or got == 'unknown':
+            problems.append('the package lookup resolves to %r, so the guard would fall back to "unknown"' % got)
+        elif want and got != want:
+            problems.append('the package lookup resolves to %s, not %s' % (got, want))
     if 'shot_baseline_en.txt "$PKG"' not in src:
         problems.append('the shots step does not pass the package, so the baseline is not bound to the app')
 
@@ -508,6 +531,7 @@ def check_g10_capture(app):
             ('# package: ', 'the guard does not bind the baseline to its app'),
             ('belongs to', 'the guard does not fail a baseline from another app'),
             ('tolerance $TOLERANCE', 'the guard does not state its match tolerance'),
+            ('the package id did not resolve', 'the guard does not refuse an unresolved package id'),
             ('no committed screen table yet; this English run defines it',
              'the guard cannot bootstrap the first English run, which defines the table'),
             ('English frames whose id does not match the committed screen table',
@@ -549,7 +573,8 @@ def check_g10_capture(app):
              'screen, a missing frame, another app\'s baseline and a missing baseline are '
              'refused; thirty device screens outside the manifest do not change the verdict; '
              'an English run defines the id table and the next English run is refused when two '
-             'ids are swapped. A translated swap is not caught, and the guard says so')]
+             'ids are swapped. A translated swap is not caught, and the guard says so. The '
+             'workflow\'s own package command resolves to this app\'s id, not to "unknown"')]
 
 
 def main():
