@@ -1418,12 +1418,12 @@
 ,
   "g001": {
     "term": "had already started (past perfect)",
-    "gloss": "الماضي التام: حدث انتهى قبل حدث ماضٍ آخر؛ By the time + past simple"
+    "gloss": "الماضي التام: حدث انتهى قبل حدث ماضٍ آخر"
   }
 ,
   "g002": {
     "term": "has lived (present perfect with since)",
-    "gloss": "المضارع التام مع since: حالة بدأت في الماضي وتستمر حتى الآن"
+    "gloss": "المضارع التام مع since: حالة بدأت في الماضي وتستمر"
   }
 ,
   "g003": {
@@ -1438,22 +1438,22 @@
 ,
   "g005": {
     "term": "was checked (past simple passive)",
-    "gloss": "المبني للمجهول في الماضي: was/were + V3"
+    "gloss": "المبني للمجهول في الماضي: was + التصريف الثالث"
   }
 ,
   "g006": {
     "term": "had studied (third conditional)",
-    "gloss": "الشرط الثالث: if + past perfect, would have + V3 لحالة لم تتحقق"
+    "gloss": "الشرط الثالث: حالة لم تتحقق في الماضي"
   }
 ,
   "g007": {
     "term": "had (wish + past simple)",
-    "gloss": "wish + past simple للتعبير عن الأسف على وضع حاضر"
+    "gloss": "بعد wish يأتي فعل ماضٍ للتعبير عن الأسف"
   }
 ,
   "g009": {
     "term": "has been translated (present perfect passive)",
-    "gloss": "المضارع التام المبني للمجهول: has/have been + V3، مع so far"
+    "gloss": "المضارع التام المبني للمجهول: has been + التصريف الثالث"
   }
 ,
   "g010": {
@@ -1473,12 +1473,12 @@
 ,
   "g025": {
     "term": "such + (a/an) + adjective + noun",
-    "gloss": "such تسبق اسمًا موصوفًا؛ so تُستخدم مع الصفة أو الظرف وحدهما"
+    "gloss": "such تسبق اسمًا موصوفًا بصفة، لا صفة وحدها"
   }
 ,
   "g027": {
     "term": "in spite of + noun",
-    "gloss": "in spite of + اسم؛ ولا وجود لتركيب despite of"
+    "gloss": "رغم؛ يليها اسم أو عبارة اسمية"
   }
 ,
   "g029": {
@@ -1488,17 +1488,17 @@
 ,
   "g030": {
     "term": "Hardly had we reached (inversion)",
-    "gloss": "Hardly + قلب + past perfect؛ والحدث الثاني في الماضي البسيط"
+    "gloss": "Hardly في أول الجملة تقلب الفعل المساعد والفاعل"
   }
 ,
   "g031": {
     "term": "No sooner ... than",
-    "gloss": "No sooner ... than؛ ومثلها hardly/scarcely ... when"
+    "gloss": "No sooner ... than: الحدث الثاني يلي فورًا"
   }
 ,
   "g033": {
     "term": "had told (would rather + past perfect)",
-    "gloss": "would rather + past perfect للأسف على أمر في الماضي"
+    "gloss": "would rather + ماضٍ تام للأسف على أمر ماضٍ"
   }
 ,
   "g037": {
@@ -1513,12 +1513,12 @@
 ,
   "g039": {
     "term": "look forward to + V-ing",
-    "gloss": "look forward to: الـ to هنا حرف جر يليه فعل بـ ing"
+    "gloss": "look forward to: الـ to حرف جر يليه ing"
   }
 ,
   "g040": {
     "term": "advise + object + to-infinitive",
-    "gloss": "advise + مفعول + to + مصدر: ينصح شخصًا بفعل شيء"
+    "gloss": "ينصح شخصًا بفعل: advise + to + مصدر"
   }
 ,
   "v003": {
