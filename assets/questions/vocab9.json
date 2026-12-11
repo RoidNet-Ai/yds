@@ -130,7 +130,7 @@
    "id": "v310",
    "q": "The ______ of the two reports made the committee suspicious.",
    "choices": [
-    "price",
+    "difference",
     "similarity",
     "length",
     "colour"
@@ -229,7 +229,7 @@
    "q": "Her ______ voice made her the obvious choice for the lead role.",
    "choices": [
     "distinctive",
-    "tired",
+    "recognisable",
     "low",
     "ordinary"
    ],
@@ -258,7 +258,7 @@
    "choices": [
     "location",
     "colour",
-    "value",
+    "condition",
     "owner"
    ],
    "answer": 0,
@@ -494,7 +494,7 @@
    "id": "v336",
    "q": "His ______ to detail made the report full of small errors.",
    "choices": [
-    "attention",
+    "indifference",
     "inattention",
     "devotion",
     "respect"

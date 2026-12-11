@@ -102,7 +102,7 @@
    "id": "v268",
    "q": "The rebels agreed to ______ their weapons in exchange for amnesty.",
    "choices": [
-    "hide",
+    "decommission",
     "surrender",
     "sell",
     "clean"
@@ -146,7 +146,7 @@
    "choices": [
     "avoided",
     "reversed",
-    "feared",
+    "recommended",
     "implemented"
    ],
    "answer": 3,
@@ -228,7 +228,7 @@
    "id": "v277",
    "q": "The government promised to ______ the families affected by the earthquake.",
    "choices": [
-    "tax",
+    "acknowledge",
     "compensate",
     "blame",
     "forget"
@@ -313,7 +313,7 @@
    "q": "The government plans to ______ a new tax on luxury goods.",
    "choices": [
     "introduce",
-    "lower",
+    "reconsider",
     "abolish",
     "forget"
    ],
@@ -552,7 +552,7 @@
    "choices": [
     "writing",
     "burning",
-    "selling",
+    "translation",
     "deciphering"
    ],
    "answer": 3,

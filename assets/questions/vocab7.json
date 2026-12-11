@@ -201,7 +201,7 @@
    "q": "The company ______ its success to the loyalty of its customers.",
    "choices": [
     "attributes",
-    "sells",
+    "contributes",
     "denies",
     "lends"
    ],
@@ -383,7 +383,7 @@
    "q": "The company was forced to ______ the contract because of rising costs.",
    "choices": [
     "honour",
-    "copy",
+    "countersign",
     "renegotiate",
     "sign"
    ],
@@ -536,7 +536,7 @@
    "id": "v259",
    "q": "The report ______ the need for urgent reform in the health system.",
    "choices": [
-    "hides",
+    "contradicts",
     "creates",
     "underlines",
     "ignores"

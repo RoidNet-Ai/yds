@@ -1,12 +1,4 @@
 {
-  "note": "Reviewed entries for the length-cue guard. Each one states the observed rate, the chance, the row count and the reason, so a reader sees what was accepted and why. An entry whose numbers no longer match the content prints STALE in the guard's output.",
-  "banks": [
-    {
-      "bank": "vocab11",
-      "observed": 0.425,
-      "chance": 0.194,
-      "rows": 40,
-      "reason": "single-word options where the key is the longest word in the set (deployed against stole, watched, deleted) and the only available extension is a meaningless tail"
-    }
-  ]
+ "note": "Reviewed entries for the length-cue guard. Each one states the observed rate, the chance, the row count and the reason, so a reader sees what was accepted and why. An entry whose numbers no longer match the content prints STALE in the guard's output.",
+ "banks": []
 }

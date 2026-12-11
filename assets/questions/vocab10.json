@@ -172,7 +172,7 @@
    "id": "v353",
    "q": "The company ______ its annual report every March.",
    "choices": [
-    "sells",
+    "distributes",
     "hides",
     "publishes",
     "burns"
@@ -354,7 +354,7 @@
    "id": "v366",
    "q": "The ______ of the missing child united the whole village in the search.",
    "choices": [
-    "school",
+    "investigation",
     "photo",
     "birthday",
     "disappearance"
@@ -396,7 +396,7 @@
    "id": "v369",
    "q": "The company ______ its logo after fifty years.",
    "choices": [
-    "hid",
+    "reconstructed",
     "redesigned",
     "burned",
     "sold"
@@ -551,7 +551,7 @@
    "q": "His ______ of the market made him a successful investor.",
    "choices": [
     "ignorance",
-    "fear",
+    "misunderstanding",
     "hatred",
     "understanding"
    ],

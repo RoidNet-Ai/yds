@@ -215,7 +215,7 @@
    "q": "The old man was ______ to leave the house where he had lived for sixty years.",
    "choices": [
     "reluctant",
-    "first",
+    "determined",
     "eager",
     "proud"
    ],
@@ -397,7 +397,7 @@
    "q": "The ______ of the crime is still unknown; the police have no suspects.",
    "choices": [
     "witness",
-    "lawyer",
+    "investigator",
     "perpetrator",
     "victim"
    ],
@@ -426,7 +426,7 @@
    "choices": [
     "denies",
     "establishes",
-    "hides",
+    "contradicts",
     "doubts"
    ],
    "answer": 1,

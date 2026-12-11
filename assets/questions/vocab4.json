@@ -19,7 +19,7 @@
    "q": "The lawyer presented ______ evidence that her client was abroad that night.",
    "choices": [
     "false",
-    "old",
+    "incomplete",
     "shaky",
     "conclusive"
    ],
@@ -230,7 +230,7 @@
    "choices": [
     "taste",
     "cut down on",
-    "add",
+    "investigate",
     "collect"
    ],
    "answer": 1,
@@ -385,7 +385,7 @@
     "outstanding",
     "poor",
     "average",
-    "late"
+    "disappointing"
    ],
    "answer": 0,
    "explanation": "outstanding = olağanüstü, mükemmel. She did exceptionally well.",
@@ -482,7 +482,7 @@
    "choices": [
     "digital",
     "insufficient",
-    "new",
+    "contradictory",
     "convincing"
    ],
    "answer": 1,
@@ -538,7 +538,7 @@
    "choices": [
     "faint",
     "tired",
-    "low",
+    "frightening",
     "powerful"
    ],
    "answer": 3,

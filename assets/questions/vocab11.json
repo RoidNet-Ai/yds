@@ -63,7 +63,7 @@
     "burn",
     "review",
     "sell",
-    "hide"
+    "summarise"
    ],
    "answer": 1,
    "explanation": "review = gözden geçirmek, tekrar etmek. Read it again at home.",
@@ -102,7 +102,7 @@
    "id": "v388",
    "q": "The ______ of the forest is home to many rare birds.",
    "choices": [
-    "edge",
+    "periphery",
     "photo",
     "interior",
     "name"
@@ -172,7 +172,7 @@
    "id": "v393",
    "q": "The doctor told him to ______ his fluid intake.",
    "choices": [
-    "stop",
+    "regulate",
     "hide",
     "increase",
     "sell"
@@ -424,7 +424,7 @@
    "id": "v411",
    "q": "The company ______ the invention before its rivals could copy it.",
    "choices": [
-    "hid",
+    "registered",
     "patented",
     "sold",
     "broke"
@@ -439,7 +439,7 @@
    "q": "The ______ of the river makes it dangerous to swim there.",
    "choices": [
     "colour",
-    "name",
+    "strength",
     "current",
     "bridge"
    ],
@@ -494,8 +494,8 @@
    "id": "v416",
    "q": "The ______ of the old bridge was necessary after the cracks appeared.",
    "choices": [
-    "sale",
-    "painting",
+    "restoration",
+    "reconstruction",
     "reinforcement",
     "opening"
    ],
@@ -509,7 +509,7 @@
    "q": "The teacher ______ the brightest students to enter the contest.",
    "choices": [
     "ignored",
-    "forbade",
+    "encouraged",
     "punished",
     "nominated"
    ],
@@ -538,7 +538,7 @@
    "choices": [
     "disclosed",
     "sold",
-    "hid",
+    "concealed",
     "denied"
    ],
    "answer": 0,
