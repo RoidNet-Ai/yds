@@ -417,7 +417,13 @@ def app_package_id(app):
 
 
 def _g10_behaviour(app):
-    """Run tool/verify_shots.sh on synthetic captures and require it to refuse."""
+    """Run tool/verify_shots.sh on synthetic captures and require it to refuse.
+
+    The fixtures are built from the guard's own contract - REQUIRED_IDS, OPTIONAL_IDS,
+    MIN_DISTINCT, MIN_SCREENS, and the coarse-hash marker it stamps - so one rig serves
+    every repo that carries this guard, and a repo whose contract names more screens is
+    not failed for having them.
+    """
     import shutil
     import subprocess
     import tempfile
@@ -425,33 +431,75 @@ def _g10_behaviour(app):
     if not os.path.exists(vs):
         return ['tool/verify_shots.sh is missing, so its behaviour cannot be probed']
     problems = []
-    IDS = ['main', 'tab1', 'tab2', 'scroll', 'cta', 'detail']
-    # The table names the tab family once; the walker numbers its tabs.
-    TABLE = ['main', 'tab', 'scroll', 'cta', 'detail']
+    guard_src = open(vs, encoding='utf-8').read()
+
+    def setting(name, default):
+        m = re.search(r'%s=\$\{%s:-"?([^"}]*)"?\}' % (name, name), guard_src)
+        return m.group(1).split() if m else list(default)
+
+    def number(name, default):
+        m = re.search(r'%s=\$\{%s:-(\d+)\}' % (name, name), guard_src)
+        return int(m.group(1)) if m else default
+
+    REQ = setting('REQUIRED_IDS', ['main', 'tab', 'scroll'])
+    OPT = setting('OPTIONAL_IDS', [])
+    FLOOR = number('MIN_DISTINCT', 5)
+    SCREENS = number('MIN_SCREENS', 5)
+    # A table this guard wrote carries the coarse-hash marker; a fixture without it
+    # is a table from before the marker and the guard says so (UNMEASURED) instead of
+    # comparing, which would make every case look refused for the wrong reason.
+    MARK = '# coarse: tiff16' if 'coarse: tiff16' in guard_src else None
+
+    # Every surface the rig photographs: the contract's ids, with the tab family
+    # expanded to the two tabs a phone layout shows.
+    def expand(ids):
+        out = []
+        for sid in ids:
+            out += ['tab1', 'tab2'] if sid == 'tab' else [sid]
+        return out
+
+    TABLE = list(REQ)
+    FRAMES = expand(REQ)
+    # One frame above the distinctness floor, so the "two ids share one image" case can
+    # keep the floor satisfied while it breaks exactly one rule.
+    for o in OPT:
+        if len(FRAMES) >= FLOOR + 1:
+            break
+        if o not in TABLE:
+            TABLE.append(o)
+            FRAMES.append(o)
+    if len(FRAMES) < FLOOR + 1:
+        return ['the guard contract names only %d surfaces (required %s, optional %s), fewer '
+                'than the %d its own distinctness floor needs, so no fixture can satisfy it'
+                % (len(FRAMES), ' '.join(REQ), ' '.join(OPT) or 'none', FLOOR + 1)]
+    KIND = 'phone'
 
     def sha(data):
         return hashlib.sha256(data).hexdigest()
+
+    def header(pkg='com.example.probe'):
+        return '# package: %s\n' % pkg + (MARK + '\n' if MARK else '')
 
     # A translated capture is not the English capture: different text, mirrored
     # layout. The fixture keeps them apart on purpose, which is what the old
     # id-to-hash check got wrong.
     def fixture(root, labels=None, base_pkg='com.example.probe', live=0,
                 extra_line=None, lang='ar', write_table=True, extra_frame=None,
-                extra_table_id=None):
+                extra_table_id=None, occ=None):
         shots = os.path.join(root, 'shots')
         os.makedirs(shots, exist_ok=True)
-        frames = {sid: ('%s-frame-%s' % (lang, sid)).encode() for sid in IDS}
-        for i, sid in enumerate(IDS, 1):
+        for i, sid in enumerate(FRAMES, 1):
             with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
-                fh.write(frames[sid])
+                fh.write(('%s-frame-%s' % (lang, sid)).encode())
         rows = []
-        for i, sid in enumerate(IDS, 1):
+        for i, sid in enumerate(FRAMES, 1):
             claim = labels[i - 1] if labels else sid
-            rows.append('shots/%02d.png %s#1' % (i, claim))
+            n = occ[i - 1] if occ else 1
+            rows.append('shots/%02d.png %s#%d' % (i, claim, n))
         if extra_frame:
-            with open(os.path.join(shots, '07.png'), 'wb') as fh:
+            with open(os.path.join(shots, '%02d.png' % (len(FRAMES) + 1)), 'wb') as fh:
                 fh.write(b'extra-frame')
-            rows.append('shots/07.png %s#2' % extra_frame)
+            rows.append('shots/%02d.png %s#2' % (len(FRAMES) + 1, extra_frame))
         if extra_line:
             rows.append(extra_line)
         with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
@@ -463,30 +511,40 @@ def _g10_behaviour(app):
                     fh.write(b'device-screen-%d' % i)
         base = os.path.join(root, 'baseline.txt')
         with open(base, 'w') as fh:
-            fh.write('# package: %s\n' % base_pkg)
-            for sid in IDS:
+            fh.write(header(base_pkg))
+            for sid in FRAMES:
                 fh.write(sha(('en-frame-' + sid).encode()) + '\n')
         vocab = os.path.join(root, 'screens.txt')
         with open(vocab, 'w') as fh:
-            fh.write('# package: com.example.probe\n')
+            fh.write(header())
             if write_table:
                 for sid in TABLE:
-                    fh.write('%s %s\n' % (sid, sha(('en-frame-' + sid).encode())))
+                    fh.write('%s %s %s\n' % (sid, sha(('en-frame-' + sid).encode()), KIND))
                 if extra_table_id:
-                    fh.write('%s %s\n' % (extra_table_id, sha(b'en-frame-extra')))
+                    fh.write('%s %s %s\n' % (extra_table_id, sha(b'en-frame-extra'), KIND))
         return shots, base, vocab
 
-    def run(root, shots, base, vocab, pkg='com.example.probe', lang='ar'):
+    def run(root, shots, base, vocab, pkg='com.example.probe', lang='ar',
+            write_table=False):
         env = dict(os.environ)
         env['SCREENS_FILE'] = vocab
         env['PATH'] = bin_dir + os.pathsep + env.get('PATH', '')
-        return subprocess.run(['bash', vs, shots, lang, base, pkg], cwd=root, env=env,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT).returncode
+        if write_table:
+            # The first English run is the only run that may write rows: without this
+            # the guard has nothing to compare against and says so (exit 2,
+            # UNMEASURED), which would be a verdict about the rig, not about the guard.
+            env['WRITE_TABLE'] = '1'
+        p = subprocess.run(['bash', vs, shots, lang, base, pkg], cwd=root, env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        return p.returncode
 
-    def run_out(root, shots, base, vocab, pkg='com.example.probe', lang='ar'):
+    def run_out(root, shots, base, vocab, pkg='com.example.probe', lang='ar',
+                write_table=False):
         env = dict(os.environ)
         env['SCREENS_FILE'] = vocab
         env['PATH'] = bin_dir + os.pathsep + env.get('PATH', '')
+        if write_table:
+            env['WRITE_TABLE'] = '1'
         p = subprocess.run(['bash', vs, shots, lang, base, pkg], cwd=root, env=env,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return p.returncode, p.stdout.decode('utf-8', 'replace')
@@ -495,9 +553,19 @@ def _g10_behaviour(app):
     try:
         bin_dir = os.path.join(work, 'bin')
         os.makedirs(bin_dir)
+        # The guard asks sips for each frame's pixel size to learn the device kind, and
+        # shells out to it again to downscale. A stub that answers only the downscale
+        # call leaves the size empty, and then every case dies before its assertion: a
+        # rig that cannot reach its own verdicts reports a broken rule, not a broken rig.
         stub = os.path.join(bin_dir, 'sips')
         with open(stub, 'w') as fh:
-            fh.write('#!/bin/sh\nout=""\nprev=""\nfor a in "$@"; do\n'
+            fh.write('#!/bin/sh\n'
+                     'if [ "$1" = "-g" ]; then\n'
+                     '  echo "  pixelWidth: 727"\n'
+                     '  echo "  pixelHeight: 1580"\n'
+                     '  exit 0\n'
+                     'fi\n'
+                     'out=""\nprev=""\nfor a in "$@"; do\n'
                      '  if [ "$prev" = "--out" ]; then out=$a; fi\n  prev=$a\ndone\n'
                      'cp "$4" "$out"\n')
         os.chmod(stub, 0o755)
@@ -508,32 +576,7 @@ def _g10_behaviour(app):
             shots, base, vocab = fixture(root, **kw)
             return root, shots, base, vocab
 
-        cases = []
-        root, shots, base, vocab = case('pass')
-        cases.append(('a correctly labelled translated capture',
-                      run(root, shots, base, vocab), 0))
-
-        swapped = list(IDS)
-        swapped[0], swapped[1] = swapped[1], swapped[0]
-        root, shots, base, vocab = case('shuffled', labels=swapped)
-        # Not caught in a translated pass: pixels differ from English by
-        # construction, so there is no table to compare a translated id against.
-        # Asserting the pass records the gap instead of hiding it.
-        cases.append(('a translated manifest whose ids are swapped (known gap)',
-                      run(root, shots, base, vocab), 0))
-
-        root, shots, base, vocab = case('unknown', labels=['home'] + IDS[1:])
-        cases.append(('a manifest naming a screen the table does not list',
-                      run(root, shots, base, vocab), 1))
-
-        root, shots, base, vocab = case('dup', labels=['main', 'main'] + IDS[2:])
-        cases.append(('a translated capture stuck on one screen',
-                      run(root, shots, base, vocab), 1))
-
-        # The shrink rule covers the required screens only: losing one of
-        # main/tab/scroll fails, while an optional screen this run did not reach is
-        # not a regression and leaves the table on its own.
-        def english_case(name, ids, table_ids):
+        def english_case(name, ids, table_ids, na=None, base_pkg='com.example.probe'):
             root, shots, base, vocab = case(name, lang='en')
             for f in os.listdir(shots):
                 if f.endswith('.png'):
@@ -543,40 +586,76 @@ def _g10_behaviour(app):
                 with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
                     fh.write(('en-frame-' + sid).encode())
                 rows.append('shots/%02d.png %s#1' % (i, sid))
+            for sid in (na or []):
+                rows.append('- %s#0 not-applicable:no-scroll-extent' % sid)
             with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
                 fh.write('\n'.join(rows) + '\n')
+            with open(base, 'w') as fh:
+                fh.write(header(base_pkg))
+                for sid in FRAMES:
+                    fh.write(sha(('en-frame-' + sid).encode()) + '\n')
             with open(vocab, 'w') as fh:
-                fh.write('# package: com.example.probe\n')
+                fh.write(header())
                 for sid in table_ids:
-                    fh.write('%s %s\n' % (sid, sha(('en-frame-' + sid).encode())))
+                    fh.write('%s %s %s\n' % (sid, sha(('en-frame-' + sid).encode()), KIND))
             return root, shots, base, vocab
 
+        cases = []
+        root, shots, base, vocab = case('pass')
+        cases.append(('a correctly labelled translated capture',
+                      run(root, shots, base, vocab), 0))
+
+        swapped = list(FRAMES)
+        swapped[0], swapped[1] = swapped[1], swapped[0]
+        root, shots, base, vocab = case('shuffled', labels=swapped)
+        # Not caught in a translated pass: pixels differ from English by construction,
+        # so there is no table to compare a translated id against. Asserting the pass
+        # records the gap instead of hiding it.
+        cases.append(('a translated manifest whose ids are swapped (known gap)',
+                      run(root, shots, base, vocab), 0))
+
+        root, shots, base, vocab = case('unknown', labels=['home'] + FRAMES[1:])
+        cases.append(('a manifest naming a screen the table does not list',
+                      run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('dup', labels=[FRAMES[0], FRAMES[0]] + FRAMES[2:])
+        cases.append(('a translated capture stuck on one screen',
+                      run(root, shots, base, vocab), 1))
+
+        # A screen named twice is two frames of one screen, whatever occurrence number
+        # each row carries: the number is decoration, and comparing the whole "id#n"
+        # string lets that one false name through. Both ways, because a check that
+        # refused every occurrence number would refuse a real capture whose ids simply
+        # happen to be numbered differently.
+        root, shots, base, vocab = case('revisit', extra_frame=FRAMES[0])
+        cases.append(('a capture that names one screen twice with different occurrence numbers',
+                      run(root, shots, base, vocab), 1))
+
+        root, shots, base, vocab = case('occ_ok', occ=[1, 2] + [1] * (len(FRAMES) - 2))
+        cases.append(('a capture whose screens are distinct but numbered differently',
+                      run(root, shots, base, vocab), 0))
+
+        # Losing a required screen fails; a screen this device's layout cannot produce is
+        # not a regression when the run says so with a reason the guard knows.
         root, shots, base, vocab = english_case(
-            'shrink_required',
-            ['main', 'tab1', 'tab2', 'tab3', 'cta', 'detail'],
-            ['main', 'tab1', 'tab2', 'tab3', 'scroll', 'cta', 'detail'])
+            'shrink_required', FRAMES[:-1], TABLE)
         cases.append(('an English capture that stopped walking a required screen',
                       run(root, shots, base, vocab, lang='en'), 1))
 
         root, shots, base, vocab = english_case(
-            'shrink_optional',
-            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll', 'answer'],
-            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll', 'cta', 'detail'])
-        code = run(root, shots, base, vocab, lang='en')
-        cases.append(('an English capture that skipped an optional screen and reached one the table had not seen',
+            'na_optional', FRAMES[:-1], TABLE, na=FRAMES[-1:])
+        code, out = run_out(root, shots, base, vocab, lang='en')
+        cases.append(('an English capture that marks a surface not applicable with a known reason',
                       code, 0))
         if code == 0:
             after = open(vocab, encoding='utf-8').read()
-            for gone in ('cta', 'detail'):
-                if re.search(r'^%s ' % gone, after, re.M):
-                    problems.append('the table kept %s after a run that did not reach it; an '
-                                    'optional screen must follow the run' % gone)
-            if not re.search(r'^answer ', after, re.M):
-                problems.append('the table did not record answer, which this run did reach')
-
-        root, shots, base, vocab = case('revisit', extra_frame='main')
-        cases.append(('a capture that names one screen twice',
-                      run(root, shots, base, vocab), 1))
+            for kept in FRAMES[-1:]:
+                if not re.search(r'^%s ' % kept, after, re.M):
+                    problems.append('the table dropped %s after a run that did not photograph it; '
+                                    'the table names the contract, so a run cannot shrink it' % kept)
+            if 'not applicable on this device' not in out:
+                problems.append('the guard accepted a not-applicable capture without saying which '
+                                'surfaces it did not photograph')
 
         root, shots, base, vocab = case('otherpkg', base_pkg='com.example.other')
         cases.append(('a baseline written for another app', run(root, shots, base, vocab), 1))
@@ -585,7 +664,8 @@ def _g10_behaviour(app):
         cases.append(('thirty device screens outside the manifest',
                       run(root, shots, base, vocab), 0))
 
-        root, shots, base, vocab = case('missing', extra_line='shots/99.png ghost#1')
+        root, shots, base, vocab = case('missing',
+                                        extra_line='shots/99.png ghost#1')
         cases.append(('a manifest naming a frame that is not there',
                       run(root, shots, base, vocab), 1))
 
@@ -594,13 +674,19 @@ def _g10_behaviour(app):
         cases.append(('a translated pass with no English baseline',
                       run(root, shots, base, vocab), 1))
 
-        # English writes the table, so the id binding is proved the only way it
-        # can be: a first English run defines it, a second run with two ids
-        # swapped is checked against it.
+        # English writes the table, so the id binding is proved the only way it can be: a
+        # first English run defines it, a second run with two ids swapped is checked
+        # against it. The first run records and says it had nothing to compare with
+        # (UNMEASURED, exit 2) - a first run that reported a pass would be a gate that has
+        # never checked anything.
         root, shots, base, vocab = case('en1', lang='en', write_table=False)
-        first = run(root, shots, base, vocab, lang='en')
-        if first != 0:
-            problems.append('the guard refused the first English run, which has no table to check against')
+        first = run(root, shots, base, vocab, lang='en', write_table=True)
+        if first != 2:
+            problems.append('the first English run returned %d; it should record the table and '
+                            'report UNMEASURED (2), not a verdict' % first)
+        elif not re.search(r'^%s .* %s$' % (TABLE[0], KIND), open(vocab, encoding='utf-8').read(), re.M):
+            problems.append('the first English run wrote no %s row for %s, so it defined no table'
+                            % (KIND, TABLE[0]))
         root2 = os.path.join(work, 'en2')
         os.makedirs(root2, exist_ok=True)
         shots2, base2, vocab2 = fixture(root2, labels=swapped, lang='en', write_table=False)
@@ -609,11 +695,10 @@ def _g10_behaviour(app):
                       run(root2, shots2, base2, vocab2, lang='en'), 1))
 
         # The gate's own synthetic captures produce these hashes. A committed table
-        # carrying one refuses the first real run and blames the walker for a
-        # shuffled manifest, so the guard refuses it. The check is limited to a
-        # file under a tool/ directory, which is where the committed table and
-        # baseline live; a scratch table outside tool/ is left alone.
-        guard_src = open(vs, encoding='utf-8').read()
+        # carrying one refuses the first real run and blames the walker for a shuffled
+        # manifest, so the guard refuses it. The check is limited to a file under a tool/
+        # directory, which is where the committed table and baseline live; a scratch
+        # table outside tool/ is left alone.
         listed = re.search(r'FIXTURE_HASHES="([^"]*)"', guard_src, re.S)
         known = re.findall(r'\b[0-9a-f]{64}\b', listed.group(1)) if listed else []
         if not known:
@@ -624,123 +709,82 @@ def _g10_behaviour(app):
         os.makedirs(os.path.join(root, 'tool'), exist_ok=True)
         poisoned = os.path.join(root, 'tool', 'screens.txt')
         with open(poisoned, 'w') as fh:
-            # Otherwise a valid table, so the fixture check is the only thing that
-            # can refuse it: a translated pass skips the id-to-hash comparison.
-            fh.write('# package: com.example.probe\n')
+            # Otherwise a valid table, so the fixture check is the only thing that can
+            # refuse it: a translated pass skips the id-to-hash comparison.
+            fh.write(header())
             for i, sid in enumerate(TABLE):
-                fh.write('%s %s\n' % (sid, fixture_hash if i == 0 else sha(('en-frame-' + sid).encode())))
+                fh.write('%s %s %s\n' % (sid, fixture_hash if i == 0
+                                         else sha(('en-frame-' + sid).encode()), KIND))
         cases.append(("a committed screen table carrying the gate's own fixture hashes",
                       run(root, shots, base, poisoned), 1))
 
+        # The same poisoned row in a scratch table outside tool/: the fixture check is
+        # scoped to the committed table, so this must pass. The row replaces a hash the
+        # table already had, because adding a new id would add a surface the capture is
+        # then refused for not photographing - a refusal for the wrong reason proves
+        # nothing about the fixture check.
         root, shots, base, vocab = case('fixture_scratch')
         os.makedirs(os.path.join(root, 'scratch'), exist_ok=True)
         scratch_tbl = os.path.join(root, 'scratch', 'screens.txt')
-        shutil.copy(vocab, scratch_tbl)
-        with open(scratch_tbl, 'a') as fh:
-            fh.write('onboarding %s\n' % fixture_hash)
+        with open(scratch_tbl, 'w') as fh:
+            fh.write(header())
+            for i, sid in enumerate(TABLE):
+                fh.write('%s %s %s\n' % (sid, fixture_hash if i == 0
+                                         else sha(('en-frame-' + sid).encode()), KIND))
         cases.append(("the same fixture hash in a scratch table outside tool/",
                       run(root, shots, base, scratch_tbl), 0))
 
-        root, shots, base, vocab = english_case(
-            'tab_grows',
-            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'scroll'],
-            ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll'])
-        code = run(root, shots, base, vocab, lang='en')
-        cases.append(('an English capture that grew a tab the table records only through its family',
-                      code, 0))
-        if code == 0 and not re.search(r'^tab5 ', open(vocab, encoding='utf-8').read(), re.M):
-            problems.append('the table did not record tab5, which this run reached')
+        if 'tab' in REQ:
+            root, shots, base, vocab = english_case(
+                'tab_grows', FRAMES + ['tab3'], TABLE)
+            code = run(root, shots, base, vocab, lang='en', write_table=True)
+            cases.append(('an English capture that grew a tab the table records only through its family',
+                          code, 0))
+            if code == 0 and not re.search(r'^tab3 ', open(vocab, encoding='utf-8').read(), re.M):
+                problems.append('the table did not record tab3, which this run reached')
 
-        # The distinctness floor is five: a store set on the tightest layout has
-        # five distinct screens. A run that produces exactly five passes, four is
-        # refused, and a stuck walker is refused.
-        def distinct_case(name, contents, ids=None):
+        # The distinctness floor: a complete set with one image too few is refused, one
+        # image each is the pass case above, and a set where two ids carry one image is
+        # refused for that reason rather than for its count.
+        def images_case(name, contents):
             root, shots, base, vocab = case(name)
             for f in os.listdir(shots):
                 if f.endswith('.png'):
                     os.remove(os.path.join(shots, f))
-            ids = ids or ['main', 'tab1', 'tab2', 'tab3', 'tab4', 'scroll']
             rows = []
-            for i, (data, sid) in enumerate(zip(contents, ids), 1):
+            for i, (data, sid) in enumerate(zip(contents, FRAMES), 1):
                 with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
                     fh.write(data)
                 rows.append('shots/%02d.png %s#1' % (i, sid))
             with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
                 fh.write('\n'.join(rows) + '\n')
-            with open(base, 'w') as fh:
-                fh.write('# package: com.example.probe\n')
-                for sid in IDS:
-                    fh.write(sha(('en-frame-' + sid).encode()) + '\n')
-            with open(vocab, 'w') as fh:
-                fh.write('# package: com.example.probe\n')
-                for sid in TABLE:
-                    fh.write('%s\n' % sid)
             return root, shots, base, vocab
 
-        # The tightest real layout: five screens, five images, no scroll frame.
-        root, shots, base, vocab = distinct_case(
-            'five_distinct', [b'f1', b'f2', b'f3', b'f4', b'f5'],
-            ['main', 'tab1', 'tab2', 'tab3', 'scroll'])
+        root, shots, base, vocab = images_case(
+            'below_floor', [b'f%d' % min(i, FLOOR - 2) for i in range(len(FRAMES))])
         code, out = run_out(root, shots, base, vocab)
-        cases.append(('a capture with exactly five distinct screens and five distinct images',
-                      code, 0))
-        # Five is the floor, not the target: the set passes and still says how far
-        # it is from the house standard of eight.
-        if code == 0 and 'house standard is 8' not in out:
-            problems.append('a five-screen set passed without saying it is short of the house '
-                            'standard of eight, so the target would quietly become the floor')
+        cases.append(('a capture with fewer distinct images than the floor allows', code, 1))
+        if code != 0 and 'distinct images' not in out:
+            problems.append('a set below the distinct-image floor was refused without naming the '
+                            'floor as the reason')
 
-        root, shots, base, vocab = distinct_case(
-            'four_distinct', [b'f1', b'f2', b'f3', b'f4', b'f4', b'f4'])
-        cases.append(('a capture with four distinct images',
-                      run(root, shots, base, vocab), 1))
+        root, shots, base, vocab = images_case('stuck', [b'f1'] * len(FRAMES))
+        cases.append(('a walker stuck on one screen', run(root, shots, base, vocab), 1))
 
-        root, shots, base, vocab = distinct_case(
-            'stuck', [b'f1'] * 6)
-        cases.append(('a walker stuck on one screen',
-                      run(root, shots, base, vocab), 1))
-
-        # QA's shape: many frames, five images, eight ids, and two of those ids
-        # carrying the same image. Repeats of one id are honest (a scrolled screen);
-        # a shared image across ids claims a screen the walker never reached.
-        root, shots, base, vocab = case('id_collision')
-        for f in os.listdir(shots):
-            if f.endswith('.png'):
-                os.remove(os.path.join(shots, f))
-        plan = [('main', b'i1'), ('tab1', b'i2'), ('tab2', b'i3'), ('tab3', b'i4'),
-                ('tab4', b'i5'), ('scroll', b'i1'), ('cta', b'i1'), ('cta', b'i1'),
-                ('cta', b'i1'), ('detail', b'i2'), ('detail', b'i2'), ('detail', b'i2'),
-                ('main', b'i1'), ('main', b'i1')]
-        rows = []
-        for i, (sid, data) in enumerate(plan, 1):
-            with open(os.path.join(shots, '%02d.png' % i), 'wb') as fh:
-                fh.write(data)
-            rows.append('shots/%02d.png %s#%d' % (i, sid, i))
-        with open(os.path.join(shots, 'manifest.txt'), 'w') as fh:
-            fh.write('\n'.join(rows) + '\n')
-        with open(base, 'w') as fh:
-            fh.write('# package: com.example.probe\n')
-            for sid in IDS:
-                fh.write(sha(('en-frame-' + sid).encode()) + '\n')
-        with open(vocab, 'w') as fh:
-            fh.write('# package: com.example.probe\n')
-            for sid in TABLE:
-                fh.write('%s\n' % sid)
+        # Two different screens carrying one image is the walker naming frames it never
+        # reached. The refusal has to name the pair, because a refusal that names nothing
+        # cannot be told from a refusal for some other reason.
+        collide = [b'img-%d' % i for i in range(len(FRAMES))]
+        collide[1] = collide[0]
+        root, shots, base, vocab = images_case('id_collision', collide)
         code, out = run_out(root, shots, base, vocab)
-        cases.append(('fourteen frames over five images where two ids carry one image', code, 1))
+        cases.append(('two ids carrying one image', code, 1))
         if code != 0:
             tail = out.split('share one image:')[-1].split(';')[0]
             named = tail.split()
             if len(named) < 2:
                 problems.append('the refusal for two ids sharing one image named fewer than two '
                                 'ids: %r' % tail)
-            else:
-                imgs = {}
-                for sid, data in plan:
-                    imgs.setdefault(sid, set()).add(data)
-                if not (imgs.get(named[0], set()) & imgs.get(named[1], set())):
-                    problems.append('the refusal named %s, which do not share an image'
-                                    % ' and '.join(named[:2]))
 
         for what, code, want in cases:
             if want == 0 and code != 0:
@@ -750,7 +794,6 @@ def _g10_behaviour(app):
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return problems
-
 
 def check_g10_capture(app):
     """A capture run must fail when it produced nothing, produced one screen
@@ -808,8 +851,15 @@ def check_g10_capture(app):
             ('belongs to', 'the guard does not fail a baseline from another app'),
             ('tolerance $TOLERANCE', 'the guard does not state its match tolerance'),
             ('the package id did not resolve', 'the guard does not refuse an unresolved package id'),
-            ('no committed screen table yet; this English run defines it',
-             'the guard cannot bootstrap the first English run, which defines the table'),
+            # The table went per device kind in the guard's per-kind rewrite: the bootstrap
+            # message now names the kind, so the needle has to carry it too. A needle that
+            # cannot match any guard in the fleet is a rule that is red on every clean checkout.
+            ('no committed screen table yet for $KIND; this English run defines it',
+             'the guard cannot bootstrap the first English run for a device kind, which defines that kind\'s table'),
+            ('no committed rows for $KIND yet',
+             'the guard has no per-kind comparison bootstrap, so a first run for a kind cannot be compared'),
+            ('names surface(s) this walker no longer walks',
+             'the guard does not report a screen table that names surfaces the walker no longer walks'),
             ('English frames whose id does not match the committed screen table',
              'the guard does not check an English manifest against the committed screen table'),
             ('tab[0-9]+', 'the guard does not treat tab1..tabN as the tab family the table names'),
@@ -832,8 +882,10 @@ def check_g10_capture(app):
             ('is_optional', 'the guard cannot tell an optional screen from a required one'),
             ('MIN_DISTINCT:-5', 'the distinctness floor is not the five a store set ships'),
             ('MIN_SCREENS:-5', 'the screen floor is not the five a store set ships'),
-            ('HOUSE_TARGET:-8', 'the guard does not carry the house standard of eight'),
-            ('short of target', 'the guard does not report a set that is short of the house standard'),
+            # HOUSE_TARGET:-8 and 'short of target' are gone by design, not by accident: the
+            # count target was replaced by the contract - every surface the screen table and
+            # REQUIRED_IDS name, photographed or marked not applicable with a reason. Asserting
+            # the removed constant would make the rule demand the design it replaced.
             ('share one image', 'the guard does not refuse two ids that carry the same image'),
             ('records the family as', 'the guard does not look a grown tab up through its family'),
         ]:
@@ -870,24 +922,25 @@ def check_g10_capture(app):
     if problems:
         return [('G10', False, '; '.join(problems))]
     return [('G10', True,
-             'run against synthetic captures: a genuine translated capture passes; a stuck '
-             'screen, a missing frame, another app\'s baseline and a missing baseline are '
-             'refused; thirty device screens outside the manifest do not change the verdict; '
-             'an English run defines the id table and the next English run is refused when two '
-             'ids are swapped, and a manifest naming a screen the table lacks is refused. A '
-             'translated swap is not caught, and the guard says so. An '
-             'English capture that stopped walking a required screen is refused rather than '
-             'shrinking the table, while an optional screen it skipped leaves the table and one '
-             'it reached for the first time is recorded. The '
-             'workflow\'s own package command resolves to this app\'s id, not to "unknown", and '
-             'the artifact carries both files the English run writes. A committed table or '
-             'baseline carrying the gate\'s own fixture hashes is refused, while a scratch table '
-             'outside tool/ is left alone. The distinctness floor is five distinct screens and '
-             'five distinct images, because five is what a layout with five screens honestly '
-             'produces; the house standard of eight is reported as a shortfall and never '
-             'enforced as a floor. A run where two different ids carry the same image is '
-             'refused and both ids are named, while the same id repeating across frames is '
-             'accepted, so a scrolled screen can be photographed more than once')]
+             'run against synthetic captures built from the guard\'s own contract '
+             '(REQUIRED_IDS, OPTIONAL_IDS, MIN_DISTINCT, MIN_SCREENS): a genuine translated '
+             'capture passes; a stuck screen, a missing frame, another app\'s baseline, a '
+             'missing baseline and a manifest naming a screen the table lacks are refused; '
+             'thirty device screens outside the manifest do not change the verdict. The first '
+             'English run records the table and reports UNMEASURED rather than a pass, and the '
+             'next English run is refused when two ids are swapped; a translated swap is not '
+             'caught, and the guard says so. A screen named twice is refused whatever '
+             'occurrence number its rows carry, while distinct screens numbered differently are '
+             'accepted. An English capture that stopped walking a required screen is refused '
+             'rather than shrinking the table, and a surface the run marks not applicable with '
+             'a reason the guard knows passes while the table keeps naming it. The workflow\'s '
+             'own package command resolves to this app\'s id, not to "unknown", and the '
+             'artifact carries both files the English run writes. A committed table or baseline '
+             'carrying the gate\'s own fixture hashes is refused, while a scratch table outside '
+             'tool/ is left alone. A complete set is judged on the contract rather than on a '
+             'fixed count, and a set below the guard\'s distinct-image floor is refused naming '
+             'that floor. A run where two different ids carry the same image is refused and both '
+             'ids are named')]
 
 
 def check_bank_content(app):

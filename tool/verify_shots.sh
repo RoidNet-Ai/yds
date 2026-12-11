@@ -525,9 +525,13 @@ fi
 # mirrored layout change the pixels by construction, so every frame would
 # mismatch. What is left to check is that each frame names a different screen of
 # this app, and that the pass is really translated (the count above).
-DUP=$(awk '$1 !~ /^#/ && $1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | grep -v '^$' | sort | uniq -d | wc -l | tr -d ' ')
+# The occurrence number is decoration, not identity: main#1 and main#2 are two
+# frames of one screen, and comparing the whole "id#n" string lets exactly that
+# false name through - one screen presented as two. Strip it before the test, so
+# a repeated id is refused whatever numbers its rows carry.
+DUP=$(awk '$1 !~ /^#/ && $1 !~ /(^|\/)live\// {print $2}' "$MANIFEST" | cut -d'#' -f1 | grep -v '^$' | sort | uniq -d | wc -l | tr -d ' ')
 echo "screen ids named more than once: $DUP"
-[ "$DUP" -eq 0 ] || die "$DUP screen ids appear more than once in the manifest; each frame must name a different screen"
+[ "$DUP" -eq 0 ] || die "$DUP screen ids appear more than once in the manifest; each frame must name a different screen, and an occurrence number does not make a second frame a second screen"
 warn "a translated frame swapped between two ids is not caught here; catching that needs a per-language table"
 
 }
