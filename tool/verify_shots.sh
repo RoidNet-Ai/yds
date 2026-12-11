@@ -21,6 +21,10 @@
 #   - a screen id that this app does not capture         (an invented id)
 #   - a frame whose coarse hash is not the hash recorded for the id it claims
 #                                                        (a shuffled or mislabelled set)
+#     Content surfaces (CONTENT_IDS: answer, results) are exempt from this on purpose:
+#     their pixels carry what the app computed for this run, so a recorded hash
+#     refuses an honest run. They are checked for being rendered instead - a frame
+#     that downscales, whose pixels are not another screen's, in a set of one size.
 #   - a non-English pass with no baseline, a baseline for another package, a
 #     baseline shorter than the pass, or a pass that repeats the English frames
 #                                                        (a language switch that did nothing)
@@ -53,10 +57,12 @@ MIN_SHOTS=${MIN_SHOTS:-5}
 MIN_DISTINCT=${MIN_DISTINCT:-5}
 MIN_SCREENS=${MIN_SCREENS:-5}
 TOLERANCE=${TOLERANCE:-1}
-# Surfaces whose pixels carry content a hash must not be allowed to drift on:
-# an answer frame that changed verdict is one frame, and a tolerance of one
-# absorbs exactly that. These ids fail at zero.
-CONTENT_IDS=${CONTENT_IDS:-"answer"}
+# Surfaces whose pixels carry content the app computes for this run: the question
+# shown, the verdict, the score. A pinned hash refuses an honest run whose content
+# changed, which is every honest run of that screen, so these ids are checked for
+# having been rendered instead of for matching a recorded hash (see
+# content_structure below). They get no tolerance either way.
+CONTENT_IDS=${CONTENT_IDS:-"answer results"}
 is_content() { case " $CONTENT_IDS " in *" $1 "*) return 0 ;; esac; return 1; }
 # A comparison whose baseline is written by the thing it compares is not a
 # comparison. This run may read the table. It may move the baseline only when
@@ -311,6 +317,24 @@ while read -r f id; do
   have=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
   [ -n "$have" ] && echo "$have $base" >> "$IDMAP"
 done < "$MANIFEST"
+
+CONTENT_CHECKED=0
+# What a content surface gets instead of a pinned hash: the frame exists, it could
+# be downscaled, and its pixels are its own rather than a copy of another screen in
+# the same set. What it cannot prove: that the content on it is right, only that the
+# screen was reached and rendered something of its own.
+content_structure() {
+  local base=$1 have=$2 h oid
+  if [ -z "$have" ]; then
+    die "content frame $base has no coarse hash: it could not be downscaled, so the surface was not rendered"
+  fi
+  while read -r h oid; do
+    [ "$h" = "$have" ] || continue
+    [ "$oid" = "$base" ] && continue
+    die "content frame $base has the pixels of $oid: a content surface that copies another screen in the same set was not rendered"
+  done < "$IDMAP"
+  return 0
+}
 COLLIDED=$(sort -u "$IDMAP" | awk '{print $1}' | uniq -d | head -1)
 if [ -n "$COLLIDED" ]; then
   SAMEIDS=$(sort -u "$IDMAP" | awk -v H="$COLLIDED" '$1==H{print $2}' | sort -u | tr '\n' ' ')
@@ -374,14 +398,17 @@ if [ "$LANG_CODE" = "en" ]; then
         continue
       fi
       have=$(awk -v F="$(basename "$f")" '$2==F{print $1; exit}' "$TMP/map.txt")
+      if is_content "$base"; then
+        content_structure "$base" "$have"
+        CONTENT_CHECKED=$((CONTENT_CHECKED+1))
+        continue
+      fi
       if [ "$have" != "$want" ]; then
-        if is_content "$base"; then
-          die "content frame $base no longer matches the table for $KIND ($have against $want); a content surface gets no tolerance"
-        fi
         EMIS=$((EMIS+1))
       fi
     done < "$MANIFEST"
     echo "English frames whose id does not match the committed screen table: $EMIS (tolerance $TOLERANCE); optional screens new to the table: $OPT_NEW"
+    echo "content surfaces checked structurally, hash recorded and not compared: $CONTENT_CHECKED"
     [ "$EMIS" -le "$TOLERANCE" ] || die "$EMIS English frames do not match the screen table for the id they claim; the manifest is shuffled or mislabelled"
   else
     echo "no committed rows for $KIND yet; nothing to compare this English manifest against"
