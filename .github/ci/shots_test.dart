@@ -205,6 +205,10 @@ StackTop? stackTop(WidgetTester t) {
     final active = <Route<dynamic>>{};
     Route<dynamic>? current;
     for (final e in t.allElements) {
+      // ModalRoute.of registers the element as a dependent of that route, and a
+      // deactivated element is not a descendant of it any more: asking about one is
+      // what made the canary throw a framework assertion during the next rebuild.
+      if (!e.mounted) continue;
       Route<dynamic>? r;
       try {
         r = ModalRoute.of(e);
