@@ -399,6 +399,11 @@ void main() {
           'name ${missing.length} missing or empty files: ${missing.join(", ")}');
     }
     debugPrint('FLUSH ok frames=$n');
-    exit(0);
+    // No exit here. `exit(0)` inside the body ends the process before the test
+    // reporter sees the test finish, and the runner then prints "No tests were
+    // found. 0 tests passed" and fails the job even though every frame is on
+    // disk. Run 48537418126 finished its body and reported one passing test six
+    // seconds later, so the body is allowed to end on its own; the job's alarm
+    // still bounds a walk that never returns.
   });
 }
