@@ -46,7 +46,7 @@
    "id": "g004",
    "q": "This time tomorrow, we ______ over the Atlantic.",
    "choices": [
-    "have flown",
+    "have been flying",
     "will fly",
     "fly",
     "will be flying"
@@ -117,7 +117,7 @@
    "q": "The novel ______ into twenty languages so far.",
    "choices": [
     "has been translated",
-    "had translated",
+    "had been translating",
     "translated",
     "is translating"
    ],
@@ -369,7 +369,7 @@
    "q": "______ the fact that he was ill, he attended the meeting.",
    "choices": [
     "In spite of",
-    "In spite",
+    "In spite that",
     "Although",
     "Despite of"
    ],

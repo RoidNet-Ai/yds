@@ -382,9 +382,9 @@
    "id": "v448",
    "q": "The ______ of the negotiations was broadcast live on television.",
    "choices": [
-    "translator",
-    "catering",
-    "outcome",
+    "translator service",
+    "catering service",
+    "outcome itself",
     "opening session"
    ],
    "answer": 3,

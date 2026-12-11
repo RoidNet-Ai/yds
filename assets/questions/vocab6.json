@@ -326,10 +326,10 @@
    "id": "v204",
    "q": "The two brothers ______ the family business after their father retired.",
    "choices": [
-    "sued",
-    "closed",
+    "sued for it",
+    "closed down",
     "took over",
-    "sold"
+    "sold off"
    ],
    "answer": 2,
    "explanation": "take over = devralmak. They now run the business.",

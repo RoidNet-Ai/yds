@@ -60,10 +60,10 @@
    "id": "v005",
    "q": "The government plans to ______ old factories with modern facilities.",
    "choices": [
-    "scatter",
-    "worship",
+    "scatter around carelessly",
+    "worship quietly",
     "demolish and replace",
-    "conceal"
+    "conceal completely"
    ],
    "answer": 2,
    "explanation": "demolish = yıkmak. Old factories will be torn down and replaced.",
@@ -370,8 +370,8 @@
    "choices": [
     "regretted",
     "recalled vividly",
-    "predicted",
-    "forgot entirely"
+    "predicted confidently",
+    "forgot about entirely"
    ],
    "answer": 1,
    "explanation": "recall = hatırlamak. She remembered her childhood clearly.",
