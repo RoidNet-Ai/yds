@@ -11,10 +11,22 @@ import 'package:flutter_test/flutter_test.dart';
 /// the key a zero chance of being the unique longest, so a bank where 87 percent
 /// of rows have a unique maximum has a chance near 21.7 percent, not 25.
 ///
-/// Red when the keyed option is the unique longest more often than
-/// max(1.5 x chance, chance + 3 standard errors) - material and outside noise
-/// at that bank's size - or, when ties are rare, less often than
-/// min(0.5 x chance, chance - 3 standard errors), the inverted cue.
+/// Red when the keyed option is the unique longest more often than 1.5 x chance,
+/// or, when the unique-maximum share is at least 0.5, less often than 0.5 x chance.
+///
+/// The band is material, not statistical, and that is a deliberate change: the
+/// ceiling and the floor are literal multiples of chance. Three binomial standard
+/// errors are still computed and printed beside every verdict, and they decide
+/// nothing. A student sitting the bank does not care whether a rate is
+/// distinguishable from noise at this n; the bank is the bank, and a rate nearly
+/// twice chance is exploitable whatever produced it. Letting the noise term set the
+/// line turned a materiality test into a significance test and passed the banks that
+/// sat just under it.
+///
+/// Every bank with at least twenty unique-maximum rows is judged. Below twenty the
+/// verdict prints the multiple and its row count and requires a BOUND entry: a bank
+/// too small to judge is not thereby clean, and the highest multiples in a repo are
+/// usually in the smallest banks.
 ///
 /// A bank that carries its options in more than one language is judged once per
 /// list, and every list is reported: a bank that passes in one language and
@@ -92,30 +104,36 @@ void main() {
     final u = uniq / n;
     final chance = u / slots;
     final sd = math.sqrt(chance * (1 - chance) / n);
-    final material = 1.5 * chance;
+    // Literal multiples of chance. The noise terms are printed, never binding.
+    final ceiling = 1.5 * chance;
+    final floor = 0.5 * chance;
     final noise = chance + 3 * sd;
-    final ceiling = material > noise ? material : noise;
-    final floor =
-        (0.5 * chance) < (chance - 3 * sd) ? 0.5 * chance : chance - 3 * sd;
     final obs = longest / n;
     final mult = obs / chance;
-    final setBy = material > noise
-        ? 'materiality (1.5x chance)'
-        : 'noise (3 SE at n=$n)';
     final allowed = (ceiling * n).round();
     final floorRows = (floor * n).round();
     final rowsToChange = obs > ceiling
         ? longest - allowed
         : (u >= 0.5 && obs < floor ? floorRows - longest : 0);
-    final base = '$label n=$n slots=$slots '
+    final base = '$label n=$n slots=$slots uniq=$uniq '
         'chance=${(chance * 100).toStringAsFixed(1)}% '
-        'ceiling=${(ceiling * 100).toStringAsFixed(1)}% set by $setBy '
+        'ceiling=${(ceiling * 100).toStringAsFixed(1)}% '
+        'floor=${(floor * 100).toStringAsFixed(1)}% '
         'observed=${(obs * 100).toStringAsFixed(1)}% = ${mult.toStringAsFixed(2)}x chance '
+        'noise=+${(3 * sd * 100).toStringAsFixed(1)}pp (3 SE, reported not binding) '
         'rows to change=$rowsToChange';
 
-    if (uniq < 30) {
-      return 'SMALL $label: $base, only $uniq unique-maximum rows - too few to '
-          'judge either way';
+    if (uniq < 20) {
+      // Too small to judge is not clean. The multiple and its row count are printed
+      // and a BOUND entry is required, because the highest multiples in a repo are
+      // usually in its smallest banks.
+      final e = exempt[bank];
+      if (e == null) {
+        return 'RED-NEEDS-REASON $label: $base, only $uniq unique-maximum rows, so it '
+            'is not judged on the band - it needs a BOUND entry with a written '
+            'structural reason or rows that bring it under 1.5x';
+      }
+      return 'BOUND $label: $base, under twenty unique-maximum rows - ${e['reason']}';
     }
     if (obs > ceiling) {
       final over = (obs - ceiling) * n;
@@ -156,6 +174,7 @@ void main() {
   test('no bank carries a length cue, in either direction', () {
     final exempt = bounds();
     final reds = <String>[];
+    final lines = <String>[];
     for (final b in banks) {
       final qs = (jsonDecode(File('assets/questions/$b.json').readAsStringSync())
           as Map<String, dynamic>)['questions'] as List<dynamic>;
@@ -166,6 +185,7 @@ void main() {
       final profiles = <String, String>{};
       for (final k in keys) {
         final line = judge(keys.length == 1 ? b : '$b[$k]', b, qs, k, exempt);
+        lines.add(line);
         // ignore: avoid_print
         print(line);
         if (line.startsWith('RED')) reds.add(line);
@@ -186,6 +206,17 @@ void main() {
           }
         }
       }
+    }
+    // A BOUND is a named exception, not a pass, and enough of them say something
+    // about the generator rather than about the banks: if more than a quarter of the
+    // banks need one, the structural constraint is the cue and it has to be fixed
+    // where it is produced. Printed as a finding; the reds below are what fails.
+    final bound = lines.where((l) => l.startsWith('BOUND ')).length;
+    if (bound * 4 > banks.length) {
+      // ignore: avoid_print
+      print('FINDING $bound of ${banks.length} banks are BOUND, more than a quarter: '
+          'the structural constraint is the cue, so this needs fixing in the '
+          'generator rather than documenting bank by bank');
     }
     expect(reds, isEmpty, reason: reds.join('\n'));
   });
