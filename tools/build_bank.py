@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from bank_guard import guard  # refuses a build that would lose a shipped question
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_vocab1, content_vocab2, content_grammar, content_vocab3, content_vocab4, content_vocab5, content_vocab6, content_vocab7, content_vocab8, content_vocab9, content_vocab10, content_vocab11, content_vocab12, content_vocab13
@@ -41,6 +42,7 @@ for cid,title,sub,icon,qs in CATS:
         q.pop('ar', None)
         q['sample']=False
     for q in qs: permute(q)
+    guard(f'../assets/questions/{cid}.json', qs)
     json.dump({"questions":qs}, open(f'../assets/questions/{cid}.json','w'), ensure_ascii=False, indent=1)
     man.append({"id":cid,"title":title,"subtitle":sub,"icon":icon,"endorsement":False})
     total+=len(qs); print(cid, len(qs))
