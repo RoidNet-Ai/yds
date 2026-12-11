@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/strings.dart';
+import '../../core/l10n/text_direction.dart';
 
 class GlossaryTerm {
   const GlossaryTerm(this.term, this.def, this.termAr, this.defAr);
@@ -78,7 +79,10 @@ class _GlossaryPageState extends ConsumerState<GlossaryPage> {
                           ? t.termAr
                           : t.term;
                       final def = ar && t.defAr.isNotEmpty ? t.defAr : t.def;
-                      return ListTile(title: Text(title), subtitle: Text(def));
+                      return ListTile(
+                          title: Text(isolateRun(title, Directionality.of(context))),
+                          subtitle:
+                              Text(isolateRun(def, Directionality.of(context))));
                     },
                   ),
           ),

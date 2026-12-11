@@ -19,6 +19,7 @@ import '../../core/l10n/explanation_text.dart';
 import '../../core/tts/read_aloud.dart';
 import '../paywall/paywall_page.dart';
 import 'session.dart';
+import '../../core/l10n/text_direction.dart';
 
 class QuizPage extends ConsumerStatefulWidget {
   const QuizPage({super.key, required this.config});
@@ -400,13 +401,12 @@ class _QuizPageState extends ConsumerState<QuizPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          q.question,
+                          isolateRun(q.question, Directionality.of(context)),
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 height: 1.35,
                               ),
-                          textDirection: TextDirection.ltr,
                         ),
                       ),
                       ReadAloudButton(
@@ -631,7 +631,8 @@ class _ExplanationCard extends StatelessWidget {
             Chip(
               avatar: const Icon(Icons.menu_book_outlined, size: 16),
               label: Text(
-                '${context.tr('sourceLabel')}: ${question.source}',
+                isolateRun('${context.tr('sourceLabel')}: ${question.source}',
+                    Directionality.of(context)),
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ),

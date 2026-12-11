@@ -7,6 +7,7 @@ import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
 import '../../core/state/app_state.dart';
 import '../quiz/session.dart';
+import '../../core/l10n/text_direction.dart';
 
 /// Missed-question queue (spaced repetition lite) and bookmarks.
 class ReviewPage extends ConsumerWidget {
@@ -94,12 +95,12 @@ class _QuestionList extends ConsumerWidget {
           Card(
             child: ListTile(
               title: Text(
-                q.question,
+                isolateRun(q.question, Directionality.of(context)),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: Text(
-                q.source,
+                isolateRun(q.source, Directionality.of(context)),
                 style: Theme.of(context).textTheme.labelSmall,
               ),
               trailing: IconButton(

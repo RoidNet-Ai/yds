@@ -80,12 +80,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   Card(
                     child: ListTile(
                       title: Text(
-                        q.question,
+                        isolateRun(q.question, Directionality.of(context)),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(
-                        q.source,
+                        isolateRun(q.source, Directionality.of(context)),
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                     ),
