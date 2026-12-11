@@ -216,8 +216,12 @@ StackTop? stackTop(WidgetTester t) {
       if (r.isCurrent) current = r;
     }
     if (active.isEmpty || current == null) return null;
+    // The route's own identity, not only its type and name: two pushes of the same
+    // route type with no name are two different screens, and comparing type and name
+    // alone reads the second one as no navigation at all - which is the defect this
+    // fallback exists to fix, one level down.
     final name = current.settings.name == null ? '' : ':${current.settings.name}';
-    return StackTop(active.length, '${current.runtimeType}$name');
+    return StackTop(active.length, '${current.runtimeType}$name#${current.hashCode}');
   } catch (_) {
     return null;
   }
