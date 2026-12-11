@@ -364,15 +364,6 @@ if [ "$LANG_CODE" = "en" ]; then
   KROWS=$(grep -v '^#' "$VOCAB" 2>/dev/null | awk -v K="$KIND" 'NF>=3 && $3==K' | wc -l | tr -d ' ')
   # A first run for a kind is an unverified baseline, not a pass. Nothing compared
   # here, so the set is reported UNMEASURED and the run cannot go green on it.
-  # A table written before the coarse hash became encoder-independent cannot be
-  # compared with these frames: they were hashed a different way. That is a comparison
-  # that cannot be made, not one that failed, so the set is UNMEASURED (exit 2) and the
-  # table is left alone. Seed it with a capture dispatched with WRITE_TABLE=1.
-  VMARK=$(sed -n 's/^# coarse: //p' "$VOCAB" 2>/dev/null | head -1)
-  if [ "${KROWS:-0}" -gt 0 ] && [ "$VMARK" != "tiff16" ]; then
-    warn "$VOCAB predates the encoder-independent coarse hash (marker '${VMARK:-none}'); its $KIND rows cannot be compared with these frames, so this set is unmeasured"
-    KROWS=0
-  fi
   [ "${KROWS:-0}" -gt 0 ] || echo unverified >> "$UNVERIFIED"
   if [ -f "$VOCAB" ] && [ "${KROWS:-0}" -gt 0 ]; then
     EMIS=0
@@ -451,7 +442,6 @@ if [ "$LANG_CODE" = "en" ]; then
   {
     echo "# Coarse 16x16 hashes of the English capture frames."
     echo "# package: $PKG"
-    echo "# coarse: tiff16"
     echo "# Written by tool/verify_shots.sh. Commit it so a non-English pass can be checked."
   } > "$BASELINE"
   fi
@@ -465,17 +455,12 @@ if [ "$LANG_CODE" = "en" ]; then
     echo "# Screens this capture walks, with the coarse hash each one produces and the"
     echo "# device kind it came from."
     echo "# package: $PKG"
-    echo "# coarse: tiff16"
     echo "# Written by tool/verify_shots.sh on an English run. English manifests are checked"
     echo "# against the rows for their own kind. Translated frames are not: different text"
     echo "# and a mirrored layout change the pixels, so a comparison with this table would"
     echo "# refuse every translated pass."
   } > "$VOCAB"
   fi
-  # The marker records which coarse-hash definition produced the rows. It is stamped on
-  # any table this run writes, not only one it creates, because a table that already
-  # held rows would otherwise never gain it.
-  grep -q '^# coarse: tiff16' "$VOCAB" || printf '%s\n' '# coarse: tiff16' >> "$VOCAB"
   { grep '^#' "$VOCAB" || true
     grep -v '^#' "$VOCAB" | awk -v K="$KIND" 'NF && !($3==K)'
   } > "$TMP/v.keep" && mv "$TMP/v.keep" "$VOCAB"
@@ -490,20 +475,22 @@ if [ "$LANG_CODE" = "en" ]; then
   { grep '^#' "$VOCAB" || true; grep -v '^#' "$VOCAB" | sort -u; } > "$TMP/v.new" \
     && mv "$TMP/v.new" "$VOCAB"
   echo "wrote $KIND rows to $BASELINE ($(grep -vc '^#' "$BASELINE") hashes) and $VOCAB"
-  # Two assertions on the writer itself. A row filter that matched nothing produced a
-  # table with no rows earlier tonight and the job still went green: the instrument
-  # failed and its failure read as a result. Neither of these is allowed to pass
-  # silently again.
+  # Two assertions on the writer itself, matching the nine repos that carry them: a row
+  # filter that matches nothing wrote an empty table this morning and the job stayed
+  # green, because a write run reports UNMEASURED and UNMEASURED reads like a state
+  # rather than a failure.
+  #
+  # One difference from the nine, and it is deliberate: a manifest line that starts with
+  # '-' is a named gap, not a dropped frame. This walker records gaps on purpose
+  # (not-applicable:no-arrival), so the check skips those lines. Without the skip, the
+  # guard fails a capture that correctly recorded a gap, which is the same defect in the
+  # other direction: a gate that cannot pass.
   grep -v '^#' "$VOCAB" | awk -v K="$KIND" 'NF>=3 && $3==K' > "$TMP/krows"
   WROTE=$(grep -c . "$TMP/krows" || true)
   [ "${WROTE:-0}" -gt 0 ] || die "the writer wrote no $KIND rows to $VOCAB; an empty table is a failed write, not a result"
   MISSING=""
   while read -r f id; do
     [ -n "${id:-}" ] || continue
-    # A line whose first field is '-' is a named gap: that screen has no frame by
-    # design, and the whole point of the gap rows is that a capture can record one
-    # and still pass. Skipping only comments here made the guard die on every write
-    # run that named a gap, which is a gate that cannot pass.
     case "$f" in \#*|-) continue ;; esac
     base=${id%%#*}
     grep -q "^$base " "$TMP/krows" || MISSING="$MISSING $base"
@@ -523,12 +510,6 @@ BHASHES=$(grep -v '^#' "$BASELINE" | grep -c . || true)
 # It is reported, not trusted: with no full English set there is nothing to
 # compare, so the language-switch count below is skipped rather than guessed.
 SWITCH_CHECK=1
-BMARK=$(sed -n 's/^# coarse: //p' "$BASELINE" | head -1)
-if [ "$BMARK" != "tiff16" ]; then
-  SWITCH_CHECK=0
-  echo unverified >> "$UNVERIFIED"
-  warn "$BASELINE predates the encoder-independent coarse hash (marker '${BMARK:-none}'); the English set must be written again before a translated pass can be checked, so this set is unmeasured"
-fi
 if [ "$BHASHES" -lt "$COMPARED" ]; then
   SWITCH_CHECK=0
   warn "$BASELINE holds $BHASHES hashes and this pass produced $COMPARED frames; it was written by this run's English pass, so the language-switch comparison is skipped and this set is not proven translated"
