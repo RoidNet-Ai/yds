@@ -279,6 +279,286 @@
    "explanation": "latent = gizli, uykuda. It stays hidden before showing symptoms.",
    "source": "RoidNet original, YDS-style",
    "sample": false
+  },
+  {
+   "id": "x021",
+   "q": "The new drug may ______ the pain without causing drowsiness.",
+   "choices": [
+    "relieve",
+    "exacerbate",
+    "worsen",
+    "alleviate"
+   ],
+   "answer": 0,
+   "explanation": "alleviate = hafifletmek, dindirmek. It reduces the pain without making the patient sleepy.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x022",
+   "q": "Her ______ notes made it easy for the next researcher to repeat the experiment.",
+   "choices": [
+    "hasty",
+    "careful",
+    "meticulous",
+    "disorganized"
+   ],
+   "answer": 1,
+   "explanation": "meticulous = titiz, kılı kırk yaran. Every detail was recorded with great care.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x023",
+   "q": "The auditors found a ______ between the two sets of accounts.",
+   "choices": [
+    "discrepancy",
+    "inconsistency",
+    "agreement",
+    "pattern"
+   ],
+   "answer": 2,
+   "explanation": "discrepancy = tutarsızlık, uyuşmazlık. The two sets of figures did not match.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x024",
+   "q": "Mobile phones have become ______ in every part of daily life.",
+   "choices": [
+    "ubiquitous",
+    "omnipresent",
+    "optional",
+    "rare"
+   ],
+   "answer": 3,
+   "explanation": "ubiquitous = her yerde bulunan. They are present everywhere, all the time.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x025",
+   "q": "Without maintenance the bridge will ______ within a decade.",
+   "choices": [
+    "last",
+    "deteriorate",
+    "disintegrate",
+    "improve"
+   ],
+   "answer": 3,
+   "explanation": "deteriorate = kötüleşmek, bozulmak. It will fall into a worse condition year by year.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x026",
+   "q": "His excuse sounded ______, but the timestamps proved it false.",
+   "choices": [
+    "plausible",
+    "convincing",
+    "absurd",
+    "honest"
+   ],
+   "answer": 0,
+   "explanation": "plausible = akla yatkın, inandırıcı görünen. It seemed reasonable until the records were checked.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x027",
+   "q": "The second paragraph is ______; it repeats what the first already says.",
+   "choices": [
+    "concise",
+    "redundant",
+    "original",
+    "indispensable"
+   ],
+   "answer": 1,
+   "explanation": "redundant = gereksiz, fazlalık. It adds nothing that was not already stated.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x028",
+   "q": "The villagers were warned that a flood was ______.",
+   "choices": [
+    "inevitable",
+    "imminent",
+    "distant",
+    "unlikely"
+   ],
+   "answer": 1,
+   "explanation": "imminent = çok yakın, an meselesi. It was expected to happen at any moment.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x029",
+   "q": "Children are often more ______ than adults give them credit for.",
+   "choices": [
+    "fragile",
+    "resilient",
+    "adaptable",
+    "vulnerable"
+   ],
+   "answer": 0,
+   "explanation": "resilient = dayanıklı, çabuk toparlanan. They recover from setbacks better than expected.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x030",
+   "q": "Heavy rain may ______ the rescue operation in the mountains.",
+   "choices": [
+    "accelerate",
+    "delay",
+    "assist",
+    "hinder"
+   ],
+   "answer": 3,
+   "explanation": "hinder = engellemek, zorlaştırmak. The rain makes the rescue slower and harder.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x031",
+   "q": "The contract's wording was so ______ that both sides claimed victory.",
+   "choices": [
+    "precise",
+    "contradictory",
+    "ambiguous",
+    "clear"
+   ],
+   "answer": 2,
+   "explanation": "ambiguous = belirsiz, iki anlama çekilebilir. It could be read in more than one way.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x032",
+   "q": "Consulting turned out to be far more ______ than teaching.",
+   "choices": [
+    "rewarding",
+    "lucrative",
+    "unprofitable",
+    "modest"
+   ],
+   "answer": 1,
+   "explanation": "lucrative = kazançlı, kârlı. It brought in much more money.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x033",
+   "q": "The district is ______ for its pickpockets and crowded markets.",
+   "choices": [
+    "unknown",
+    "famous",
+    "notorious",
+    "celebrated"
+   ],
+   "answer": 1,
+   "explanation": "notorious = kötü şöhretli. It is well known for something bad.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x034",
+   "q": "It would be ______ to save part of the salary each month.",
+   "choices": [
+    "reckless",
+    "advisable",
+    "prudent",
+    "foolish"
+   ],
+   "answer": 2,
+   "explanation": "prudent = ihtiyatlı, akıllıca. It is the sensible thing to do.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x035",
+   "q": "Clean water is becoming ______ in the region's largest cities.",
+   "choices": [
+    "plentiful",
+    "expensive",
+    "scarce",
+    "abundant"
+   ],
+   "answer": 2,
+   "explanation": "scarce = kıt, az bulunur. There is not enough of it to meet demand.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x036",
+   "q": "The data entry job was so ______ that few stayed longer than a month.",
+   "choices": [
+    "pleasant",
+    "stimulating",
+    "repetitive",
+    "tedious"
+   ],
+   "answer": 3,
+   "explanation": "tedious = sıkıcı, bıktırıcı. It was long, dull and repetitive.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x037",
+   "q": "Bamboo is a ______ material, used for everything from flooring to paper.",
+   "choices": [
+    "fragile",
+    "versatile",
+    "costly",
+    "multipurpose"
+   ],
+   "answer": 1,
+   "explanation": "versatile = çok yönlü, çok amaçlı. It can be used in many different ways.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x038",
+   "q": "The new evidence should ______ the scientist whose work was questioned.",
+   "choices": [
+    "vindicate",
+    "accuse",
+    "condemn",
+    "rehabilitate"
+   ],
+   "answer": 0,
+   "explanation": "vindicate = haklılığını kanıtlamak, aklamak. It proves that the criticism was unjustified.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x039",
+   "q": "Investors have grown ______ of promises that sound too good.",
+   "choices": [
+    "confident",
+    "wary",
+    "eager",
+    "suspicious"
+   ],
+   "answer": 1,
+   "explanation": "wary = temkinli, ihtiyatlı. They are careful because they have been burned before.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
+  },
+  {
+   "id": "x040",
+   "q": "Years of research will ______ in a single published paper.",
+   "choices": [
+    "commence",
+    "materialise",
+    "fail",
+    "culminate"
+   ],
+   "answer": 3,
+   "explanation": "culminate = sonuçlanmak, doruğa ulaşmak. The work reaches its final point in that paper.",
+   "source": "RoidNet original, YDS-style",
+   "sample": false
   }
  ]
 }
