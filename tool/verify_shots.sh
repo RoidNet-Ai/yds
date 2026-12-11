@@ -500,7 +500,11 @@ if [ "$LANG_CODE" = "en" ]; then
   MISSING=""
   while read -r f id; do
     [ -n "${id:-}" ] || continue
-    case "$f" in \#*) continue ;; esac
+    # A line whose first field is '-' is a named gap: that screen has no frame by
+    # design, and the whole point of the gap rows is that a capture can record one
+    # and still pass. Skipping only comments here made the guard die on every write
+    # run that named a gap, which is a gate that cannot pass.
+    case "$f" in \#*|-) continue ;; esac
     base=${id%%#*}
     grep -q "^$base " "$TMP/krows" || MISSING="$MISSING $base"
   done < "$MANIFEST"
