@@ -10,6 +10,13 @@ on:
       device:
         description: both, phone or pad
         default: both
+      write_table:
+        description: "0 or 1. 1 records this run's frames as the screen table for
+          its device kind, which is how a kind is seeded. Leave it 0 for a run that
+          compares. The baseline is the English one, so a seeding run is lang=en:
+          other locales are checked for contract completeness and distinctness, not
+          hash-compared against an English baseline."
+        default: "0"
 jobs:
   shots:
     runs-on: macos-latest
@@ -85,11 +92,28 @@ jobs:
           # run explains itself in the job summary and in the uploaded report.
           VERIFY_REPORT: tool/verify_report.txt
           CAPTURE_OUTCOME: ${{ steps.capture.outcome }}
+          # Empty when the input is not set, and the verifier reads an empty or
+          # absent WRITE_TABLE as 0, so a dispatch that ignores this input records
+          # nothing.
+          WRITE_TABLE: ${{ github.event.inputs.write_table }}
         run: |
           PKG=$(grep -hoE 'applicationId[[:space:]]*=?[[:space:]]*"[^"]+"' android/app/build.gradle android/app/build.gradle.kts 2>/dev/null | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
           if [ -z "$PKG" ]; then echo "::error::could not read applicationId from the app's gradle file"; exit 1; fi
           echo "package $PKG"
+          # 1 is a comparison that failed: the frames disagree with the baseline.
+          # 2 is UNMEASURED: nothing was compared. Both are red, because a gate whose
+          # first run is green has never checked anything, but they are not the same
+          # red: one is repaired by looking at the frames, the other by seeding.
+          # The verifier's own RESULT line reaches the job summary through report().
+          set +e
           bash tool/verify_shots.sh /tmp/shots "$LANG_CODE" tool/shot_baseline_en.txt "$PKG"
+          rc=$?
+          set -e
+          case "$rc" in
+            0) exit 0 ;;
+            2) echo "::error title=Unmeasured, not verified::nothing was compared for at least one device kind, and two causes look the same from here: no committed baseline rows for that kind, or a table written before the coarse hash became encoder-independent, which is missing its '# coarse: tiff16' marker. The verifier's warning line above names which one. Seeding fixes both: dispatch with write_table=1, which writes the rows and stamps the marker."; exit 2 ;;
+            *) echo "::error title=Comparison failed::the frames do not match the committed baseline for their kind. Read the frames before repairing the check."; exit "$rc" ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: always()
         with:
