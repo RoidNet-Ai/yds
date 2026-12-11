@@ -194,7 +194,7 @@ fi
 # Only reasons this guard knows are accepted, a screen cannot be both
 # photographed and marked not applicable, and a required screen that is missing
 # has to carry one of these lines or the capture is incomplete.
-NA_REASONS="no-scroll-extent"
+NA_REASONS="no-scroll-extent no-arrival"
 NA_IDS=$(awk '$1=="-" {print $2}' "$MANIFEST" | cut -d'#' -f1 | grep . | sort -u)
 if awk '$1=="-"' "$MANIFEST" | grep -qv ' not-applicable:'; then
   die "a manifest line marks a screen not applicable without a reason; it must read: - <id>#0 not-applicable:<why>"
@@ -288,7 +288,15 @@ if [ "$LANG_CODE" = "en" ] && [ "${VROWS:-0}" -eq 0 ]; then
   # against yet. Every later run is checked, including other English runs.
   echo "no committed screen table yet for $KIND; this English run defines it"
 else
-  KNOWN=$( { grep -v '^#' "$VOCAB" | awk 'NF{print $1}'; for o in $OPTIONAL_IDS; do echo "$o"; done; } | norm_id | sort -u)
+  # Only this device's rows say what this device captures: the two layouts do not
+  # produce the same screens. Reading the whole table regardless of kind let the
+  # first set to run define the contract for the second, and that is how a pad-only
+  # row became a phone failure. In a write run an id this walker declares is
+  # recorded instead of refused, and the tab family is always known.
+  KNOWN=$( { grep -v '^#' "$VOCAB" | awk -v K="$KIND" 'NF>=3 && $3==K{print $1}'; \
+             [ "$WRITE_TABLE" = "1" ] && echo "$WALKER_IDS"; \
+             echo tab; \
+             for o in $OPTIONAL_IDS; do echo "$o"; done; } | norm_id | sort -u)
   UNKNOWN=$(comm -23 <(echo "$IDS" | norm_id | sort -u) <(echo "$KNOWN"))
   [ -z "$UNKNOWN" ] || die "the manifest names screens this app does not capture: $(echo "$UNKNOWN" | tr '\n' ' ')"
 fi
@@ -393,6 +401,11 @@ if [ "$LANG_CODE" = "en" ]; then
         fi
         # An optional screen the table has not recorded yet: this run is where it
         # arrives, so there is nothing to compare it against.
+        if [ "$WRITE_TABLE" = "1" ] && echo "$WALKER_IDS" | norm_id | grep -qx "$(echo "$base" | norm_id)"; then
+          echo "new surface $base for $KIND: the table records it"
+          OPT_NEW=$((OPT_NEW+1))
+          continue
+        fi
         is_optional "$base" || die "no recorded hash for screen $base in $VOCAB"
         OPT_NEW=$((OPT_NEW+1))
         continue

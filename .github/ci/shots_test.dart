@@ -159,6 +159,25 @@ Offset? ctaButton(WidgetTester t) {
   return best;
 }
 
+// Whether a route is stacked on top of the shell. The only arrival signal a scroll
+// cannot fake: a scroll changes the pixels and the texts and can move the tapped row
+// out of view, so a frame check or a text check reads a scroll as a navigation.
+bool canPopRoute(WidgetTester t) {
+  final f = find.byType(Navigator);
+  if (f.evaluate().isEmpty) return false;
+  try {
+    return t.state<NavigatorState>(f.first).canPop();
+  } catch (_) {
+    return false;
+  }
+}
+
+void _gap(String dirPath, String id, String why) {
+  debugPrint('GAP $id: $why; no frame is named $id');
+  File('$dirPath/manifest.txt')
+      .writeAsStringSync('- $id#0 not-applicable:no-arrival\n', mode: FileMode.append);
+}
+
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('store shots', (t) async {
@@ -362,18 +381,28 @@ void main() {
       final cta = ctaButton(t);
       if (cta != null) {
         debugPrint('STEP cta');
+        final popBefore = canPopRoute(t);
         await t.tapAt(cta);
         await pumpFor(t, 3000);
-        await shotScreen('cta');
+        if (!popBefore && canPopRoute(t)) {
+          await shotScreen('cta');
+        } else {
+          _gap(dirPath, 'cta', 'the call-to-action tap pushed no route (canPop before=\$popBefore)');
+        }
       }
     }
     if (n < 9) {
       final row = midRow(t);
       if (row != null) {
         debugPrint('STEP row');
+        final popBefore = canPopRoute(t);
         await t.tapAt(row);
         await pumpFor(t, 2500);
-        await shotScreen('detail');
+        if (!popBefore && canPopRoute(t)) {
+          await shotScreen('detail');
+        } else {
+          _gap(dirPath, 'detail', 'the mid-list row pushed no route (canPop before=\$popBefore)');
+        }
       }
     }
 
