@@ -890,6 +890,23 @@ def check_g10_capture(app):
              'accepted, so a scrolled screen can be photographed more than once')]
 
 
+def check_bank_content(app):
+    """Bank content: every question row must survive a structural read, and the gate must run.
+
+    Exit 0 is the only pass. A missing tool/bank_content_gate.py is a FAIL rather than a SKIP,
+    because a rule that quietly disappears from the run is coverage that is not there. UNMEASURED
+    (exit 2) is a FAIL for the same reason: a repo that ships a bank and cannot be read has an
+    unmeasured bank, not a clean one.
+    """
+    path = os.path.join(app, 'tool', 'bank_content_gate.py')
+    if not os.path.isfile(path):
+        return [('G13', False, 'tool/bank_content_gate.py is missing, so the bank was not checked')]
+    rc, out = run('%s %s .' % (sys.executable, path), app)
+    lines = [l for l in out.strip().splitlines() if l.strip()]
+    detail = lines[-1] if lines else 'the bank content gate printed nothing'
+    return [('G13', rc == 0, detail)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--app-dir', required=True)
@@ -908,6 +925,7 @@ def main():
     rows += check_key_parity(app, files)
     rows += check_topic_labels(app, files)
     rows += check_ads(app, files)
+    rows += check_bank_content(app)
     rows += check_build(app, args.skip_tests)
     REQUIRED = {'G1', 'G2', 'G3', 'G4', 'G6', 'G10'}
     for i, (rid, ok, detail) in enumerate(rows):
