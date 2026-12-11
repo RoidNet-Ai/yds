@@ -1415,4 +1415,934 @@
     "term": "curb",
     "gloss": "يكبح، يحدّ من التصاعد"
   }
+,
+  "g001": {
+    "term": "had already started (past perfect)",
+    "gloss": "الماضي التام: حدث انتهى قبل حدث ماضٍ آخر؛ By the time + past simple"
+  }
+,
+  "g002": {
+    "term": "has lived (present perfect with since)",
+    "gloss": "المضارع التام مع since: حالة بدأت في الماضي وتستمر حتى الآن"
+  }
+,
+  "g003": {
+    "term": "have lost (present perfect)",
+    "gloss": "المضارع التام لحدث ماضٍ نتيجته ظاهرة في الحاضر"
+  }
+,
+  "g004": {
+    "term": "will be flying (future continuous)",
+    "gloss": "المستقبل المستمر: فعل سيكون جاريًا في لحظة مستقبلية"
+  }
+,
+  "g005": {
+    "term": "was checked (past simple passive)",
+    "gloss": "المبني للمجهول في الماضي: was/were + V3"
+  }
+,
+  "g006": {
+    "term": "had studied (third conditional)",
+    "gloss": "الشرط الثالث: if + past perfect, would have + V3 لحالة لم تتحقق"
+  }
+,
+  "g007": {
+    "term": "had (wish + past simple)",
+    "gloss": "wish + past simple للتعبير عن الأسف على وضع حاضر"
+  }
+,
+  "g009": {
+    "term": "has been translated (present perfect passive)",
+    "gloss": "المضارع التام المبني للمجهول: has/have been + V3، مع so far"
+  }
+,
+  "g010": {
+    "term": "will have been building (future perfect continuous)",
+    "gloss": "المستقبل التام المستمر: مدة تستمر حتى نقطة في المستقبل"
+  }
+,
+  "g013": {
+    "term": "interested in + V-ing",
+    "gloss": "interested in: حرف الجر الثابت in"
+  }
+,
+  "g015": {
+    "term": "good at + V-ing",
+    "gloss": "good at: حرف الجر الثابت at"
+  }
+,
+  "g025": {
+    "term": "such + (a/an) + adjective + noun",
+    "gloss": "such تسبق اسمًا موصوفًا؛ so تُستخدم مع الصفة أو الظرف وحدهما"
+  }
+,
+  "g027": {
+    "term": "in spite of + noun",
+    "gloss": "in spite of + اسم؛ ولا وجود لتركيب despite of"
+  }
+,
+  "g029": {
+    "term": "Not only did she pass (inversion)",
+    "gloss": "Not only في أول الجملة تقلب الفعل المساعد والفاعل"
+  }
+,
+  "g030": {
+    "term": "Hardly had we reached (inversion)",
+    "gloss": "Hardly + قلب + past perfect؛ والحدث الثاني في الماضي البسيط"
+  }
+,
+  "g031": {
+    "term": "No sooner ... than",
+    "gloss": "No sooner ... than؛ ومثلها hardly/scarcely ... when"
+  }
+,
+  "g033": {
+    "term": "had told (would rather + past perfect)",
+    "gloss": "would rather + past perfect للأسف على أمر في الماضي"
+  }
+,
+  "g037": {
+    "term": "mind + V-ing",
+    "gloss": "بعد mind يأتي الفعل بصيغة -ing"
+  }
+,
+  "g038": {
+    "term": "avoid + V-ing",
+    "gloss": "بعد avoid يأتي الفعل بصيغة -ing"
+  }
+,
+  "g039": {
+    "term": "look forward to + V-ing",
+    "gloss": "look forward to: الـ to هنا حرف جر يليه فعل بـ ing"
+  }
+,
+  "g040": {
+    "term": "advise + object + to-infinitive",
+    "gloss": "advise + مفعول + to + مصدر: ينصح شخصًا بفعل شيء"
+  }
+,
+  "v003": {
+    "term": "postpone",
+    "gloss": "يؤجّل، يرجئ إلى وقت لاحق"
+  }
+,
+  "v006": {
+    "term": "alleviate",
+    "gloss": "يخفّف، يقلّل من حدّة شيء"
+  }
+,
+  "v018": {
+    "term": "experimental",
+    "gloss": "تجريبي، ما زال تحت التجربة"
+  }
+,
+  "v022": {
+    "term": "banned",
+    "gloss": "محظور، ممنوع بقانون"
+  }
+,
+  "v028": {
+    "term": "denied",
+    "gloss": "نفى، أنكر صحة شيء"
+  }
+,
+  "v032": {
+    "term": "inflicted",
+    "gloss": "أوقع ضررًا، سبّب أذى"
+  }
+,
+  "v033": {
+    "term": "profound",
+    "gloss": "عميق، واسع المعرفة"
+  }
+,
+  "v034": {
+    "term": "surrender",
+    "gloss": "يستسلم، يسلّم نفسه"
+  }
+,
+  "v035": {
+    "term": "narrow",
+    "gloss": "يضيّق، يقلّص الفارق"
+  }
+,
+  "v343": {
+    "term": "guarantee",
+    "gloss": "يضمن"
+  }
+,
+  "v355": {
+    "term": "submit",
+    "gloss": "يسلّم، يقدّم"
+  }
+,
+  "v356": {
+    "term": "perusal",
+    "gloss": "قراءة متأنّية"
+  }
+,
+  "v357": {
+    "term": "informed",
+    "gloss": "أبلغ، أخبر"
+  }
+,
+  "v358": {
+    "term": "view",
+    "gloss": "منظر، إطلالة"
+  }
+,
+  "v360": {
+    "term": "interpretation",
+    "gloss": "تفسير، قراءة"
+  }
+,
+  "v361": {
+    "term": "appointed",
+    "gloss": "عيّن"
+  }
+,
+  "v364": {
+    "term": "command",
+    "gloss": "تمكّن، إجادة"
+  }
+,
+  "v368": {
+    "term": "presentation",
+    "gloss": "عرض، تقديم"
+  }
+,
+  "v369": {
+    "term": "redesigned",
+    "gloss": "أعاد تصميمه"
+  }
+,
+  "v370": {
+    "term": "final round",
+    "gloss": "الجولة الأخيرة"
+  }
+,
+  "v376": {
+    "term": "application",
+    "gloss": "تطبيق عملي"
+  }
+,
+  "v381": {
+    "term": "adopted",
+    "gloss": "تبنّى، أقرّ"
+  }
+,
+  "v383": {
+    "term": "deployed",
+    "gloss": "نشر، فعّل"
+  }
+,
+  "v384": {
+    "term": "architecture",
+    "gloss": "هندسة معمارية"
+  }
+,
+  "v386": {
+    "term": "violation",
+    "gloss": "خرق، مخالفة"
+  }
+,
+  "v394": {
+    "term": "observance",
+    "gloss": "التزام، مراعاة"
+  }
+,
+  "v397": {
+    "term": "stressed",
+    "gloss": "شدّد على، أكّد"
+  }
+,
+  "v399": {
+    "term": "received",
+    "gloss": "تلقّى"
+  }
+,
+  "v400": {
+    "term": "renovation",
+    "gloss": "تجديد، ترميم"
+  }
+,
+  "v401": {
+    "term": "certified",
+    "gloss": "صادق على، أكّد رسميًا"
+  }
+,
+  "v406": {
+    "term": "analysis",
+    "gloss": "تحليل"
+  }
+,
+  "v409": {
+    "term": "monitors",
+    "gloss": "يراقب، يتابع"
+  }
+,
+  "v411": {
+    "term": "patented",
+    "gloss": "سجّل براءة اختراع"
+  }
+,
+  "v413": {
+    "term": "extended",
+    "gloss": "مدّد"
+  }
+,
+  "v414": {
+    "term": "execution",
+    "gloss": "تنفيذ"
+  }
+,
+  "v415": {
+    "term": "retained",
+    "gloss": "احتفظ بـ"
+  }
+,
+  "v424": {
+    "term": "soil",
+    "gloss": "تربة"
+  }
+,
+  "v429": {
+    "term": "recognized",
+    "gloss": "قدّر، اعترف بـ"
+  }
+,
+  "v437": {
+    "term": "returned",
+    "gloss": "أعاد"
+  }
+,
+  "v438": {
+    "term": "rejection",
+    "gloss": "رفض"
+  }
+,
+  "v439": {
+    "term": "devised",
+    "gloss": "ابتكر، وضع خطة"
+  }
+,
+  "v440": {
+    "term": "cause",
+    "gloss": "سبب"
+  }
+,
+  "v442": {
+    "term": "rejection",
+    "gloss": "رفض"
+  }
+,
+  "v453": {
+    "term": "briefed",
+    "gloss": "أطلع، أحاط علمًا"
+  }
+,
+  "v455": {
+    "term": "flooded",
+    "gloss": "أغرق السوق بـ"
+  }
+,
+  "v458": {
+    "term": "reading",
+    "gloss": "قراءة، تفسير"
+  }
+,
+  "v461": {
+    "term": "proclaimed",
+    "gloss": "أعلن"
+  }
+,
+  "v463": {
+    "term": "leased",
+    "gloss": "استأجر"
+  }
+,
+  "v466": {
+    "term": "audit",
+    "gloss": "تدقيق، مراجعة مالية"
+  }
+,
+  "v468": {
+    "term": "steepness",
+    "gloss": "شدّة الانحدار"
+  }
+,
+  "v470": {
+    "term": "adaptation",
+    "gloss": "تكييف، تعديل"
+  }
+,
+  "v473": {
+    "term": "checked",
+    "gloss": "فحص، راجع"
+  }
+,
+  "v478": {
+    "term": "rendition",
+    "gloss": "أداء، عزف"
+  }
+,
+  "v479": {
+    "term": "gained",
+    "gloss": "كسب، حصل على"
+  }
+,
+  "v482": {
+    "term": "breach",
+    "gloss": "خرق"
+  }
+,
+  "v489": {
+    "term": "adjusted",
+    "gloss": "عدّل، ضبط"
+  }
+,
+  "v491": {
+    "term": "audits",
+    "gloss": "يدقّق، يفتّش"
+  }
+,
+  "v495": {
+    "term": "redesigned",
+    "gloss": "أعاد تصميمه"
+  }
+,
+  "v497": {
+    "term": "showed around",
+    "gloss": "اصطحب في جولة"
+  }
+,
+  "v498": {
+    "term": "rehearsal",
+    "gloss": "بروفة، تدريب"
+  }
+,
+  "x002": {
+    "term": "extravagant",
+    "gloss": "مسرف، مبذّر في الإنفاق"
+  }
+,
+  "x003": {
+    "term": "ingenious",
+    "gloss": "بارع، مبتكر وحاذق"
+  }
+,
+  "x008": {
+    "term": "falsified",
+    "gloss": "زيَّف، حرَّف السجلات"
+  }
+,
+  "x012": {
+    "term": "exonerate",
+    "gloss": "يبرّئ من التهمة"
+  }
+,
+  "x015": {
+    "term": "critical",
+    "gloss": "حرج، خطر على الحياة"
+  }
+,
+  "x016": {
+    "term": "ratified",
+    "gloss": "صادق على، أقرّ رسميًا"
+  }
+,
+  "x017": {
+    "term": "insincere",
+    "gloss": "غير صادق، متصنّع"
+  }
+,
+  "x019": {
+    "term": "assumed name",
+    "gloss": "اسم مستعار"
+  }
+,
+  "x020": {
+    "term": "latent",
+    "gloss": "كامن، خفيّ لا يظهر بعد"
+  }
+,
+  "v061": {
+    "term": "protect",
+    "gloss": "يحمي، يحمي من"
+  }
+,
+  "v063": {
+    "term": "profound",
+    "gloss": "عميق، واسع"
+  }
+,
+  "v065": {
+    "term": "ruined",
+    "gloss": "أفسد، دمّر"
+  }
+,
+  "v071": {
+    "term": "observe",
+    "gloss": "يلتزم بـ، يراعي"
+  }
+,
+  "v083": {
+    "term": "approve",
+    "gloss": "يوافق على، يعتمد"
+  }
+,
+  "v086": {
+    "term": "fixed income",
+    "gloss": "دخل ثابت"
+  }
+,
+  "v094": {
+    "term": "claims",
+    "gloss": "يزعم، يدّعي"
+  }
+,
+  "v098": {
+    "term": "steep",
+    "gloss": "حادّ، سريع الارتفاع"
+  }
+,
+  "v103": {
+    "term": "compete",
+    "gloss": "ينافس"
+  }
+,
+  "v104": {
+    "term": "subsided",
+    "gloss": "خفت، تراجع"
+  }
+,
+  "v107": {
+    "term": "repeated",
+    "gloss": "كرّر"
+  }
+,
+  "v108": {
+    "term": "forced",
+    "gloss": "متكلّف، غير طبيعي"
+  }
+,
+  "v113": {
+    "term": "prolong",
+    "gloss": "يطيل، يمدّد"
+  }
+,
+  "v114": {
+    "term": "fearless",
+    "gloss": "بلا خوف، جسور"
+  }
+,
+  "v117": {
+    "term": "cut down on",
+    "gloss": "يقلّل من"
+  }
+,
+  "v124": {
+    "term": "endless",
+    "gloss": "لا ينتهي، متواصل"
+  }
+,
+  "v126": {
+    "term": "warns",
+    "gloss": "يحذّر"
+  }
+,
+  "v130": {
+    "term": "side effect",
+    "gloss": "أثر جانبي"
+  }
+,
+  "v132": {
+    "term": "impose",
+    "gloss": "يفرض (غرامة)"
+  }
+,
+  "v134": {
+    "term": "sank",
+    "gloss": "غرق"
+  }
+,
+  "v135": {
+    "term": "insufficient",
+    "gloss": "غير كافٍ"
+  }
+,
+  "v137": {
+    "term": "summit",
+    "gloss": "قمة الجبل"
+  }
+,
+  "v138": {
+    "term": "demand",
+    "gloss": "يطالب بـ"
+  }
+,
+  "v146": {
+    "term": "tireless",
+    "gloss": "لا يعرف التعب"
+  }
+,
+  "v150": {
+    "term": "reluctantly",
+    "gloss": "على مضض، بتردّد"
+  }
+,
+  "v151": {
+    "term": "affect",
+    "gloss": "يؤثّر في"
+  }
+,
+  "v154": {
+    "term": "vanished",
+    "gloss": "اختفى، اندثر"
+  }
+,
+  "v156": {
+    "term": "destroy",
+    "gloss": "يدمّر"
+  }
+,
+  "v164": {
+    "term": "charge interest",
+    "gloss": "يفرض فائدة"
+  }
+,
+  "v167": {
+    "term": "out of place",
+    "gloss": "في غير موضعه، غير لائق"
+  }
+,
+  "v172": {
+    "term": "bravery",
+    "gloss": "شجاعة، بسالة"
+  }
+,
+  "v176": {
+    "term": "efficient",
+    "gloss": "فعّال، ذو كفاءة"
+  }
+,
+  "v178": {
+    "term": "causes",
+    "gloss": "أسباب"
+  }
+,
+  "v179": {
+    "term": "compensate",
+    "gloss": "يعوّض، يجبر الضرر"
+  }
+,
+  "v184": {
+    "term": "narrow",
+    "gloss": "يضيّق، يقلّص"
+  }
+,
+  "v185": {
+    "term": "draw inspiration",
+    "gloss": "يستلهم"
+  }
+,
+  "v186": {
+    "term": "courage",
+    "gloss": "شجاعة"
+  }
+,
+  "v187": {
+    "term": "acknowledged",
+    "gloss": "أقرّ بـ، اعترف بـ"
+  }
+,
+  "v190": {
+    "term": "reckless",
+    "gloss": "متهوّر، غير مسؤول"
+  }
+,
+  "v196": {
+    "term": "reluctant",
+    "gloss": "غير راغب، متردّد"
+  }
+,
+  "v199": {
+    "term": "interpret",
+    "gloss": "يفسّر، يشرح المعنى"
+  }
+,
+  "v204": {
+    "term": "take over",
+    "gloss": "يتولّى، يستلم"
+  }
+,
+  "v210": {
+    "term": "hold",
+    "gloss": "يتمسّك بـ، يدافع عن"
+  }
+,
+  "v214": {
+    "term": "inspection",
+    "gloss": "تفتيش، فحص"
+  }
+,
+  "v218": {
+    "term": "sentenced",
+    "gloss": "حكم على، قضى بـ"
+  }
+,
+  "v220": {
+    "term": "tirelessly",
+    "gloss": "بلا كلل"
+  }
+,
+  "v221": {
+    "term": "reach a decision",
+    "gloss": "يتوصّل إلى قرار"
+  }
+,
+  "v223": {
+    "term": "eagerness",
+    "gloss": "شغف، حرص على التعلّم"
+  }
+,
+  "v225": {
+    "term": "casual",
+    "gloss": "متساهل، غير جدّي"
+  }
+,
+  "v227": {
+    "term": "remain silent",
+    "gloss": "يبقى صامتًا"
+  }
+,
+  "v228": {
+    "term": "incurable",
+    "gloss": "غير قابل للشفاء"
+  }
+,
+  "v232": {
+    "term": "ravaged",
+    "gloss": "خرّب، دمّر بعنف"
+  }
+,
+  "v233": {
+    "term": "adopt",
+    "gloss": "يتبنّى، يأخذ بـ"
+  }
+,
+  "v240": {
+    "term": "flawless",
+    "gloss": "بلا عيب، متكامل"
+  }
+,
+  "v247": {
+    "term": "efficacy",
+    "gloss": "فعالية، جدوى"
+  }
+,
+  "v250": {
+    "term": "gruelling",
+    "gloss": "مُنهِك، شاقّ"
+  }
+,
+  "v252": {
+    "term": "search",
+    "gloss": "بحث، عملية تفتيش"
+  }
+,
+  "v253": {
+    "term": "arrogant",
+    "gloss": "متكبّر"
+  }
+,
+  "v254": {
+    "term": "alleviate",
+    "gloss": "يخفّف"
+  }
+,
+  "v255": {
+    "term": "safeguard",
+    "gloss": "يحمي، يصون"
+  }
+,
+  "v258": {
+    "term": "abrupt",
+    "gloss": "مفاجئ، غير متوقّع"
+  }
+,
+  "v265": {
+    "term": "in common",
+    "gloss": "مشترك بينهما"
+  }
+,
+  "v266": {
+    "term": "imposed",
+    "gloss": "فرض"
+  }
+,
+  "v267": {
+    "term": "confident",
+    "gloss": "واثق من نفسه"
+  }
+,
+  "v268": {
+    "term": "surrender",
+    "gloss": "يسلّم (سلاحه)"
+  }
+,
+  "v273": {
+    "term": "falsifying",
+    "gloss": "تزوير، تحريف"
+  }
+,
+  "v274": {
+    "term": "scenery",
+    "gloss": "منظر طبيعي"
+  }
+,
+  "v276": {
+    "term": "bear a resemblance",
+    "gloss": "يشبه، يحمل شبهًا"
+  }
+,
+  "v277": {
+    "term": "compensate",
+    "gloss": "يعوّض"
+  }
+,
+  "v278": {
+    "term": "profound",
+    "gloss": "عميق"
+  }
+,
+  "v279": {
+    "term": "close down",
+    "gloss": "يغلق، يوقف النشاط"
+  }
+,
+  "v280": {
+    "term": "lack",
+    "gloss": "نقص، انعدام"
+  }
+,
+  "v281": {
+    "term": "halt",
+    "gloss": "يوقف، يوقف التقدّم"
+  }
+,
+  "v285": {
+    "term": "detected",
+    "gloss": "كشف، رصد"
+  }
+,
+  "v287": {
+    "term": "evacuated",
+    "gloss": "أخلّى، أجلّى السكان"
+  }
+,
+  "v288": {
+    "term": "impact",
+    "gloss": "أثر، وقع"
+  }
+,
+  "v290": {
+    "term": "survivors",
+    "gloss": "الناجون"
+  }
+,
+  "v292": {
+    "term": "an eye for detail",
+    "gloss": "دقّة الملاحظة، حسّ التفاصيل"
+  }
+,
+  "v294": {
+    "term": "supply",
+    "gloss": "إمداد، مخزون"
+  }
+,
+  "v298": {
+    "term": "command of",
+    "gloss": "تمكّن من، إجادة"
+  }
+,
+  "v302": {
+    "term": "residents",
+    "gloss": "السكان، القاطنون"
+  }
+,
+  "v303": {
+    "term": "address",
+    "gloss": "يتناول، يعالج (مسألة)"
+  }
+,
+  "v304": {
+    "term": "ignorant",
+    "gloss": "جاهل"
+  }
+,
+  "v306": {
+    "term": "eruption",
+    "gloss": "ثوران"
+  }
+,
+  "v308": {
+    "term": "unwilling",
+    "gloss": "غير راغب، رافض"
+  }
+,
+  "v309": {
+    "term": "resign",
+    "gloss": "يستقيل"
+  }
+,
+  "v310": {
+    "term": "similarity",
+    "gloss": "تشابه"
+  }
+,
+  "v318": {
+    "term": "declared",
+    "gloss": "أعلن"
+  }
+,
+  "v319": {
+    "term": "location",
+    "gloss": "موقع، مكان"
+  }
+,
+  "v325": {
+    "term": "postponed",
+    "gloss": "أجّل"
+  }
+,
+  "v327": {
+    "term": "take seriously",
+    "gloss": "يأخذ على محمل الجد"
+  }
+,
+  "v328": {
+    "term": "water",
+    "gloss": "مياه"
+  }
+,
+  "v331": {
+    "term": "compels",
+    "gloss": "يرغم، يلزم"
+  }
+,
+  "v336": {
+    "term": "inattention",
+    "gloss": "قلّة انتباه، إهمال"
+  }
+,
+  "v337": {
+    "term": "intends",
+    "gloss": "ينوي، يعتزم"
+  }
+,
+  "v340": {
+    "term": "termination",
+    "gloss": "إنهاء، فسخ"
+  }
 }
