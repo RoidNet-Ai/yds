@@ -7,6 +7,7 @@
 // and when a run is isolated - so a change to the helper is visible as a failing
 // case rather than as a screen someone has to notice.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:yds/core/l10n/text_direction.dart';
 
