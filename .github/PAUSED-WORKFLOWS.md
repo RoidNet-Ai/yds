@@ -15,3 +15,11 @@ the workflow live. This repo is not part of that work right now.
 re-enables that workflow. If you touch `ios-screenshots.yml` here, even to edit a comment,
 it comes back on and will start queueing macOS runs again. Pause it again in the same
 commit if that is not what you meant.
+
+## A bare `flutter test` is red here by design
+
+The screenshot-tagged goldens (`test/screenshot_test.dart`, tag `screenshots`) only match in the
+capture environment. On another machine they diff by a fraction of a percent on font rendering
+alone. CI excludes them on purpose with `flutter test --exclude-tags screenshots`, and that is
+the command to trust locally. Do not regenerate the goldens to make a bare `flutter test` pass;
+that removes the only thing they are for.
