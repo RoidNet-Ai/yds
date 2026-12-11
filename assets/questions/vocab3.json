@@ -104,7 +104,7 @@
    "choices": [
     "replace",
     "polish",
-    "ignore",
+    "ignore completely",
     "copy"
    ],
    "answer": 0,
@@ -243,7 +243,7 @@
    "q": "The witness was ______ to testify because she feared revenge.",
    "choices": [
     "proud",
-    "quick",
+    "quick to agree",
     "reluctant",
     "eager"
    ],
@@ -385,7 +385,7 @@
     "helpful",
     "short",
     "ambiguous",
-    "clear"
+    "clear and easy to follow"
    ],
    "answer": 2,
    "explanation": "ambiguous = belirsiz, muğlak. The instructions could be read two ways.",

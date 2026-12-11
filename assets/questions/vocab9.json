@@ -61,7 +61,7 @@
    "q": "The company decided to ______ the faulty part free of charge.",
    "choices": [
     "patent",
-    "sell",
+    "sell off",
     "hide",
     "replace"
    ],
@@ -398,7 +398,7 @@
    "choices": [
     "sold",
     "credited",
-    "forgot",
+    "forgot entirely",
     "denied"
    ],
    "answer": 1,

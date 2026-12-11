@@ -200,7 +200,7 @@
    "id": "v395",
    "q": "The company ______ its product line to include vegan options.",
    "choices": [
-    "reduced",
+    "reduced sharply",
     "broadened",
     "hid",
     "sold"
@@ -343,7 +343,7 @@
     "sold",
     "hid",
     "circulated",
-    "forgot"
+    "forgot to mention"
    ],
    "answer": 2,
    "explanation": "circulate = dağıtmak, dolaşıma sokmak. Everyone received them.",
@@ -398,7 +398,7 @@
    "choices": [
     "monitors",
     "sells",
-    "ignores",
+    "ignores on purpose",
     "hides"
    ],
    "answer": 0,
