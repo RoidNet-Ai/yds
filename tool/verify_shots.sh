@@ -490,6 +490,21 @@ if [ "$LANG_CODE" = "en" ]; then
   { grep '^#' "$VOCAB" || true; grep -v '^#' "$VOCAB" | sort -u; } > "$TMP/v.new" \
     && mv "$TMP/v.new" "$VOCAB"
   echo "wrote $KIND rows to $BASELINE ($(grep -vc '^#' "$BASELINE") hashes) and $VOCAB"
+  # Two assertions on the writer itself. A row filter that matched nothing produced a
+  # table with no rows earlier tonight and the job still went green: the instrument
+  # failed and its failure read as a result. Neither of these is allowed to pass
+  # silently again.
+  grep -v '^#' "$VOCAB" | awk -v K="$KIND" 'NF>=3 && $3==K' > "$TMP/krows"
+  WROTE=$(grep -c . "$TMP/krows" || true)
+  [ "${WROTE:-0}" -gt 0 ] || die "the writer wrote no $KIND rows to $VOCAB; an empty table is a failed write, not a result"
+  MISSING=""
+  while read -r f id; do
+    [ -n "${id:-}" ] || continue
+    case "$f" in \#*) continue ;; esac
+    base=${id%%#*}
+    grep -q "^$base " "$TMP/krows" || MISSING="$MISSING $base"
+  done < "$MANIFEST"
+  [ -z "$MISSING" ] || die "the table writer dropped frame id(s) this capture declared:$MISSING - every declared frame is either a row in the table or a named gap in the manifest"
   fi
   return 0
 fi
