@@ -37,6 +37,12 @@
 #                   seed the baseline with a dispatch that sets WRITE_TABLE=1, then
 #                   compare against it. A gate whose first run is green has never
 #                   checked anything.
+#
+# What this script cannot measure here: the contract classification below is exercised
+# by a rig that runs it in isolation, because the end-to-end path needs sips for frame
+# sizes and downscaling and is unmeasured where sips is absent. A green rig is not a
+# green script. The stale-table path (exit 2) names a surface the walker no longer
+# walks; it can never turn a failing set green, because that path never exits 0.
 set -u
 DIR=${1:?shot dir}
 LANG_CODE=${2:-en}
