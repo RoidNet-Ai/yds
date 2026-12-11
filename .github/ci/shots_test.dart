@@ -387,7 +387,7 @@ void main() {
         if (!popBefore && canPopRoute(t)) {
           await shotScreen('cta');
         } else {
-          _gap(dirPath, 'cta', 'the call-to-action tap pushed no route (canPop before=\$popBefore)');
+          _gap(dirPath, 'cta', 'the call-to-action tap pushed no route (canPop before=$popBefore)');
         }
       }
     }
@@ -401,7 +401,7 @@ void main() {
         if (!popBefore && canPopRoute(t)) {
           await shotScreen('detail');
         } else {
-          _gap(dirPath, 'detail', 'the mid-list row pushed no route (canPop before=\$popBefore)');
+          _gap(dirPath, 'detail', 'the mid-list row pushed no route (canPop before=$popBefore)');
         }
       }
     }
