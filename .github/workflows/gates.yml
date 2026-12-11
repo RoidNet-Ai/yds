@@ -1,8 +1,11 @@
 name: Gates
 
-# The gate files in this repo are copies of RoidNet-Ai/exam-gates. This leg fails when the
-# copy here is not the canonical bytes, and names both md5s when it does, so a rule that
-# changed in one repo and not another is visible instead of assumed.
+# The gate files in this repo are copies of RoidNet-Ai/exam-gates, and this leg checks
+# them against the commit this repo was synced from - not against canonical's main.
+# Comparing against main turned every app red the moment a template commit landed, which
+# is a run about the template reported as a run about the app. Whether this repo is
+# behind canonical is a separate scheduled job (Gates drift), so neither answer hides
+# behind the other.
 on:
   push:
   pull_request:
@@ -12,9 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - id: pin
+        name: Read the pinned canonical commit
+        run: |
+          sha=$(sed -n 's/^commit: //p' tool/exam-gates-pin.txt 2>/dev/null | head -1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "pinned: ${sha:-none, falling back to main}"
       - uses: actions/checkout@v4
         with:
           repository: RoidNet-Ai/exam-gates
           path: .exam-gates
-      - name: The gate files are the canonical bytes
+          ref: ${{ steps.pin.outputs.sha || 'main' }}
+      - name: The gate files are the pinned canonical bytes
         run: python3 .exam-gates/tools/sync_gates.py check --repo .

@@ -1,0 +1,23 @@
+name: Gates drift
+
+# Is this repo behind the canonical gates? That is a question app CI must not answer: a
+# template commit is not a defect in the app, and a red run about the template reads
+# exactly like a red run about the app. This job asks it on its own, daily and on
+# demand, and fails here rather than in the app's CI.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: RoidNet-Ai/exam-gates
+          path: .exam-gates
+          fetch-depth: 0
+      - name: Is this repo behind canonical?
+        run: python3 .exam-gates/tools/sync_gates.py drift --repo . --canonical .exam-gates
