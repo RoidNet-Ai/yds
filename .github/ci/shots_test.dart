@@ -178,6 +178,49 @@ void _gap(String dirPath, String id, String why) {
       .writeAsStringSync('- $id#0 not-applicable:no-arrival\n', mode: FileMode.append);
 }
 
+/// Bring the home screen back to the top of its own content.
+///
+/// The scroll step leaves the home screen part-way down, and a pop back to the shell
+/// does not reset a ScrollController: the offset survives the route. Anything the
+/// walker looks for above the fold - a call-to-action card, a primary button - is
+/// invisible from there, and a step that looked anyway would name a gap the app does
+/// not have. The pre-state is enforced rather than assumed: shell first, then offset
+/// zero, and the step throws if it cannot get there.
+Future<void> homeToTop(WidgetTester t, Offset homeTab) async {
+  for (var i = 0; i < 4; i++) {
+    final nav = navTargets(t);
+    if (nav.isEmpty) break;
+    if (nav.length >= 2) {
+      await t.binding.handlePopRoute();
+      await pumpFor(t, 1000);
+      continue;
+    }
+    break;
+  }
+  final nav = navTargets(t);
+  if (nav.isEmpty) {
+    throw StateError('the shell bar is not on screen, so the walk cannot return to the '
+        'home screen at offset zero');
+  }
+  await t.tapAt(homeTab);
+  await pumpFor(t, 1200);
+  for (var i = 0; i < 5; i++) {
+    final sc = find.byType(Scrollable);
+    if (sc.evaluate().isEmpty) return;
+    double px;
+    try {
+      px = t.state<ScrollableState>(sc.first).position.pixels;
+    } catch (_) {
+      return;
+    }
+    if (px <= 0.5) return;
+    await t.drag(sc.first, const Offset(0, 600));
+    await pumpFor(t, 900);
+  }
+  throw StateError('the home content would not return to offset zero, so any lookup '
+      'from here would describe the walk position and not the app');
+}
+
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('store shots', (t) async {
@@ -378,6 +421,8 @@ void main() {
       }
     }
     if (n < 9) {
+      // Pre-state: shell, offset zero. The call-to-action sits above the fold.
+      await homeToTop(t, home);
       final cta = ctaButton(t);
       if (cta != null) {
         debugPrint('STEP cta');
@@ -392,6 +437,9 @@ void main() {
       }
     }
     if (n < 9) {
+      // Pre-state: shell, offset zero, so a row tap starts from a list and a pushed
+      // route is unambiguous.
+      await homeToTop(t, home);
       final row = midRow(t);
       if (row != null) {
         debugPrint('STEP row');
