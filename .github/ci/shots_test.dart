@@ -176,16 +176,48 @@ class StackTop {
 // pages API. Null is not "no navigation": it means this walker cannot judge arrival
 // here, and the caller records a named gap instead of guessing from a boolean that
 // means something else.
+// A stack top, from whichever navigator this app uses.
+//
+// The pages API is the clean read where it exists, but it is empty on a Navigator
+// 1.0 app even while routes are pushed, and null here means "unmeasured", which the
+// tap steps record as a gap. That is how one capture lost cta and detail with the
+// taps having worked: the walker could not see the stack, so it blamed the app.
+//
+// When pages is empty the stack is read from the routes themselves. A route is on
+// the stack while it is active, and the one on top is the current one, so counting
+// the active routes is the depth and naming the current route is the top.
 StackTop? stackTop(WidgetTester t) {
   final f = find.byType(Navigator);
   if (f.evaluate().isEmpty) return null;
   try {
     final pages = t.state<NavigatorState>(f.first).widget.pages;
-    if (pages.isEmpty) return null;
-    final last = pages.last;
-    final name = last.name == null ? '' : ':${last.name}';
-    final key = last.key == null ? '' : '#${last.key}';
-    return StackTop(pages.length, '${last.runtimeType}$name$key');
+    if (pages.isNotEmpty) {
+      final last = pages.last;
+      final name = last.name == null ? '' : ':${last.name}';
+      final key = last.key == null ? '' : '#${last.key}';
+      return StackTop(pages.length, '${last.runtimeType}$name$key');
+    }
+  } catch (_) {
+    // A navigator that cannot be read here is not the end of it: the routes below
+    // may still be visible.
+  }
+  try {
+    final active = <Route<dynamic>>{};
+    Route<dynamic>? current;
+    for (final e in t.allElements) {
+      Route<dynamic>? r;
+      try {
+        r = ModalRoute.of(e);
+      } catch (_) {
+        r = null;
+      }
+      if (r == null || !r.isActive) continue;
+      active.add(r);
+      if (r.isCurrent) current = r;
+    }
+    if (active.isEmpty || current == null) return null;
+    final name = current.settings.name == null ? '' : ':${current.settings.name}';
+    return StackTop(active.length, '${current.runtimeType}$name');
   } catch (_) {
     return null;
   }
