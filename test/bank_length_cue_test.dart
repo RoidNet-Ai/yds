@@ -120,7 +120,7 @@ void main() {
         'ceiling=${(ceiling * 100).toStringAsFixed(1)}% '
         'floor=${(floor * 100).toStringAsFixed(1)}% '
         'observed=${(obs * 100).toStringAsFixed(1)}% = ${mult.toStringAsFixed(2)}x chance '
-        'noise=+${(3 * sd * 100).toStringAsFixed(1)}pp (3 SE, reported not binding) '
+        'noise=${(noise * 100).toStringAsFixed(1)}% (3 SE, reported not binding) '
         'rows to change=$rowsToChange';
 
     if (uniq < 20) {
