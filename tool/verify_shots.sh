@@ -226,13 +226,36 @@ echo "distinct screens in the manifest: $COUNT"
 # table, plus the ones every walker reaches. Each is photographed or it is marked
 # not applicable with a reason the guard knows; a missed surface is named here
 # rather than counted, so the failure says which screen is missing.
-CONTRACT_IDS=$( { [ -f "$VOCAB" ] && grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}'; for r in $REQUIRED_IDS; do echo "$r"; done; } | norm_id | sort -u)
+# A table entry the walker no longer walks is a stale table, not a surface this
+# run missed. The walker's own id vocabulary is read from the capture test, so the
+# two are told apart instead of both being reported as a missed surface. The bound:
+# with no capture test at $WALKER_TEST the vocabulary is empty, the distinction
+# cannot be made, and a table entry is reported as a miss as before.
+TABLE_IDS=$( { [ -f "$VOCAB" ] && grep -v '^#' "$VOCAB" 2>/dev/null | awk 'NF{print $1}'; } | norm_id | sort -u)
+CONTRACT_IDS=$( { echo "$TABLE_IDS"; for r in $REQUIRED_IDS; do echo "$r"; done; } | norm_id | sort -u)
+WALKER_TEST=${WALKER_TEST:-.github/ci/shots_test.dart}
+WALKER_IDS=""
+if [ -f "$WALKER_TEST" ]; then
+  WALKER_IDS=$(grep -oE "shotScreen\('[A-Za-z_0-9]+'" "$WALKER_TEST" | sed -E "s/.*'([A-Za-z_0-9]+)'/\1/" | norm_id | sort -u)
+  echo "walker surfaces read from $WALKER_TEST: $(echo "$WALKER_IDS" | grep -c . || true)"
+else
+  echo "walker surfaces not read: $WALKER_TEST is not here, so a table entry this walker no longer walks is reported as a missed surface"
+fi
 MISSED=""
+STALE=""
 for want in $CONTRACT_IDS; do
   echo "$IDS" | norm_id | grep -qx "$want" && continue
   echo "$NA_IDS" | grep -qx "$want" && continue
+  if [ -n "$WALKER_IDS" ] && echo "$TABLE_IDS" | grep -qx "$want" && ! echo "$WALKER_IDS" | grep -qx "$want"; then
+    STALE="$STALE $want"
+    continue
+  fi
   MISSED="$MISSED $want"
 done
+if [ -n "$STALE" ]; then
+  echo "RESULT: UNMEASURED - the screen table $VOCAB is stale: it names surface(s) this walker no longer walks:$STALE. This run did not miss them; regenerate the table from a capture dispatched with WRITE_TABLE=1."
+  exit 2
+fi
 if [ -n "$MISSED" ]; then
   die "the capture missed contract surface(s):$MISSED. Photograph each one, or record it in the manifest as \"- <id>#0 not-applicable:<reason>\" with a reason this guard knows, so a short set says which surface it is short of."
 fi
