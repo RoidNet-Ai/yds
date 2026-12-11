@@ -27,4 +27,4 @@ jobs:
           path: .exam-gates
           ref: ${{ steps.pin.outputs.sha || 'main' }}
       - name: The gate files are the pinned canonical bytes
-        run: python3 .exam-gates/tools/sync_gates.py check --repo .
+        run: python3 .exam-gates/tools/sync_gates.py check --repo . --require-pin
