@@ -31,6 +31,18 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
+      # flutter analyze skips dot-directories, so .github/ci/shots_test.dart - the capture
+      # walker - was never analyzed. A walker that did not compile only failed when a
+      # 20-minute capture run reached it: of ten capture builds this morning, six were
+      # cancelled, three failed and one finished, and 150.1 of their 189.8 minutes
+      # produced nothing. This fails in seconds instead. The copy exists only for the
+      # length of the step, so nothing else ever sees it.
+      - name: Analyze the capture walker
+        run: |
+          mkdir -p tool/_walker_analyze
+          cp .github/ci/shots_test.dart tool/_walker_analyze/walker.dart
+          flutter analyze tool/_walker_analyze/walker.dart
+          rm -rf tool/_walker_analyze
       # The locale-completeness guard and the rest of the suite run here on
       # every push. Screenshot tests need a simulator, so they are excluded.
       - run: flutter test --exclude-tags screenshots
