@@ -89,7 +89,7 @@
    "q": "Many species are ______ because of the destruction of their habitats.",
    "choices": [
     "endangered",
-    "tame",
+    "diminishing",
     "numerous",
     "thriving"
    ],
@@ -230,7 +230,7 @@
    "choices": [
     "exclude",
     "decorate",
-    "spoil",
+    "contribute",
     "constitute"
    ],
    "answer": 3,
@@ -285,7 +285,7 @@
    "q": "Scientists have ______ a new species of frog in the rainforest.",
    "choices": [
     "identified",
-    "erased",
+    "discovered",
     "feared",
     "chased"
    ],
@@ -329,7 +329,7 @@
     "boring",
     "captivating",
     "confusing",
-    "short"
+    "overwhelming"
    ],
    "answer": 1,
    "explanation": "captivating = büyüleyici. Everyone listened with full attention.",
@@ -340,7 +340,7 @@
    "id": "v085",
    "q": "The new evidence may ______ the suspect's version of events.",
    "choices": [
-    "repeat",
+    "corroborate",
     "hide",
     "contradict",
     "confirm"
@@ -410,7 +410,7 @@
    "id": "v090",
    "q": "The soldiers showed great ______ during the long and difficult march.",
    "choices": [
-    "fear",
+    "tolerance",
     "endurance",
     "anger",
     "laziness"
@@ -424,7 +424,7 @@
    "id": "v091",
    "q": "The politician's promises were met with ______ by the skeptical press.",
    "choices": [
-    "joy",
+    "skepticism",
     "applause",
     "silence",
     "suspicion"
@@ -509,7 +509,7 @@
    "q": "The child's illness was ______ by a simple blood test.",
    "choices": [
     "caused",
-    "cured",
+    "confirmed",
     "hidden",
     "diagnosed"
    ],
