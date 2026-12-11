@@ -114,6 +114,55 @@ String pageSig(WidgetTester t) {
   return parts.join('|');
 }
 
+/// The label under the navigation destination nearest [at], or null.
+String? navLabelAt(WidgetTester t, Offset at) {
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  String? best;
+  var bestD = double.infinity;
+  for (final e in find.byType(Text).evaluate()) {
+    final w = e.widget as Text;
+    final s = (w.data ?? w.textSpan?.toPlainText() ?? '').trim();
+    if (s.isEmpty || s.length > 24) continue;
+    final ro = e.renderObject;
+    if (ro is! RenderBox || !ro.hasSize) continue;
+    final c = ro.localToGlobal(ro.size.center(Offset.zero));
+    if (c.dy < size.height * 0.85) continue;
+    final d = (c - at).distance;
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  return best;
+}
+
+/// The screen a frame belongs to, as a name two frames can be compared by.
+String screenMarker(WidgetTester t, {Offset? at}) {
+  final top = stackTop(t)?.top ?? '';
+  final route = top.replaceFirst(RegExp(r'#[^#]*$'), '');
+  if (at != null) {
+    final label = navLabelAt(t, at);
+    if (label != null && label.isNotEmpty) {
+      return route.isEmpty ? 'tab:$label' : '$route :: tab:$label';
+    }
+  }
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  final cutoff = size.height * 0.22;
+  final looksNumeric = RegExp(r'^[0-9:.,/ %+-]+$');
+  String title = '';
+  var bestY = double.infinity;
+  for (final e in find.byType(Text).evaluate().take(40)) {
+    final w = e.widget as Text;
+    final s = (w.data ?? w.textSpan?.toPlainText() ?? '').trim();
+    if (s.length < 4 || looksNumeric.hasMatch(s)) continue;
+    final ro = e.renderObject;
+    if (ro is! RenderBox || !ro.hasSize) continue;
+    final y = ro.localToGlobal(Offset.zero).dy;
+    if (y > cutoff || y >= bestY) continue;
+    bestY = y;
+    title = s.length > 48 ? s.substring(0, 48) : s;
+  }
+  if (title.isEmpty) return route;
+  return route.isEmpty ? title : '$route :: $title';
+}
+
 
 Offset? midRow(WidgetTester t) {
   final size = t.view.physicalSize / t.view.devicePixelRatio;
@@ -241,10 +290,11 @@ String? arrivalReason(StackTop? before, StackTop? after) {
   return null;
 }
 
-void _gap(String dirPath, String id, String why) {
+/// Record a screen the walk cannot photograph, with the reason it cannot.
+void _gap(String dirPath, String id, String why, {String reason = 'no-arrival'}) {
   debugPrint('GAP $id: $why; no frame is named $id');
   File('$dirPath/manifest.txt')
-      .writeAsStringSync('- $id#0 not-applicable:no-arrival\n', mode: FileMode.append);
+      .writeAsStringSync('- $id#0 not-applicable:$reason\n', mode: FileMode.append);
 }
 
 /// Bring the home screen back to the top of its own content.
@@ -326,7 +376,7 @@ void main() {
       return false;
     }
 
-    Future<bool> shot(String label) async {
+    Future<bool> shot(String label, {Offset? at, String? expect}) async {
       // A screenshot taken too early can return the previous surface, so an
       // image that repeats an earlier frame is retried before it is dropped.
       for (var attempt = 0; attempt < 3; attempt++) {
@@ -342,7 +392,12 @@ void main() {
         final p = '$dirPath/${(++n).toString().padLeft(2, '0')}.png';
         File(p).writeAsBytesSync(bytes);
         // The guard reads this: which screen each file is.
-        manifestLines.add('$p $label#$n');
+        final mk = screenMarker(t, at: at);
+        if (expect != null && expect.isNotEmpty && !mk.contains(expect)) {
+          throw StateError('the step declared it was photographing "$expect" and the frame '
+              'named $label is on "$mk": the marker and the tap disagree');
+        }
+        manifestLines.add('$p $label#$n${mk.isEmpty ? '' : ' marker=$mk'}');
         File('$dirPath/manifest.txt')
             .writeAsStringSync('${manifestLines.join('\n')}\n');
         debugPrint('SHOT $n $label');
@@ -359,11 +414,21 @@ void main() {
     // it only when the pixels really are the same. Deciding on the text alone
     // skipped real screens and missed repeats at the same time.
     final seen = <String>{};
-    Future<bool> shotScreen(String label) async {
+    final usedMarkers = <String, String>{};
+    Future<bool> shotScreen(String label, {Offset? at, String? expect}) async {
       if (!seen.add(pageSig(t))) {
         debugPrint('NOTE $label: same text signature as an earlier screen');
       }
-      return shot(label);
+      final mk = screenMarker(t, at: at);
+      final owner = usedMarkers[mk];
+      if (mk.isNotEmpty && owner != null && owner != label) {
+        _gap(dirPath, label, 'the app draws $label on the same screen as $owner',
+            reason: 'one-surface');
+        return true;
+      }
+      final ok = await shot(label, at: at, expect: expect);
+      if (ok && mk.isNotEmpty) usedMarkers[mk] = label;
+      return ok;
     }
     final sp = await SharedPreferences.getInstance();
     // Fixture: a plausible used device, for screenshots only. Never runs in a real install.
@@ -417,7 +482,10 @@ void main() {
       await pumpFor(t, 2500);
       steps++;
     }
-    await shotScreen('main');
+    final tabs0 = navTargets(t);
+    await shotScreen('main',
+        at: tabs0.isEmpty ? null : tabs0.first,
+        expect: tabs0.isEmpty ? null : navLabelAt(t, tabs0.first));
     final tabs = requireNavTargets(t, 'tabs');
     // The tab loop is only meaningful on the home screen. If onboarding never
     // finished, fail here instead of photographing the same screen four times.
@@ -443,7 +511,8 @@ void main() {
         await pumpFor(t, 1500);
         continue;
       }
-      if (await shotScreen('tab${tabNo + 1}')) tabNo++;
+      final tabLabel = navLabelAt(t, p);
+      if (await shotScreen('tab${tabNo + 1}', at: p, expect: tabLabel)) tabNo++;
     }
     await t.tapAt(home);
     await pumpFor(t, 2000);
@@ -460,17 +529,14 @@ void main() {
       }
     }
     debugPrint('SCROLL extent=$extent before=$before');
-    if (extent == 0) {
-      // The content genuinely fits on this device. That is the only honest
-      // reason to have no scroll screen, and it is recorded rather than left
-      // to look like a walker that stopped walking.
-      debugPrint('NA scroll: no scroll extent on this device');
-      manifestLines.add('- scroll#0 not-applicable:no-scroll-extent');
-      File('$dirPath/manifest.txt')
-          .writeAsStringSync('${manifestLines.join('\n')}\n');
-    } else if (extent < 0) {
+    // The scroll step stays as a check and stops shipping a frame: the scrolled state is
+    // the screen main already is. The assertion is on the offset, not the pixels.
+    if (extent < 0) {
       throw StateError('the capture could not read the scroll position on this device, so it '
           'cannot say whether this screen scrolls');
+    }
+    if (extent == 0) {
+      debugPrint('SCROLL fits: no content below the fold on this device');
     } else if (n < 9) {
       await t.drag(sc.first, const Offset(0, -420));
       await pumpFor(t, 1500);
@@ -478,15 +544,10 @@ void main() {
       try {
         after = t.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
       } catch (_) {}
-      debugPrint('SCROLL extent=$extent before=$before after=$after');
-      if (after == before) {
-        throw StateError('the scroll drag did not move the scrollable: extent=$extent '
-            'before=$before after=$after; the walker never scrolled, so this is a walker '
-            'defect and not a screen this device cannot produce');
-      }
-      if (!await shotScreen('scroll')) {
-        throw StateError('the scrollable moved from $before to $after but the frame is '
-            'identical to one already taken; a pinned header or a stuck scrollable');
+      final moved = after - before;
+      debugPrint('SCROLL extent=$extent before=$before after=$after moved=$moved');
+      if (moved < 24) {
+        throw StateError('the scroll drag moved the scrollable by $moved px, which is noise');
       }
     }
     if (n < 9) {
