@@ -199,17 +199,25 @@ void main() {
     await checkSegments(['System', 'Light', 'Dark'], '07_settings_en');
 
     // Switch language to Turkish via the settings dropdown.
+    await tester.ensureVisible(find.text('English').last);
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('English').last);
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('Türkçe'), 'language menu (tr)');
     await tester.tap(find.text('Türkçe').last);
+    await tester.pumpAndSettle();
     await _waitFor(tester, find.text('Tema'), 'settings theme (tr)');
     await tester.pump(const Duration(milliseconds: 400));
     await checkSegments(['Sistem', 'Açık', 'Koyu'], '08_settings_tr');
 
     // Switch language to Arabic (RTL).
+    await tester.ensureVisible(find.text('Türkçe').last);
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Türkçe').last);
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('العربية'), 'language menu (ar)');
     await tester.tap(find.text('العربية').last);
+    await tester.pumpAndSettle();
     await _waitFor(tester, find.text('المظهر'), 'settings theme (ar)');
     await tester.pump(const Duration(milliseconds: 400));
     await checkSegments(['النظام', 'فاتح', 'داكن'], '09_settings_ar');
