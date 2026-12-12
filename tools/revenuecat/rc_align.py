@@ -126,7 +126,8 @@ def state():
             attached = list_all(f"/projects/{PROJECT}/packages/{pkg['id']}/products")
             desc = []
             for x in attached:
-                pid = x.get("product_id") or x.get("id")
+                pid = (x.get("product_id") or x.get("id")
+                       or (x.get("product") or {}).get("id"))
                 p = prod_by_id.get(pid, {})
                 desc.append(f"{app_type.get(p.get('app_id'))}:"
                             f"{p.get('store_identifier')}"
@@ -233,11 +234,14 @@ def apply(apps, products, entitlements, offering_packages):
         prod_by_id = {p["id"]: p for p in products}
         for pkg in pkgs:
             attached = list_all(f"/projects/{PROJECT}/packages/{pkg['id']}/products")
-            attached_ids = {(x.get("product_id") or x.get("id")) for x in attached}
+            attached_ids = {(x.get("product_id") or x.get("id")
+                             or (x.get("product") or {}).get("id"))
+                            for x in attached}
             play_store_ids = {prod_by_id[i].get("store_identifier", "")
                               for i in attached_ids if i in prod_by_id}
             for bare, ios_store_id in WELCOME_IOS.items():
                 if not any(s == bare or s.startswith(bare + ":")
+                           or ("." + bare) in s
                            for s in play_store_ids):
                     continue
                 pid = ios_product_ids.get(ios_store_id)
