@@ -68,17 +68,8 @@ def submit(s, eid):
         return 1
     for rel in releases:
         print("RELEASE_BEFORE", json.dumps(rel)[:1500])
-        # First production release of a draft app must stay status=draft;
-        # sending for review is the commit flag below, not the status.
-        ct = rel.get("countryTargeting") or {}
-        if not ct.get("countries") and not ct.get("includeRestOfWorld"):
-            rel["countryTargeting"] = {"countries": [],
-                                        "includeRestOfWorld": True}
-            print("COUNTRY_TARGETING set includeRestOfWorld=true")
-    r = s.put(f"{B}/edits/{eid}/tracks/production", json=track)
-    show("TRACK_PUT", r)
-    if not r.ok:
-        return 1
+    # Country targeting is only supported for staged releases (API 400);
+    # first-release draft is sent via explicit commit flag below.
     r = s.post(f"{B}/edits/{eid}:validate", json={})
     show("VALIDATE", r, 4000)
     if not r.ok:
