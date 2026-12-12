@@ -372,13 +372,20 @@ def combine_mode(client):
     if not draft:
         print("COMBINE no 7-item draft found; aborting")
         return 1
-    status, body = client.call("POST", "/v1/reviewSubmissionItems", {
-        "data": {"type": "reviewSubmissionItems",
-                 "relationships": {
-                     "reviewSubmission": {"data": {
-                         "type": "reviewSubmissions", "id": draft["id"]}},
-                     "appStoreVersion": {"data": {
-                         "type": "appStoreVersions", "id": ver["id"]}}}}})
+    existing = client.all(f"/v1/reviewSubmissions/{draft['id']}/items",
+                          params={"limit": 50})
+    if len(existing) >= 8:
+        print(f"COMBINE draft already has {len(existing)} items"
+              " (version already added); submitting as-is")
+        status, body = 201, {}
+    else:
+        status, body = client.call("POST", "/v1/reviewSubmissionItems", {
+            "data": {"type": "reviewSubmissionItems",
+                     "relationships": {
+                         "reviewSubmission": {"data": {
+                             "type": "reviewSubmissions", "id": draft["id"]}},
+                         "appStoreVersion": {"data": {
+                             "type": "appStoreVersions", "id": ver["id"]}}}}})
     print(f"COMBINE add version item status={status}")
     print(json.dumps(body)[:1000])
     if status >= 400:
