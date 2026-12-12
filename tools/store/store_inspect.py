@@ -159,8 +159,12 @@ def apple():
         elif pid in iaps:
             iap = iaps[pid]
             s, d = asc_get(f"/v2/inAppPurchases/{iap['id']}/iapPriceSchedule",
-                           include="baseTerritory,manualPrices,"
-                                   "manualPrices.inAppPurchasePricePoint")
+                           include="baseTerritory,manualPrices")
+            if s >= 300:
+                print("APPLE iap schedule error", name, s,
+                      json.dumps(d)[:400])
+                s, d = asc_get(
+                    f"/v2/inAppPurchases/{iap['id']}/iapPriceSchedule")
             inc = {i["id"]: i for i in d.get("included", [])}
             manual = []
             for item in d.get("included", []):
@@ -169,7 +173,13 @@ def apple():
                              .get("inAppPurchasePricePoint", {})
                              .get("data", {}).get("id"))
                     pp = inc.get(pp_id, {})
-                    manual.append(pp.get("attributes", {}).get("customerPrice"))
+                    if not pp and pp_id:
+                        ps, pd = asc_get(
+                            f"/v1/inAppPurchasePricePoints/{pp_id}")
+                        pp = pd.get("data", {})
+                    manual.append((pp.get("attributes", {})
+                                   .get("customerPrice"),
+                                   item["attributes"].get("startDate")))
             base = (d.get("data", {}).get("relationships", {})
                     .get("baseTerritory", {}).get("data", {}).get("id"))
             print("APPLE iap", name, iap["attributes"].get("state"),
