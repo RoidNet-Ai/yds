@@ -73,12 +73,16 @@ jobs:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
           printf '%s' "$PLAY_SA_JSON" > play-sa.json
+          ROLLOUT_ARG=""
+          if [ "${{ inputs.release_status }}" = "inProgress" ]; then
+            ROLLOUT_ARG="--rollout ${{ inputs.rollout }}"
+          fi
           fastlane supply \
             --aab "$(ls aab/*.aab | head -1)" \
             --package_name com.roidnet.yds \
             --track ${{ inputs.track }} \
             --release_status ${{ inputs.release_status }} \
-            --rollout ${{ inputs.rollout }} \
+            $ROLLOUT_ARG \
             --json_key play-sa.json \
             --skip_upload_metadata false \
             --skip_upload_images true \
