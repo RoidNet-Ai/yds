@@ -14,7 +14,7 @@ on:
       mode:
         description: 'inspect or header'
         type: choice
-        options: [inspect, header]
+        options: [inspect, header, combine]
         default: inspect
       bundles:
         description: 'Comma-separated bundle ids to inspect (inspect mode)'

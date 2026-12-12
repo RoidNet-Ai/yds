@@ -351,11 +351,82 @@ def header_mode(client):
     return 0
 
 
+def combine_mode(client):
+    """Add the withdrawn version to the existing 7-item draft submission
+    (2 IAP + 4 subscriptions + subscription group) and submit it as one."""
+    app = find_app(client, BUNDLE)
+    vers = versions(client, app["id"])
+    ver = vers[0]
+    print(f"COMBINE version {ver['attributes'].get('versionString')}"
+          f" {ver['attributes'].get('appStoreState')} id={ver['id']}")
+    subs = client.all(f"/v1/apps/{app['id']}/reviewSubmissions",
+                      params={"limit": 50})
+    draft = None
+    for s in subs:
+        items = client.all(f"/v1/reviewSubmissions/{s['id']}/items",
+                           params={"limit": 50})
+        print(f"COMBINE submission {s['id']}"
+              f" state={s['attributes'].get('state')} items={len(items)}")
+        if s["attributes"].get("state") == "READY_FOR_REVIEW" and len(items) >= 7:
+            draft = s
+    if not draft:
+        print("COMBINE no 7-item draft found; aborting")
+        return 1
+    status, body = client.call("POST", "/v1/reviewSubmissionItems", {
+        "data": {"type": "reviewSubmissionItems",
+                 "relationships": {
+                     "reviewSubmission": {"data": {
+                         "type": "reviewSubmissions", "id": draft["id"]}},
+                     "appStoreVersion": {"data": {
+                         "type": "appStoreVersions", "id": ver["id"]}}}}})
+    print(f"COMBINE add version item status={status}")
+    print(json.dumps(body)[:1000])
+    if status >= 400:
+        return 1
+    items = client.all(f"/v1/reviewSubmissions/{draft['id']}/items",
+                       params={"limit": 50})
+    print(f"COMBINE draft items now {len(items)}")
+    status, body = client.call("PATCH", f"/v1/reviewSubmissions/{draft['id']}", {
+        "data": {"type": "reviewSubmissions", "id": draft["id"],
+                 "attributes": {"submitted": True}}})
+    print(f"COMBINE submit status={status}")
+    print(json.dumps(body)[:1500])
+    if status >= 400:
+        return 1
+    for _ in range(12):
+        time.sleep(15)
+        status, vbody = client.call("GET", f"/v1/appStoreVersions/{ver['id']}")
+        vstate = vbody["data"]["attributes"].get("appStoreState")
+        status, sbody = client.call("GET", f"/v1/reviewSubmissions/{draft['id']}")
+        sattr = sbody.get("data", {}).get("attributes", {})
+        print(f"COMBINE poll version={vstate} submission={sattr.get('state')}"
+              f" submittedDate={sattr.get('submittedDate')}")
+        if vstate in ("WAITING_FOR_REVIEW", "IN_REVIEW"):
+            break
+    for iap in client.all(f"/v1/apps/{app['id']}/inAppPurchasesV2",
+                          params={"limit": 50}):
+        print(f"COMBINE iap {iap['attributes'].get('productId')}"
+              f" {iap['attributes'].get('state')}")
+    for group in client.all(f"/v1/apps/{app['id']}/subscriptionGroups",
+                            params={"limit": 50}):
+        print(f"COMBINE group {group['id']}"
+              f" {group['attributes'].get('referenceName')}")
+        for sub in client.all(
+                f"/v1/subscriptionGroups/{group['id']}/subscriptions",
+                params={"limit": 50}):
+            print(f"COMBINE sub {sub['attributes'].get('productId')}"
+                  f" {sub['attributes'].get('state')}")
+    inspect_app(client, BUNDLE)
+    return 0
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "inspect"
     client = Client()
     if mode == "header":
         return header_mode(client)
+    if mode == "combine":
+        return combine_mode(client)
     bundles = [b.strip() for b in
                os.environ.get("BUNDLES", BUNDLE).split(",") if b.strip()]
     for bundle in bundles:
