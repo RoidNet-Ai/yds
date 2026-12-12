@@ -170,7 +170,8 @@ def play_feature_graphic():
                 ir = s.get(f"{base}/edits/{eid}/listings/{lang}/images/{image_type}")
                 images = ir.json().get("images", []) if ir.ok else []
                 print(f"PLAY {lang} {image_type}={len(images)}"
-                      f" status={ir.status_code}")
+                      f" status={ir.status_code}"
+                      + ("" if ir.ok else f" body={ir.text[:250]}"))
     finally:
         s.delete(f"{base}/edits/{eid}")
 
@@ -427,6 +428,151 @@ def combine_mode(client):
     return 0
 
 
+def _font(size, bold=True, arabic=False):
+    from PIL import ImageFont
+    candidates = []
+    if arabic:
+        candidates += ["/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
+                       "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf"]
+    candidates += ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+                   if bold else
+                   "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def _shape(text, rtl):
+    if not rtl:
+        return text
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        return get_display(arabic_reshaper.reshape(text))
+    except Exception:
+        return text
+
+
+def make_frame(locale, raw_name, title, subtitle, out_path):
+    """1290x2796 framed screenshot matching store/frames/apple style."""
+    from PIL import Image, ImageDraw
+    W, H = 1290, 2796
+    rtl = locale == "ar-SA"
+    top, bottom = (4, 52, 64), (0, 128, 150)
+    bg = Image.new("RGB", (1, H))
+    for y in range(H):
+        t = y / H
+        bg.putpixel((0, y), tuple(int(top[i] + (bottom[i] - top[i]) * t)
+                                   for i in range(3)))
+    img = bg.resize((W, H))
+    draw = ImageDraw.Draw(img, "RGBA")
+    cx = 120 if rtl else W - 120
+    draw.ellipse([cx - 430, -430, cx + 430, 430], fill=(255, 193, 7, 90))
+    x = W - 70 if rtl else 70
+    anchor = "ra" if rtl else "la"
+    draw.text((x, 110), _shape(title, rtl), font=_font(84, arabic=rtl),
+              fill=(255, 255, 255), anchor=anchor)
+    draw.text((x, 225), _shape(subtitle, rtl),
+              font=_font(46, bold=False, arabic=rtl),
+              fill=(214, 240, 244), anchor=anchor)
+    draw.rounded_rectangle([x - 120 if rtl else x, 310,
+                            x if rtl else x + 120, 322],
+                           radius=6, fill=(255, 193, 7))
+    loc_dir = {"tr": "tr", "en-US": "en", "ar-SA": "ar"}[locale]
+    raw = Image.open(f"test/screenshots/{loc_dir}/{raw_name}").convert("RGB")
+    phone_w = 1050
+    phone_h = int(raw.height * phone_w / raw.width)
+    shot = raw.resize((phone_w, phone_h), Image.LANCZOS)
+    mask = Image.new("L", shot.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, phone_w, phone_h],
+                                           radius=70, fill=255)
+    border = Image.new("RGB", (phone_w + 24, phone_h + 24), (10, 18, 20))
+    bmask = Image.new("L", border.size, 0)
+    ImageDraw.Draw(bmask).rounded_rectangle([0, 0, border.width, border.height],
+                                            radius=82, fill=255)
+    img.paste(border, ((W - border.width) // 2, 380), bmask)
+    img.paste(shot, ((W - phone_w) // 2, 392), mask)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    img.save(out_path, "PNG")
+    print(f"PREPARE frame {out_path} {img.size} {os.path.getsize(out_path)}B")
+
+
+def make_search(locale, out_path):
+    """3840x2560 search-results creative asset (3:2)."""
+    from PIL import Image, ImageDraw, ImageFilter
+    W, H = 3840, 2560
+    rtl = locale == "ar-SA"
+    top, bottom = (4, 52, 64), (0, 128, 150)
+    bg = Image.new("RGB", (1, H))
+    for y in range(H):
+        t = y / H
+        bg.putpixel((0, y), tuple(int(top[i] + (bottom[i] - top[i]) * t)
+                                   for i in range(3)))
+    img = bg.resize((W, H))
+    draw = ImageDraw.Draw(img, "RGBA")
+    cx = 260 if rtl else W - 260
+    draw.ellipse([cx - 760, -760, cx + 760, 760], fill=(255, 193, 7, 255))
+    frame_dir = {"tr": "tr", "en-US": "en", "ar-SA": "ar"}[locale]
+    for i, name in enumerate(("01.png", "02.png")):
+        phone = Image.open(f"store/frames/apple/{frame_dir}/{name}").convert("RGB")
+        phone_h = 2300
+        pw = int(phone.width * phone_h / phone.height)
+        shot = phone.resize((pw, phone_h), Image.LANCZOS)
+        shot = shot.crop((int(pw * 0.04), int(phone_h * 0.13),
+                          int(pw * 0.96), phone_h))
+        mask = Image.new("L", shot.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height],
+                                               radius=90, fill=255)
+        x = 220 + i * 680 if rtl else W - 220 - shot.width - i * 680
+        y = 260 + i * 180
+        img.paste(shot, (x, y), mask)
+    icon = Image.open("store/assets/icon.png").convert("RGB").resize((520, 520),
+                                                                     Image.LANCZOS)
+    mask = Image.new("L", icon.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, 520, 520], radius=116, fill=255)
+    text_x = W - 460 if rtl else 460
+    anchor = "ra" if rtl else "la"
+    img.paste(icon, (text_x - 520 if rtl else text_x, 520), mask)
+    draw = ImageDraw.Draw(img)
+    title = "YDS & YÖKDİL" if locale != "ar-SA" else "YDS"
+    draw.text((text_x, 1180), title, font=_font(330), fill=(255, 255, 255),
+              anchor=anchor)
+    subtitles = {
+        "tr": "Kelime ve dil bilgisi, açıklamalı sorular",
+        "en-US": "Vocabulary and grammar with explanations",
+        "ar-SA": "مفردات وقواعد مع الشرح",
+    }
+    draw.text((text_x, 1600), _shape(subtitles[locale], rtl),
+              font=_font(128, bold=False, arabic=rtl),
+              fill=(214, 240, 244), anchor=anchor)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    img.save(out_path, "PNG")
+    print(f"PREPARE search {out_path} {img.size} {os.path.getsize(out_path)}B")
+
+
+def prepare_mode():
+    """Generate remaining assets into the repo tree; no store writes.
+    Used while a version is in review: files are committed and uploaded
+    after approval instead of risking the submission."""
+    captions = {
+        "tr": [("Her gün bir soru", "Açıklamasıyla birlikte öğren"),
+               ("Sana göre ayarlar", "Tema, dil ve günlük hedef")],
+        "en-US": [("A question a day", "Learn with explanations"),
+                  ("Settings your way", "Theme, language and daily goal")],
+        "ar-SA": [("سؤال كل يوم", "تعلّم مع الشرح"),
+                  ("إعدادات على ذوقك", "المظهر واللغة والهدف اليومي")],
+    }
+    for locale in LOCALES:
+        loc_dir = {"tr": "tr", "en-US": "en", "ar-SA": "ar"}[locale]
+        make_frame(locale, "11_daily.png", *captions[locale][0],
+                   f"store/frames/apple/{loc_dir}/09.png")
+        make_frame(locale, "10_settings.png", *captions[locale][1],
+                   f"store/frames/apple/{loc_dir}/10.png")
+        make_search(locale, f"store/ios/search/{locale}.png")
+    return 0
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "inspect"
     client = Client()
@@ -434,6 +580,8 @@ def main():
         return header_mode(client)
     if mode == "combine":
         return combine_mode(client)
+    if mode == "prepare":
+        return prepare_mode()
     bundles = [b.strip() for b in
                os.environ.get("BUNDLES", BUNDLE).split(",") if b.strip()]
     for bundle in bundles:

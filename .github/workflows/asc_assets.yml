@@ -14,7 +14,7 @@ on:
       mode:
         description: 'inspect or header'
         type: choice
-        options: [inspect, header, combine]
+        options: [inspect, header, combine, prepare]
         default: inspect
       bundles:
         description: 'Comma-separated bundle ids to inspect (inspect mode)'
@@ -41,7 +41,7 @@ jobs:
           python-version: '3.12'
       - run: pip install --quiet pyjwt cryptography requests google-auth pillow arabic-reshaper python-bidi
       - name: Install Arabic font
-        if: ${{ inputs.mode == 'header' }}
+        if: ${{ inputs.mode == 'header' || inputs.mode == 'prepare' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core > /dev/null
       - name: Run ASC assets ${{ inputs.mode }}
         env:
@@ -49,9 +49,13 @@ jobs:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: python3 tools/ios/asc_assets.py ${{ inputs.mode }}
       - name: Keep generated headers
-        if: ${{ inputs.mode == 'header' }}
+        if: ${{ inputs.mode == 'header' || inputs.mode == 'prepare' }}
         uses: actions/upload-artifact@v4
         with:
-          name: ios-headers
-          path: store/ios/header/
+          name: ios-assets-prepared
+          path: |
+            store/ios/header/
+            store/ios/search/
+            store/frames/apple/*/09.png
+            store/frames/apple/*/10.png
           if-no-files-found: ignore
