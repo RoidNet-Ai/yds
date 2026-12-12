@@ -126,9 +126,20 @@ class HomePage extends ConsumerWidget {
                         icon: Icons.wb_sunny_outlined,
                         tint: const Color(0xFFE0A100),
                         label: context.tr('homeQuickDaily'),
-                        onTap: () {
-                          final all = allAsync.value ?? const <Question>[];
-                          if (all.isEmpty) return;
+                        onTap: () async {
+                          final allAll =
+                              allAsync.value ?? const <Question>[];
+                          if (allAll.isEmpty) return;
+                          // The daily question also comes from the open
+                          // (free) part for a free user.
+                          final all = await gatedAll(
+                            allAll,
+                            allAll,
+                            gating: ref.read(billingProvider).gating,
+                            idOf: (q) => q.id,
+                            categoryOf: (q) => q.categoryId,
+                          );
+                          if (!context.mounted || all.isEmpty) return;
                           // Same question all day: index from the calendar date.
                           final now = DateTime.now();
                           final day =
@@ -398,6 +409,14 @@ class _CategoryTile extends ConsumerWidget {
         title: Row(
           children: [
             Flexible(child: Text(context.cat(category.id, category.title))),
+            if (ref.watch(billingProvider).gating) ...[
+              const SizedBox(width: 6),
+              Icon(
+                Icons.lock_outline_rounded,
+                size: 16,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ],
             if (allSample) ...[
               const SizedBox(width: 6),
               Chip(

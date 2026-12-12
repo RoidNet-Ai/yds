@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
 import '../../core/config/app_config.dart';
+import '../../core/config/free_tier.dart';
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
@@ -49,13 +51,22 @@ class ExamPage extends ConsumerWidget {
               count: all.length < 50 ? all.length : 50,
               timeSec: _timeFor(all.length < 50 ? all.length : 50),
               icon: Icons.shuffle,
-              onTap: () {
-                final n = all.length < 50 ? all.length : 50;
+              onTap: () async {
+                // A free mock draws only from the free part of each bank.
+                final open = await gatedAll(
+                  all,
+                  all,
+                  gating: ref.read(billingProvider).gating,
+                  idOf: (q) => q.id,
+                  categoryOf: (q) => q.categoryId,
+                );
+                if (!context.mounted || open.isEmpty) return;
+                final n = open.length < 50 ? open.length : 50;
                 context.push(
                   '/quiz',
                   extra: QuizConfig(
                     title: context.tr('examAllMixed'),
-                    questions: _pick(all, n),
+                    questions: _pick(open, n),
                     mode: QuizMode.exam,
                     categoryId: 'mixed',
                     timeLimitSec: _timeFor(n),
@@ -86,23 +97,38 @@ class _CategoryExamTile extends ConsumerWidget {
     final questions =
         ref.watch(categoryQuestionsProvider(category.id)).value ?? const [];
     if (questions.isEmpty) return const SizedBox.shrink();
-    final n = questions.length < 20 ? questions.length : 20;
+    final gating = ref.watch(billingProvider).gating;
+    final openCount = gating
+        ? freeCountFor(questions.length)
+        : questions.length;
+    final n = openCount < 20 ? openCount : 20;
     return _ExamTile(
       title: context.cat(category.id, category.title),
       count: n,
       timeSec: timeFor(n),
       icon: Icons.assignment_outlined,
-      onTap: () => context.push(
+      onTap: () async {
+        final open = await gatedPool(
+          questions,
+          questions,
+          gating: gating,
+          bankId: category.id,
+          idOf: (q) => q.id,
+        );
+        if (!context.mounted || open.isEmpty) return;
+        final m = open.length < 20 ? open.length : 20;
+        context.push(
         '/quiz',
         extra: QuizConfig(
           title:
               '${context.cat(category.id, context.cat(category.id, category.title))} ${context.tr('examSuffix')}',
-          questions: pick(questions, n),
+          questions: pick(open, m),
           mode: QuizMode.exam,
           categoryId: category.id,
-          timeLimitSec: timeFor(n),
+          timeLimitSec: timeFor(m),
         ),
-      ),
+        );
+      },
     );
   }
 }
