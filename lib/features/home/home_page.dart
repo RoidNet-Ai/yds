@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ads/banner_ad_bar.dart';
+import '../../core/billing/billing.dart';
+import '../../core/config/free_tier.dart';
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
@@ -69,7 +71,7 @@ class HomePage extends ConsumerWidget {
                 _Hero(
                   progress: progress,
                   total: total,
-                  onContinue: () {
+                  onContinue: () async {
                     final id = cats.any((c) => c.id == progress.lastCategory)
                         ? progress.lastCategory
                         : (cats.isNotEmpty ? cats.first.id : '');
@@ -79,11 +81,19 @@ class HomePage extends ConsumerWidget {
                         ref.read(categoryQuestionsProvider(id)).value ??
                         const <Question>[];
                     if (qs.isEmpty) return;
+                    final open = await gatedPool(
+                      qs,
+                      qs,
+                      gating: ref.read(billingProvider).gating,
+                      bankId: c.id,
+                      idOf: (q) => q.id,
+                    );
+                    if (!context.mounted) return;
                     context.push(
                       '/quiz',
                       extra: QuizConfig(
                         title: context.cat(c.id, c.title),
-                        questions: List.of(qs)..shuffle(),
+                        questions: List.of(open)..shuffle(),
                         mode: QuizMode.practice,
                         categoryId: c.id,
                       ),
@@ -403,6 +413,9 @@ class _CategoryTile extends ConsumerWidget {
               : context.tr('questionsCount', {'n': '${questions.length}'}) +
                     (answered > 0
                         ? '  ·  ${context.tr('doneN', {'n': '$answered'})}'
+                        : '') +
+                    (ref.watch(billingProvider).gating
+                        ? '\n${context.tr('bankFreePart', {'n': '${freeCountFor(questions.length)}'})} · ${context.tr('bankPaidPart', {'n': '${questions.length - freeCountFor(questions.length)}'})}'
                         : ''),
         ),
         trailing: empty
@@ -412,15 +425,23 @@ class _CategoryTile extends ConsumerWidget {
             ? () => ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(context.tr('emptyCategoryBody'))),
               )
-            : () {
+            : () async {
                 ref
                     .read(progressProvider.notifier)
                     .setLastCategory(category.id);
+                final open = await gatedPool(
+                  questions,
+                  questions,
+                  gating: ref.read(billingProvider).gating,
+                  bankId: category.id,
+                  idOf: (q) => q.id,
+                );
+                if (!context.mounted) return;
                 context.push(
                   '/quiz',
                   extra: QuizConfig(
                     title: context.cat(category.id, category.title),
-                    questions: List.of(questions)..shuffle(),
+                    questions: List.of(open)..shuffle(),
                     mode: QuizMode.practice,
                     categoryId: category.id,
                   ),

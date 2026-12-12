@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
+import '../../core/config/free_tier.dart';
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
@@ -263,11 +265,17 @@ class _WeakTile extends ConsumerWidget {
         ),
         trailing: FilledButton.tonal(
           onPressed: () async {
-            final qs = List<Question>.of(
-              await ref
-                  .read(questionRepositoryProvider)
-                  .questionsFor(stat.categoryId),
-            )..shuffle();
+            final bank = await ref
+                .read(questionRepositoryProvider)
+                .questionsFor(stat.categoryId);
+            final open = await gatedPool(
+              bank,
+              bank,
+              gating: ref.read(billingProvider).gating,
+              bankId: stat.categoryId,
+              idOf: (q) => q.id,
+            );
+            final qs = List<Question>.of(open)..shuffle();
             if (!context.mounted) return;
             context.push(
               '/quiz',

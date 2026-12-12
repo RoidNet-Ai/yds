@@ -284,10 +284,10 @@
    "id": "x021",
    "q": "The new drug may ______ the pain without causing drowsiness.",
    "choices": [
-    "relieve",
+    "alleviate",
     "exacerbate",
     "worsen",
-    "alleviate"
+    "prolong"
    ],
    "answer": 0,
    "explanation": "alleviate = hafifletmek, dindirmek. It reduces the pain without making the patient sleepy.",
@@ -299,8 +299,8 @@
    "q": "Her ______ notes made it easy for the next researcher to repeat the experiment.",
    "choices": [
     "hasty",
-    "careful",
     "meticulous",
+    "sketchy",
     "disorganized"
    ],
    "answer": 1,
@@ -312,9 +312,9 @@
    "id": "x023",
    "q": "The auditors found a ______ between the two sets of accounts.",
    "choices": [
-    "discrepancy",
-    "inconsistency",
     "agreement",
+    "similarity",
+    "discrepancy",
     "pattern"
    ],
    "answer": 2,
@@ -326,10 +326,10 @@
    "id": "x024",
    "q": "Mobile phones have become ______ in every part of daily life.",
    "choices": [
-    "ubiquitous",
-    "omnipresent",
+    "rare",
+    "obsolete",
     "optional",
-    "rare"
+    "ubiquitous"
    ],
    "answer": 3,
    "explanation": "ubiquitous = her yerde bulunan. They are present everywhere, all the time.",
@@ -341,9 +341,9 @@
    "q": "Without maintenance the bridge will ______ within a decade.",
    "choices": [
     "last",
-    "deteriorate",
-    "disintegrate",
-    "improve"
+    "improve",
+    "endure",
+    "deteriorate"
    ],
    "answer": 3,
    "explanation": "deteriorate = kötüleşmek, bozulmak. It will fall into a worse condition year by year.",
@@ -396,9 +396,9 @@
    "id": "x029",
    "q": "Children are often more ______ than adults give them credit for.",
    "choices": [
-    "fragile",
     "resilient",
-    "adaptable",
+    "fragile",
+    "dependent",
     "vulnerable"
    ],
    "answer": 0,
@@ -453,8 +453,8 @@
    "q": "The district is ______ for its pickpockets and crowded markets.",
    "choices": [
     "unknown",
-    "famous",
     "notorious",
+    "overlooked",
     "celebrated"
    ],
    "answer": 1,

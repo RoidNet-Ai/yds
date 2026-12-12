@@ -7,8 +7,9 @@ import '../state/app_state.dart';
 
 /// RevenueCat public SDK keys are passed at build time, for example
 /// `--dart-define=RC_ANDROID_KEY=goog_xxx --dart-define=RC_IOS_KEY=appl_xxx`.
-/// Without a key for the current platform billing stays off: nothing is
-/// gated and no paywall is shown, so a build without keys never locks users.
+/// The free-tier gate is on by default: it does not wait for RevenueCat to
+/// finish configuring, and a configure failure must not silently open the
+/// whole bank. Only a real "pro" entitlement opens everything.
 /// A screenshot capture build opens the whole app, so the store images show the
 /// real lessons, question banks and answered states instead of rows with a lock
 /// on them. Only the capture workflow passes this define; a release build never
@@ -57,8 +58,10 @@ class BillingState {
   final bool loading;
   final String? error;
 
-  /// True when free-tier limits and paywalls apply.
-  bool get gating => !captureUnlocked && configured && !pro;
+  /// True when free-tier limits and paywalls apply. On by default (see the
+  /// file header): [configured] only says the store answered, it must not
+  /// decide whether paid content is locked.
+  bool get gating => !captureUnlocked && !pro;
 
   BillingState copyWith({
     bool? configured,

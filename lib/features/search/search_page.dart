@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
+import '../../core/config/free_tier.dart';
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/l10n/text_direction.dart';
@@ -25,7 +27,22 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       _query = q;
       _searching = true;
     });
-    final results = await ref.read(questionRepositoryProvider).search(q);
+    var results = await ref.read(questionRepositoryProvider).search(q);
+    if (ref.read(billingProvider).gating) {
+      // Search is not a side door around the free tier: keep only the free
+      // part of each bank (first 35%, capped at 100, plus today's rewarded
+      // unlocks), exactly like the practice list.
+      final repo = ref.read(questionRepositoryProvider);
+      final openIds = <String>{};
+      for (final cat in await repo.categories()) {
+        final all = await repo.questionsFor(cat.id);
+        final unlocked = await BankUnlocks.of(cat.id);
+        openIds.addAll(
+          all.take(freeCountFor(all.length) + unlocked).map((e) => e.id),
+        );
+      }
+      results = results.where((e) => openIds.contains(e.id)).toList();
+    }
     if (mounted) {
       setState(() {
         _results = results;
