@@ -40,9 +40,10 @@ def play():
     s = AuthorizedSession(creds)
     root = ("https://androidpublisher.googleapis.com/androidpublisher/v3"
             f"/applications/{PKG}")
-    # Subscription read lives on the legacy path; offers on monetization.
-    base = f"{root}/monetization/subscriptions/{PKG}.{PRODUCT}"
-    r = s.get(f"{root}/subscriptions/{PKG}.{PRODUCT}")
+    # Subscriptions (and their base-plan offers) live on this path;
+    # monetization/ is only for one-time products. Verified by 404s.
+    base = f"{root}/subscriptions/{PKG}.{PRODUCT}"
+    r = s.get(base)
     print("PLAY subscription", r.status_code)
     if not r.ok:
         FAILURES.append(f"play subscription read {r.status_code}")
