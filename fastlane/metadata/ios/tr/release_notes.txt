@@ -1,1 +1,1 @@
-560 özgün soru, kelime setleri ve dilbilgisi, süreli denemeler, istatistik ve Türkçe/İngilizce/Arapça arayüz.
+İlk sürüm: Türkçe anlamlarıyla 560 özgün YDS ve YÖKDİL sorusu (kelime + dil bilgisi), süreli denemeler ve istatistik. Yıllık Pro planı yeni aboneler için 7 günlük ücretsiz denemeyle başlar.

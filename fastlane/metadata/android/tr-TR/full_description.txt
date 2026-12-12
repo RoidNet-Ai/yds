@@ -10,6 +10,6 @@ YDS ve YÖKDİL'e kelime ve gramerle hazırlan.
 
 Uygulamada reklamlar bulunur (Google AdMob); reklamlar cihazınızın reklam kimliğini kullanabilir. Herhangi bir satın alma tüm reklamları kaldırır.
 
-Pro abonelikleri (haftalık, aylık veya yıllık) yenilenme tarihinden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir; Google Play abonelikleri bölümünden yönetilebilir veya iptal edilebilir. Tek seferlik ömür boyu Pro satın alma seçeneği de vardır.
+Pro abonelikleri (haftalık, aylık veya yıllık) yenilenme tarihinden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir; Google Play abonelikleri bölümünden yönetilebilir veya iptal edilebilir. Tek seferlik ömür boyu Pro satın alma seçeneği de vardır. Yıllık plan, yeni aboneler için 7 günlük ücretsiz denemeyle başlar; bitmeden istediğin zaman iptal edersen ücret alınmaz, aksi halde gösterilen yıllık fiyatla yenilenir.
 
 İçerik özgündür; çıkmış sorular değildir. ÖSYM veya YÖK ile bağlantılı değildir.

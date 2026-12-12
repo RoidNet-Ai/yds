@@ -1,7 +1,10 @@
-name: Upload AAB to Play internal (draft)
+name: Upload AAB to Play
 
 # Uploads the AAB from an existing GitHub release (built by android_release.yml)
-# to the Play internal track as a DRAFT release. Never publishes.
+# to the chosen Play track. Defaults stay internal/draft; production is an
+# explicit dispatch choice (Muhammad's release decision). For a first
+# production release of a draft app Play requires release_status draft, and
+# committing the edit sends the changes for review.
 # Secret: FIREBASE_SA_JSON is the roidnet-ci service account (shared Firebase+Play,
 # per-app permission granted in Play Console).
 
@@ -11,6 +14,27 @@ on:
       version_code:
         description: 'Build number of the GitHub release to upload (tag v1.0.0-<code>)'
         required: true
+      track:
+        description: 'Play track'
+        required: false
+        default: 'internal'
+        type: choice
+        options:
+          - internal
+          - production
+      release_status:
+        description: 'Release status (draft is mandatory for a first production release)'
+        required: false
+        default: 'draft'
+        type: choice
+        options:
+          - draft
+          - completed
+          - inProgress
+      rollout:
+        description: 'Staged rollout fraction for inProgress (e.g. 0.2)'
+        required: false
+        default: '1.0'
 
 permissions:
   contents: read
@@ -33,12 +57,8 @@ jobs:
           ls -la aab/
 
       - name: Prepare supported locales
-        # Play only accepts listing locales already added in Console: tr not added yet, ar-SA is ar.
-        run: |
-          cd fastlane/metadata/android
-          if [ -d ar-SA ] && [ ! -d ar ]; then mv ar-SA ar; fi
-          rm -rf tr ar-SA
-          ls
+        # Listings already live in ar, en-US and tr-TR (play_listings.yml).
+        run: ls fastlane/metadata/android
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -48,7 +68,7 @@ jobs:
       - name: Install fastlane
         run: gem install fastlane --no-document
 
-      - name: Upload to Play internal track (draft)
+      - name: Upload to Play track
         env:
           PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
         run: |
@@ -56,8 +76,9 @@ jobs:
           fastlane supply \
             --aab "$(ls aab/*.aab | head -1)" \
             --package_name com.roidnet.yds \
-            --track internal \
-            --release_status draft \
+            --track ${{ inputs.track }} \
+            --release_status ${{ inputs.release_status }} \
+            --rollout ${{ inputs.rollout }} \
             --json_key play-sa.json \
             --skip_upload_metadata false \
             --skip_upload_images true \

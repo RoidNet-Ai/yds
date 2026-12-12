@@ -6,7 +6,7 @@ name: iOS publish (App Store)
 # App Store Connect. tools/ios/asc_publish.py is the whole of it; this file only
 # finds the artifact and hands over the credentials.
 #
-# It never submits for review. Submission is a decision, not a build step.
+# Submits for review only when the explicit submit input is true.
 #
 # Re-running is safe: a build number App Store Connect already has is not uploaded
 # again, and metadata that already matches is not written.
@@ -22,6 +22,11 @@ on:
         required: false
       skip_build:
         description: 'Publish only the text and screenshots, do not touch the build'
+        type: boolean
+        required: false
+        default: false
+      submit:
+        description: 'Submit the version for App Store review after publish (manual release)'
         type: boolean
         required: false
         default: false
@@ -86,15 +91,17 @@ jobs:
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          SUBMIT=""
+          if [ "${{ inputs.submit }}" = "true" ]; then SUBMIT="--submit"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            python3 tools/ios/asc_publish.py --skip-build --dry-run
+            python3 tools/ios/asc_publish.py --skip-build --dry-run $SUBMIT
           elif [ "${{ inputs.skip_build }}" = "true" ]; then
-            python3 tools/ios/asc_publish.py --skip-build
+            python3 tools/ios/asc_publish.py --skip-build $SUBMIT
           else
             # The artifact is named after the app ("DGS Prep.ipa"), so the path is
             # quoted: an unquoted expansion split it at the space and the script
             # saw two arguments.
             IPA=$(ls build/ios/ipa/*.ipa | head -1)
             test -n "$IPA" || { echo "no .ipa in build/ios/ipa"; exit 1; }
-            python3 tools/ios/asc_publish.py --ipa "$IPA"
+            python3 tools/ios/asc_publish.py --ipa "$IPA" $SUBMIT
           fi
