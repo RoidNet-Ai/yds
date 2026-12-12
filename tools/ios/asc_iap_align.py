@@ -4,10 +4,11 @@
 Modes: inspect (read-only) | apply (idempotent writes). Never submits for review.
 Auth from env only: ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, BUNDLE_ID.
 
-yds products on Apple: pro_weekly/pro_monthly/pro_yearly subscriptions and
-pro_lifetime (non-consumable). The welcome-discount products
-(pro_yrdisc/pro_lifetime_discount) exist on Play/RevenueCat Android only, so
-they are deliberately not created here.
+Products (identical ids on Play, Apple and RevenueCat):
+  subscriptions  pro_weekly, pro_monthly, pro_yearly, pro_yrdisc (discount)
+  non-consumable pro_lifetime, pro_lifetime_discount (discount)
+Existing Apple prices are never changed: prices are only set for a product
+that has no USA price yet (e.g. a newly created discount product).
 """
 import json, os, sys, time
 import jwt, requests
@@ -18,31 +19,43 @@ BUNDLE = os.environ['BUNDLE_ID']
 WEEKLY_ID = BUNDLE + '.pro_weekly'
 MONTHLY_ID = BUNDLE + '.pro_monthly'
 YEARLY_ID = BUNDLE + '.pro_yearly'
+YRDISC_ID = BUNDLE + '.pro_yrdisc'
 LIFETIME_ID = BUNDLE + '.pro_lifetime'
+LIFEDISC_ID = BUNDLE + '.pro_lifetime_discount'
+SUB_PERIOD = {WEEKLY_ID: 'ONE_WEEK', MONTHLY_ID: 'ONE_MONTH',
+              YEARLY_ID: 'ONE_YEAR', YRDISC_ID: 'ONE_YEAR'}
 # Play base USD prices (docs/price-table.md); Apple price point nearest to these.
-TARGET_USD = {WEEKLY_ID: 1.99, MONTHLY_ID: 4.99, YEARLY_ID: 34.99, LIFETIME_ID: 69.99}
+TARGET_USD = {WEEKLY_ID: 1.99, MONTHLY_ID: 4.99, YEARLY_ID: 34.99,
+              YRDISC_ID: 23.33, LIFETIME_ID: 69.99, LIFEDISC_ID: 46.66}
 NAMES = {
     WEEKLY_ID: 'Pro Weekly', MONTHLY_ID: 'Pro Monthly',
-    YEARLY_ID: 'Pro Yearly', LIFETIME_ID: 'Pro Lifetime',
+    YEARLY_ID: 'Pro Yearly', YRDISC_ID: 'Pro Yearly Discount',
+    LIFETIME_ID: 'Pro Lifetime', LIFEDISC_ID: 'Pro Lifetime Discount',
 }
 # Display name (<=30) + description (<=45 for subs, <=55 IAP) per locale:
-# weekly, monthly, yearly, lifetime.
+# ORDER: weekly, monthly, yearly, yearly-discount, lifetime, lifetime-discount.
 LOC = {
     'en-US': ('Pro Weekly', 'All questions and mocks for a week',
               'Pro Monthly', 'All questions and mocks for a month',
               'Pro Yearly', 'All questions and mocks for a year',
-              'Pro Lifetime', 'All questions and mocks forever'),
+              'Pro Yearly (Welcome)', 'Welcome price: all questions for a year',
+              'Pro Lifetime', 'All questions and mocks forever',
+              'Pro Lifetime (Welcome)', 'Welcome price: all questions forever'),
     'tr': ('Pro Haftalık', 'Bir hafta tüm sorular ve denemeler',
            'Pro Aylık', 'Bir ay tüm sorular ve denemeler',
            'Pro Yıllık', 'Bir yıl tüm sorular ve denemeler',
-           'Pro Ömür Boyu', 'Sonsuza dek tüm sorular ve denemeler'),
+           'Pro Yıllık (Hoş Geldin)', 'Hoş geldin: bir yıl tüm sorular',
+           'Pro Ömür Boyu', 'Sonsuza dek tüm sorular ve denemeler',
+           'Pro Ömür Boyu (Hoş Geldin)', 'Hoş geldin: sonsuza dek tüm sorular'),
     'ar-SA': ('Pro أسبوعي', 'كل الأسئلة والاختبارات لمدة أسبوع',
               'Pro شهري', 'كل الأسئلة والاختبارات لمدة شهر',
               'Pro سنوي', 'كل الأسئلة والاختبارات لمدة سنة',
-              'Pro مدى الحياة', 'كل الأسئلة والاختبارات للأبد'),
+              'Pro سنوي (ترحيبي)', 'سعر ترحيبي: كل الأسئلة لمدة سنة',
+              'Pro مدى الحياة', 'كل الأسئلة والاختبارات للأبد',
+              'Pro مدى الحياة (ترحيبي)', 'سعر ترحيبي: كل الأسئلة للأبد'),
 }
-ORDER = [WEEKLY_ID, MONTHLY_ID, YEARLY_ID, LIFETIME_ID]
-SUBS = (WEEKLY_ID, MONTHLY_ID, YEARLY_ID)
+ORDER = [WEEKLY_ID, MONTHLY_ID, YEARLY_ID, YRDISC_ID, LIFETIME_ID, LIFEDISC_ID]
+SUB_IDS = (WEEKLY_ID, MONTHLY_ID, YEARLY_ID, YRDISC_ID)
 
 def token():
     now = int(time.time())
@@ -213,7 +226,7 @@ def main():
 
     print('--- BEFORE ---')
     for pid in ORDER:
-        (inspect_sub if pid in SUBS else inspect_iap)(pid)
+        (inspect_sub if pid in SUB_IDS else inspect_iap)(pid)
     if MODE != 'apply':
         return 0
 
@@ -223,6 +236,27 @@ def main():
     group = groups[0] if groups else None
     if group is None:
         print('BLOCKER no subscription group'); return 1
+
+    # Create any missing subscription / IAP so Apple matches Play/RevenueCat.
+    for pid in SUB_IDS:
+        if pid not in subs:
+            s, d = call('POST', '/v1/subscriptions', {'data': {
+                'type': 'subscriptions',
+                'attributes': {'name': NAMES[pid], 'productId': pid,
+                               'subscriptionPeriod': SUB_PERIOD[pid],
+                               'familySharable': False},
+                'relationships': {'group': {'data': {'type': 'subscriptionGroups', 'id': group['id']}}}}})
+            if s < 300:
+                subs[pid] = (group, d['data']); print('created sub', pid, d['data']['id'])
+    for pid in (LIFETIME_ID, LIFEDISC_ID):
+        if pid not in iaps:
+            s, d = call('POST', '/v2/inAppPurchases', {'data': {
+                'type': 'inAppPurchases',
+                'attributes': {'name': NAMES[pid], 'productId': pid,
+                               'inAppPurchaseType': 'NON_CONSUMABLE', 'familySharable': False},
+                'relationships': {'app': {'data': {'type': 'apps', 'id': app['id']}}}}})
+            if s < 300:
+                iaps[pid] = d['data']; print('created iap', pid, d['data']['id'])
 
     def ensure_sub(pid, idx):
         if pid not in subs:
@@ -264,7 +298,7 @@ def main():
                     include='subscriptionPricePoint,territory', limit=200)
         have_ter = {p.get('relationships', {}).get('territory', {}).get('data', {}).get('id')
                     for p in d.get('data', [])}
-        if len(have_ter) < len(territories):
+        if 'USA' not in have_ter and len(have_ter) < len(territories):
             pts = getall(f"/v1/subscriptions/{sub['id']}/pricePoints", **{'filter[territory]': 'USA'})
             best = nearest_price_point(pts, TARGET_USD[pid])
             if best:
@@ -360,10 +394,10 @@ def main():
             'attributes': {'name': 'Pro', 'locale': locale},
             'relationships': {'subscriptionGroup': {'data': {'type': 'subscriptionGroups', 'id': group['id']}}}}})
         print(' grouploc', locale, s)
-    ensure_sub(WEEKLY_ID, 0)
-    ensure_sub(MONTHLY_ID, 2)
-    ensure_sub(YEARLY_ID, 4)
-    ensure_iap(LIFETIME_ID, 6)
+    for i, pid in enumerate(SUB_IDS):
+        ensure_sub(pid, i * 2)
+    ensure_iap(LIFETIME_ID, 8)
+    ensure_iap(LIFEDISC_ID, 10)
 
     print('--- AFTER ---')
     subs.clear(); iaps.clear()
@@ -375,7 +409,7 @@ def main():
         iaps[iap['attributes']['productId']] = iap
         print('IAP', iap['attributes']['productId'], iap['attributes'].get('state'))
     for pid in ORDER:
-        (inspect_sub if pid in SUBS else inspect_iap)(pid)
+        (inspect_sub if pid in SUB_IDS else inspect_iap)(pid)
     return 0
 
 if __name__ == '__main__':
