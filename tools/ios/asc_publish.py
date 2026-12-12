@@ -188,9 +188,18 @@ def sync_metadata(client, app, ver, dry_run):
                 if dry_run:
                     say('would', '%s %s -> %s' % (locale, name, attr))
                     continue
-                client.call('PATCH', '/v1/%s/%s' % (kind, loc['id']),
-                            {'data': {'type': kind, 'id': loc['id'],
-                                      'attributes': {attr: want}}})
+                try:
+                    client.call('PATCH', '/v1/%s/%s' % (kind, loc['id']),
+                                {'data': {'type': kind, 'id': loc['id'],
+                                          'attributes': {attr: want}}})
+                except RuntimeError as e:
+                    # whatsNew is rejected (409) on an app's first version:
+                    # release notes only exist for updates. Skip, do not fail
+                    # the whole publish for it.
+                    if attr != 'whatsNew':
+                        raise
+                    say('skipped', '%s %s (first version: %s)' % (locale, name, e))
+                    continue
                 say('updated', '%s %s' % (locale, name))
     if not changed:
         say('metadata', 'unchanged (every file already matches the store)')
