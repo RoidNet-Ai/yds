@@ -170,6 +170,13 @@ def submissions(app_id, version_map, product_map=None):
               % (entry["id"], entry["state"], entry["platform"],
                  entry["submittedDate"], len(rows)))
         for row in rows:
+            if not any(rel == "appStoreVersion" for rel, _, _, _ in row["refs"]):
+                # Product identity is not in the items relationships; fetch
+                # the single item to document what a draft actually holds.
+                _, single = call("GET", "/v1/reviewSubmissionItems/%s"
+                                 % row["item_id"])
+                if single:
+                    print("  ITEM-DETAIL", json.dumps(single.get("data", {}))[:900])
             for rel, rtype, rid, label in row["refs"]:
                 print("  ITEM id=%s state=%s rel=%s type=%s ref=%s label=%s"
                       % (row["item_id"], row["state"], rel, rtype, rid, label))
