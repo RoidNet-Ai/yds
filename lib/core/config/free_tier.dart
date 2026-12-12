@@ -116,3 +116,37 @@ Future<List<T>> gatedPool<T>(
       bank.take(freeCountFor(bank.length) + unlocked).map(idOf).toSet();
   return pool.where((q) => openIds.contains(idOf(q))).toList();
 }
+
+/// Groups a flat question list back into its banks, preserving bank order.
+/// [all] must be in bank order (the repository loads bank by bank).
+Map<String, List<T>> banksOf<T>(List<T> all, String Function(T) categoryOf) {
+  final banks = <String, List<T>>{};
+  for (final q in all) {
+    banks.putIfAbsent(categoryOf(q), () => []).add(q);
+  }
+  return banks;
+}
+
+/// [pool] filtered to the open part of every bank: the free part of each
+/// bank plus today's rewarded unlocks. Mixed pools (exams, smart modes,
+/// review, search, question of the day) go through here so no mixed entry
+/// point can draw paid questions for a free user.
+Future<List<T>> gatedAll<T>(
+  List<T> pool,
+  List<T> all, {
+  required bool gating,
+  required String Function(T) idOf,
+  required String Function(T) categoryOf,
+}) async {
+  if (!gating) return pool;
+  final openIds = <String>{};
+  for (final entry in banksOf(all, categoryOf).entries) {
+    final unlocked = await BankUnlocks.of(entry.key);
+    openIds.addAll(
+      entry.value
+          .take(freeCountFor(entry.value.length) + unlocked)
+          .map(idOf),
+    );
+  }
+  return pool.where((q) => openIds.contains(idOf(q))).toList();
+}

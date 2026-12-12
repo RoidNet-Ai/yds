@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/billing/billing.dart';
+import '../../core/config/free_tier.dart';
 import '../../core/data/question_repository.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
@@ -39,11 +41,13 @@ class ReviewPage extends ConsumerWidget {
         body: TabBarView(
           children: [
             _QuestionList(
+              all: all,
               questions: missed,
               emptyText: context.tr('reviewEmptyMissed'),
               footnote: context.tr('reviewCleared'),
             ),
             _QuestionList(
+              all: all,
               questions: bookmarked,
               emptyText: context.tr('reviewEmptyBookmarks'),
             ),
@@ -56,10 +60,12 @@ class ReviewPage extends ConsumerWidget {
 
 class _QuestionList extends ConsumerWidget {
   const _QuestionList({
+    required this.all,
     required this.questions,
     required this.emptyText,
     this.footnote,
   });
+  final List<Question> all;
   final List<Question> questions;
   final String emptyText;
   final String? footnote;
@@ -80,15 +86,31 @@ class _QuestionList extends ConsumerWidget {
         FilledButton.icon(
           icon: const Icon(Icons.play_arrow),
           label: Text(context.tr('practiceStart')),
-          onPressed: () => context.push(
-            '/quiz',
-            extra: QuizConfig(
-              title: context.tr('tabReview'),
-              questions: List.of(questions)..shuffle(),
-              mode: QuizMode.practice,
-              categoryId: 'review',
-            ),
-          ),
+          onPressed: () async {
+            // Review obeys the bank gate too: paid questions stay locked
+            // until Pro (or today's rewarded unlock opens them).
+            final open = await gatedAll(
+              questions,
+              all,
+              gating: ref.read(billingProvider).gating,
+              idOf: (q) => q.id,
+              categoryOf: (q) => q.categoryId,
+            );
+            if (!context.mounted) return;
+            if (open.isEmpty) {
+              context.push('/paywall');
+              return;
+            }
+            context.push(
+              '/quiz',
+              extra: QuizConfig(
+                title: context.tr('tabReview'),
+                questions: List.of(open)..shuffle(),
+                mode: QuizMode.practice,
+                categoryId: 'review',
+              ),
+            );
+          },
         ),
         const SizedBox(height: 12),
         for (final q in questions)

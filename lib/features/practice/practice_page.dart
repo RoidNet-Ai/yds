@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/ads/banner_ad_bar.dart';
 import '../../core/data/question_repository.dart';
@@ -190,16 +191,32 @@ class _PracticeTile extends ConsumerWidget {
 class _SmartModes extends ConsumerWidget {
   const _SmartModes();
 
-  void _go(
+  Future<void> _go(
     BuildContext context,
+    WidgetRef ref,
+    List<Question> all,
     String title,
     List<Question> pool, {
     QuizMode mode = QuizMode.practice,
     int? timeLimitSec,
     String categoryId = 'mixed',
     bool proOnly = false,
-  }) {
-    if (pool.isEmpty) {
+    int? take,
+  }) async {
+    // Mixed pools obey the same bank gate: a free user only draws from the
+    // free part of each bank (plus today's rewarded unlocks).
+    final open = proOnly
+        ? pool
+        : await gatedAll(
+            pool,
+            all,
+            gating: ref.read(billingProvider).gating,
+            idOf: (q) => q.id,
+            categoryOf: (q) => q.categoryId,
+          );
+    if (!context.mounted) return;
+    final picked = take == null ? open : _take(open, take);
+    if (picked.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(context.tr('smartEmpty'))));
       return;
@@ -208,7 +225,7 @@ class _SmartModes extends ConsumerWidget {
       '/quiz',
       extra: QuizConfig(
         title: title,
-        questions: pool,
+        questions: picked,
         mode: mode,
         categoryId: categoryId,
         timeLimitSec: timeLimitSec,
@@ -299,14 +316,14 @@ class _SmartModes extends ConsumerWidget {
           Icons.shuffle,
           context.tr('smartRandom'),
           context.tr('smartRandomSub'),
-          () => _go(context, context.tr('smartRandom'), _take(all, 20)),
+          () => _go(context, ref, all, context.tr('smartRandom'), all, take: 20),
         ),
         const SizedBox(height: 8),
         tile(
           Icons.whatshot_outlined,
           context.tr('smartHard'),
           context.tr('smartHardSub'),
-          () => _go(context, context.tr('smartHard'), hard(), proOnly: true),
+          () => _go(context, ref, all, context.tr('smartHard'), hard(), proOnly: true),
         ),
         const SizedBox(height: 8),
         tile(
@@ -315,6 +332,8 @@ class _SmartModes extends ConsumerWidget {
           context.tr('smartSavedSub'),
           () => _go(
             context,
+            ref,
+            all,
             context.tr('smartSaved'),
             (all.where((q) => progress.bookmarks.contains(q.id)).toList()
               ..shuffle()),
@@ -327,6 +346,8 @@ class _SmartModes extends ConsumerWidget {
           context.tr(badge ? 'smartChallengeBadge' : 'smartChallengeSub'),
           () => _go(
             context,
+            ref,
+            all,
             context.tr('smartChallenge'),
             challenge(),
             mode: QuizMode.exam,
@@ -341,8 +362,11 @@ class _SmartModes extends ConsumerWidget {
           context.tr('smartDiagnosticSub'),
           () => _go(
             context,
+            ref,
+            all,
             context.tr('smartDiagnostic'),
-            _take(all, 30),
+            all,
+            take: 30,
             mode: QuizMode.exam,
             timeLimitSec: 30 * AppConfig.examTimePerQuestionSec,
           ),
@@ -444,16 +468,40 @@ class _BankUnlockRowState extends ConsumerState<_BankUnlockRow> {
 
 /// One line above the bank list: the whole free allowance and the whole paid
 /// part, so the boundary is visible before the first question is opened.
-class _FreeSummary extends ConsumerWidget {
+class _FreeSummary extends ConsumerStatefulWidget {
   const _FreeSummary({required this.cats});
   final List<QuizCategory> cats;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_FreeSummary> createState() => _FreeSummaryState();
+}
+
+class _FreeSummaryState extends ConsumerState<_FreeSummary> {
+  int _bonus = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBonus();
+  }
+
+  /// Today's rewarded +10 answers (same keys the quiz page writes).
+  Future<void> _loadBonus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final n = DateTime.now();
+    final today = '${n.year}-${n.month}-${n.day}';
+    final b = prefs.getString('yds_practice_bonus_day') == today
+        ? (prefs.getInt('yds_practice_bonus') ?? 0)
+        : 0;
+    if (mounted) setState(() => _bonus = b);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (!ref.watch(billingProvider).gating) return const SizedBox.shrink();
     var free = 0;
     var paid = 0;
-    for (final c in cats) {
+    for (final c in widget.cats) {
       final n =
           (ref.watch(categoryQuestionsProvider(c.id)).value ?? const []).length;
       final f = freeCountFor(n);
@@ -462,19 +510,43 @@ class _FreeSummary extends ConsumerWidget {
     }
     if (free == 0 && paid == 0) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
+    final progress = ref.watch(progressProvider);
+    final answersLeft =
+        AppConfig.freePracticePerDay + _bonus - progress.practiceTodayCount;
+    final mocksLeft = AppConfig.freeMocksPerDay - progress.examsToday;
+    final style = Theme.of(context)
+        .textTheme
+        .bodySmall
+        ?.copyWith(color: cs.onSurfaceVariant);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lock_open_rounded, size: 16, color: cs.primary),
-          const SizedBox(width: 6),
-          Expanded(
+          Row(
+            children: [
+              Icon(Icons.lock_open_rounded, size: 16, color: cs.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  context.tr(
+                    'practiceFreeLine',
+                    {'free': '$free', 'paid': '$paid'},
+                  ),
+                  style: style,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Padding(
+            padding: const EdgeInsets.only(left: 22),
             child: Text(
-              context.tr('practiceFreeLine', {'free': '$free', 'paid': '$paid'}),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: cs.onSurfaceVariant),
+              context.tr('dailyLeftLine', {
+                'n': '${answersLeft < 0 ? 0 : answersLeft}',
+                'm': '${mocksLeft < 0 ? 0 : mocksLeft}',
+              }),
+              style: style,
             ),
           ),
         ],
