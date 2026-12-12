@@ -193,7 +193,7 @@ void main() {
 
     // Paywall was pushed from Settings, so back returns to Settings
     // (the bottom NavigationBar is not present on the paywall route).
-    await tester.pageBack();
+    await tester.tap(find.byIcon(Icons.close));
     await _waitFor(tester, find.text('Theme'), 'settings theme (en)');
     await tester.pump(const Duration(milliseconds: 400));
     await checkSegments(['System', 'Light', 'Dark'], '07_settings_en');
