@@ -48,15 +48,30 @@ class SettingsPage extends ConsumerWidget {
                       segments: [
                         ButtonSegment(
                           value: 'system',
-                          label: Text(context.tr('themeSystem')),
+                          label: Text(
+                          context.tr('themeSystem'),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         ),
                         ButtonSegment(
                           value: 'light',
-                          label: Text(context.tr('themeLight')),
+                          label: Text(
+                          context.tr('themeLight'),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         ),
                         ButtonSegment(
                           value: 'dark',
-                          label: Text(context.tr('themeDark')),
+                          label: Text(
+                          context.tr('themeDark'),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         ),
                       ],
                       selected: {progress.themeCode},
