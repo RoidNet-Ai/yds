@@ -1,0 +1,90 @@
+name: Emulator test (Android)
+
+# Boots the debug APK on an Android emulator, verifies a cold launch with
+# no production keys (test AdMob ids, no RevenueCat key), then runs the
+# integration smoke test that walks the free-tier gate: Home bank locks,
+# Practice daily counter + rewarded entry, and the paywall. Screenshots
+# are uploaded as the emulator-screenshots artifact.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'integration_test/**'
+      - 'test_driver/**'
+      - '.github/workflows/emulator_test.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulator-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Accept Android licenses
+        run: yes | flutter doctor --android-licenses || true
+
+      - name: Build debug APK (x86_64 for the emulator)
+        run: |
+          flutter pub get
+          flutter build apk --debug --target-platform android-x64
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Cold launch + integration smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -e
+            mkdir -p build/emulator_screenshots
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            adb shell pm clear com.roidnet.yds
+            adb logcat -c
+            adb shell am start -n com.roidnet.yds/.MainActivity
+            sleep 20
+            adb shell pidof com.roidnet.yds || { echo "APP NOT RUNNING after cold launch"; adb shell logcat -d | grep -iE 'FATAL|AndroidRuntime' | tail -30; exit 1; }
+            adb shell screencap -p /sdcard/01_launch.png
+            adb pull /sdcard/01_launch.png build/emulator_screenshots/01_launch.png
+            adb shell logcat -d > build/emulator_screenshots/logcat.txt
+            if grep -q 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt; then echo "CRASH on cold launch"; grep -A25 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt | tail -60; exit 1; fi
+            echo "Cold launch clean, no fatal crash"
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/emulator_smoke_test.dart -d emulator-5554
+            adb shell logcat -d > build/emulator_screenshots/logcat.txt
+            if grep -q 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt; then echo "CRASH during integration test"; grep -A25 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt | tail -60; exit 1; fi
+            ls -la build/emulator_screenshots/
+            echo "EMULATOR TEST PASS"
+
+      - name: Upload screenshots and logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-screenshots
+          path: build/emulator_screenshots/
+          if-no-files-found: warn
