@@ -38,9 +38,11 @@ def play():
         json.loads(os.environ["PLAY_SA_JSON"]),
         scopes=["https://www.googleapis.com/auth/androidpublisher"])
     s = AuthorizedSession(creds)
-    base = ("https://androidpublisher.googleapis.com/androidpublisher/v3"
-            f"/applications/{PKG}/monetization/subscriptions/{PKG}.{PRODUCT}")
-    r = s.get(base)
+    root = ("https://androidpublisher.googleapis.com/androidpublisher/v3"
+            f"/applications/{PKG}")
+    # Subscription read lives on the legacy path; offers on monetization.
+    base = f"{root}/monetization/subscriptions/{PKG}.{PRODUCT}"
+    r = s.get(f"{root}/subscriptions/{PKG}.{PRODUCT}")
     print("PLAY subscription", r.status_code)
     if not r.ok:
         FAILURES.append(f"play subscription read {r.status_code}")
