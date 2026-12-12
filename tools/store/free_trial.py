@@ -56,8 +56,8 @@ def play():
 
     def list_offers():
         rr = s.get(f"{base}/basePlans/{bp}/offers")
-        if not rr.ok:
-            print("PLAY offers list", rr.status_code, rr.text[:300])
+        print("PLAY offers list", rr.status_code, "bytes", len(rr.text))
+        if not rr.ok or not rr.text.strip():
             return []
         return rr.json().get("subscriptionOffers", [])
 
