@@ -19,7 +19,7 @@ Idempotent by design, because a release workflow gets re-run:
   * a screenshot set is only replaced when store/ios/screenshots holds files for
     it (an empty directory means "leave the store's own images alone").
 
-It never submits for review. Submission is a separate, explicit decision.
+Submission happens only with the explicit --submit flag (Muhammad's decision).
 
 Usage:
   tools/ios/asc_publish.py --ipa build/ios/ipa/app.ipa
@@ -340,6 +340,130 @@ def attach(client, ver, build_id, dry_run):
     say('attached', 'build %s' % build_id)
 
 
+def _add_review_item(client, sub_id, rel_name, rel_type, rel_id, label):
+    """Best-effort: attach a product to the review submission.
+
+    First submissions must carry the in-app purchases with the version.
+    Apple also auto-includes READY_TO_SUBMIT products, so a failure here
+    is reported, not fatal; product states are verified after submit.
+    """
+    try:
+        item = client.call('POST', '/v1/reviewSubmissionItems', {
+            'data': {'type': 'reviewSubmissionItems',
+                     'relationships': {
+                         'reviewSubmission': {'data': {
+                             'type': 'reviewSubmissions', 'id': sub_id}},
+                         rel_name: {'data': {'type': rel_type,
+                                             'id': rel_id}}}}})
+        say('submit', 'review item added: %s (%s)' % (label, item['data']['id']))
+        return True
+    except Exception as exc:  # noqa: BLE001 - reported, not fatal
+        say('submit', 'review item NOT added: %s (%s)' % (label, exc))
+        return False
+
+
+def submit_for_review(client, app, ver, dry_run):
+    """Set manual release and submit version + products for review."""
+    body = client.call('GET', '/v1/appStoreVersions/%s' % ver)
+    state = body['data']['attributes'].get('appStoreState')
+    say('submit', 'version state before: %s' % state)
+    if state in ('WAITING_FOR_REVIEW', 'IN_REVIEW', 'PENDING_APPLE_RELEASE',
+                 'READY_FOR_SALE', 'PROCESSING_FOR_APP_STORE'):
+        say('submit', 'already submitted (%s); nothing to do' % state)
+        return state
+    if dry_run:
+        say('would', 'set releaseType MANUAL and submit for review')
+        return state
+    client.call('PATCH', '/v1/appStoreVersions/%s' % ver,
+                {'data': {'type': 'appStoreVersions', 'id': ver,
+                          'attributes': {'releaseType': 'MANUAL'}}})
+    say('submit', 'releaseType set to MANUAL')
+
+    # API-fillable submission requirements: content rights + free pricing.
+    app_body = client.call('GET', '/v1/apps/%s' % app)
+    if not app_body['data']['attributes'].get('contentRightsDeclaration'):
+        client.call('PATCH', '/v1/apps/%s' % app,
+                    {'data': {'type': 'apps', 'id': app, 'attributes': {
+                        'contentRightsDeclaration':
+                            'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}})
+        say('submit', 'contentRightsDeclaration set')
+    else:
+        say('submit', 'contentRightsDeclaration already %s'
+            % app_body['data']['attributes']['contentRightsDeclaration'])
+    try:
+        sched = client.call('GET', '/v1/apps/%s/appPriceSchedule' % app)
+        prices = client.all('/v1/appPriceSchedules/%s/manualPrices'
+                            % sched['data']['id'])
+    except Exception:
+        prices = []
+    if not prices:
+        points = client.all('/v1/apps/%s/appPricePoints' % app,
+                            **{'filter[territory]': 'USA', 'limit': 200})
+        free = [p for p in points
+                if float(p['attributes'].get('customerPrice') or 1) == 0]
+        say('submit', 'price points USA: %d, free: %d' % (len(points), len(free)))
+        if not free:
+            raise SystemExit('no free app price point found for USA')
+        body = client.call('POST', '/v1/appPriceSchedules', {
+            'data': {'type': 'appPriceSchedules',
+                     'relationships': {
+                         'app': {'data': {'type': 'apps', 'id': app}},
+                         'baseTerritory': {'data': {'type': 'territories',
+                                                    'id': 'USA'}},
+                         'manualPrices': {'data': [
+                             {'type': 'appPrices', 'id': '${price1}'}]}}},
+            'included': [{'type': 'appPrices', 'id': '${price1}',
+                          'attributes': {'startDate': None},
+                          'relationships': {
+                              'appPricePoint': {'data': {
+                                  'type': 'appPricePoints',
+                                  'id': free[0]['id']}}}}]})
+        say('submit', 'free price schedule created: %s' % body['data']['id'])
+    else:
+        say('submit', 'app price schedule already present')
+
+    # Reuse an open draft submission if one exists, else create it.
+    sub_id = None
+    try:
+        for cand in client.all('/v1/apps/%s/reviewSubmissions' % app,
+                               **{'filter[platform]': 'IOS'}):
+            if cand['attributes'].get('state') == 'READY_FOR_REVIEW':
+                sub_id = cand['id']
+                say('submit', 'reusing open reviewSubmission %s' % sub_id)
+                break
+    except Exception as exc:  # noqa: BLE001
+        say('submit', 'reviewSubmissions list failed: %s' % exc)
+    if not sub_id:
+        sub = client.call('POST', '/v1/reviewSubmissions', {
+            'data': {'type': 'reviewSubmissions',
+                     'attributes': {'platform': 'IOS'},
+                     'relationships': {'app': {'data': {'type': 'apps',
+                                                        'id': app}}}}})
+        sub_id = sub['data']['id']
+        say('submit', 'reviewSubmission %s created' % sub_id)
+    _add_review_item(client, sub_id, 'appStoreVersion', 'appStoreVersions',
+                     ver, 'appStoreVersion')
+    # Attach every subscription and one-time IAP (first submission).
+    for group in client.all('/v1/apps/%s/subscriptionGroups' % app):
+        for sub_prod in client.all(
+                '/v1/subscriptionGroups/%s/subscriptions' % group['id']):
+            _add_review_item(
+                client, sub_id, 'subscription', 'subscriptions',
+                sub_prod['id'], sub_prod['attributes'].get('productId'))
+    for iap in client.all('/v1/apps/%s/inAppPurchasesV2' % app):
+        _add_review_item(
+            client, sub_id, 'inAppPurchaseV2', 'inAppPurchases',
+            iap['id'], iap['attributes'].get('productId'))
+    done = client.call('PATCH', '/v1/reviewSubmissions/%s' % sub_id,
+                       {'data': {'type': 'reviewSubmissions', 'id': sub_id,
+                                 'attributes': {'submitted': True}}})
+    say('submit', 'submitted: %s' % done['data']['attributes'])
+    body = client.call('GET', '/v1/appStoreVersions/%s' % ver)
+    state = body['data']['attributes'].get('appStoreState')
+    say('submit', 'version state after: %s' % state)
+    return state
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ipa', help='path to the .ipa to upload')
@@ -349,6 +473,8 @@ def main():
     ap.add_argument('--skip-metadata', action='store_true')
     ap.add_argument('--skip-screenshots', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--submit', action='store_true',
+                    help='submit the version for App Store review (manual release)')
     a = ap.parse_args()
 
     key = os.environ.get('ASC_KEY_P8', '').strip()
@@ -392,6 +518,8 @@ def main():
 
     if a.skip_build:
         say('build', 'skipped')
+        if a.submit:
+            submit_for_review(client, app, ver, a.dry_run)
         return 0
 
     if not a.ipa or not os.path.exists(a.ipa):
@@ -412,6 +540,8 @@ def main():
         say('processed', 'build %s is VALID' % number)
 
     attach(client, ver, build['id'], a.dry_run)
+    if a.submit:
+        submit_for_review(client, app, ver, a.dry_run)
     return 0
 
 

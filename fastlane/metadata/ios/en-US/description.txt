@@ -13,7 +13,7 @@ Features:
 - Search, bookmarks and dark mode
 - Turkish, English and Arabic interface; works offline, no account needed
 
-Free and Pro: 35% of each question bank (up to 100 questions), 25 practice answers a day and 1 full mock exam a day are free; watch a rewarded ad to open 10 more questions. Pro gives unlimited practice and mock exams, weak-area drills and removes all ads. Pro is offered as a weekly, monthly or yearly subscription, or a one-time lifetime purchase. Subscriptions renew automatically at the price shown in the store unless cancelled at least 24 hours before renewal, and can be managed or cancelled in your App Store account settings.
+Free and Pro: 35% of each question bank (up to 100 questions), 25 practice answers a day and 1 full mock exam a day are free; watch a rewarded ad to open 10 more questions. Pro gives unlimited practice and mock exams, weak-area drills and removes all ads. Pro is offered as a weekly, monthly or yearly subscription, or a one-time lifetime purchase. Subscriptions renew automatically at the price shown in the store unless cancelled at least 24 hours before renewal, and can be managed or cancelled in your App Store account settings. The yearly plan starts with a 7-day free trial for new subscribers; cancel anytime before it ends and you will not be charged, otherwise it renews at the yearly price shown.
 
 Contains ads (Google AdMob), which may use your device advertising identifier. Any purchase removes all ads.
 

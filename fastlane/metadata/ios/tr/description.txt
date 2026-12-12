@@ -13,7 +13,7 @@ YDS, YÖKDİL ve YDT'ye kelime ve gramerle hazırlan. 560 özgün soru: 13 kelim
 - Arama, yer imleri ve karanlık mod
 - Türkçe, İngilizce ve Arapça arayüz; internet olmadan çalışır, hesap gerekmez
 
-Ücretsiz ve Pro: Her soru bankasının %35'i (en fazla 100 soru), günde 25 alıştırma cevabı ve günde 1 tam deneme ücretsizdir; ödüllü reklam izleyerek 10 soru daha açabilirsin. Pro; sınırsız alıştırma ve deneme, zayıf alan çalışmaları ve tüm reklamların kaldırılmasını sağlar. Pro; haftalık, aylık veya yıllık abonelik ya da tek seferlik ömür boyu satın alma olarak sunulur. Abonelikler, yenileme tarihinden en az 24 saat önce iptal edilmezse mağazada gösterilen fiyatla otomatik yenilenir; App Store hesap ayarlarından yönetilebilir veya iptal edilebilir.
+Ücretsiz ve Pro: Her soru bankasının %35'i (en fazla 100 soru), günde 25 alıştırma cevabı ve günde 1 tam deneme ücretsizdir; ödüllü reklam izleyerek 10 soru daha açabilirsin. Pro; sınırsız alıştırma ve deneme, zayıf alan çalışmaları ve tüm reklamların kaldırılmasını sağlar. Pro; haftalık, aylık veya yıllık abonelik ya da tek seferlik ömür boyu satın alma olarak sunulur. Abonelikler, yenileme tarihinden en az 24 saat önce iptal edilmezse mağazada gösterilen fiyatla otomatik yenilenir; App Store hesap ayarlarından yönetilebilir veya iptal edilebilir. Yıllık plan, yeni aboneler için 7 günlük ücretsiz denemeyle başlar; bitmeden istediğin zaman iptal edersen ücret alınmaz, aksi halde gösterilen yıllık fiyatla yenilenir.
 
 Uygulama reklam içerir (Google AdMob); reklamlar cihazınızın reklam kimliğini kullanabilir. Herhangi bir satın alma tüm reklamları kaldırır.
 

@@ -47,6 +47,17 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     return null;
   }
 
+  /// True when the store will start this package with a free trial:
+  /// Google Play exposes it as the default option's free phase, Apple as a
+  /// zero-price introductory offer. Eligibility is decided by the store, so
+  /// a user who already used the trial simply does not see it.
+  bool _hasTrial(Package p) {
+    final sp = p.storeProduct;
+    if (sp.defaultOption?.freePhase != null) return true;
+    final intro = sp.introductoryPrice;
+    return intro != null && intro.price == 0;
+  }
+
   Map<String, Package> _packages(Offering? o) {
     final out = <String, Package>{};
     if (o == null) return out;
@@ -185,8 +196,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                       title: context.tr('plan_$k'),
                       price: pk[k]!.storeProduct.priceString,
                       note: switch (k) {
-                        BillingConfig.yearly =>
-                          '${_perWeek(context, pk[k]!)}  ·  ${_perMonth(context, pk[k]!)}',
+                        BillingConfig.yearly => _hasTrial(pk[k]!)
+                            ? '${_perWeek(context, pk[k]!)}  ·  ${_perMonth(context, pk[k]!)}\n${context.tr('trialTerms', {'price': pk[k]!.storeProduct.priceString})}'
+                            : '${_perWeek(context, pk[k]!)}  ·  ${_perMonth(context, pk[k]!)}',
                         BillingConfig.lifetime => context.tr(
                           'planLifetimeNote',
                         ),
@@ -211,10 +223,21 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                           }
                         },
                   child: Text(
-                    _kind(sel) == BillingConfig.yearly &&
-                            sel.storeProduct.introductoryPrice != null
+                    _kind(sel) == BillingConfig.yearly && _hasTrial(sel)
                         ? context.tr('ctaTrial')
                         : context.tr('ctaContinue'),
+                  ),
+                ),
+              if (sel != null &&
+                  _kind(sel) == BillingConfig.yearly &&
+                  _hasTrial(sel))
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    context.tr('trialTerms',
+                        {'price': sel.storeProduct.priceString}),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium,
                   ),
                 ),
               if (billing.error == 'purchase' || billing.error == 'restore')
