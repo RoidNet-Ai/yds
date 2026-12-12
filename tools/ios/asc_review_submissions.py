@@ -234,10 +234,19 @@ def cleanup(app_id):
         print("DELETING draft submission", sub["id"], "items:", len(sub["items"]))
         status, _ = call("DELETE", "/v1/reviewSubmissions/%s" % sub["id"])
         if status >= 300:
-            print("Direct delete failed; removing its items first, then retrying.")
+            # Apple forbids DELETE on reviewSubmissions (403: CREATE,
+            # GET_COLLECTION, GET_INSTANCE, UPDATE only). Remove the items,
+            # then cancel the now-empty draft via UPDATE.
+            print("Direct delete refused; removing items, then cancelling draft.")
             for row in sub["items"]:
                 call("DELETE", "/v1/reviewSubmissionItems/%s" % row["item_id"])
-            status, _ = call("DELETE", "/v1/reviewSubmissions/%s" % sub["id"])
+            status, body = call(
+                "PATCH", "/v1/reviewSubmissions/%s" % sub["id"],
+                {"data": {"type": "reviewSubmissions", "id": sub["id"],
+                          "attributes": {"canceled": True}}})
+            if body:
+                print("CANCEL RESULT", sub["id"],
+                      body.get("data", {}).get("attributes"))
         if status < 300:
             deleted.append(sub["id"])
         else:
