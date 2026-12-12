@@ -1,0 +1,57 @@
+name: ASC assets (screenshots / header)
+
+# Inspect product-page assets (screenshots per locale/set, header and search
+# placements, asset library) and Play feature graphic, read-only.
+# mode=header also generates store/ios/header/<locale>.png from in-repo brand
+# assets, uploads them to the Asset Library and tries to place them on the
+# current version. It never touches the review submission; if Apple refuses
+# placement while WAITING_FOR_REVIEW the verbatim error is logged and the
+# generated headers are kept as a workflow artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect or header'
+        type: choice
+        options: [inspect, header]
+        default: inspect
+      bundles:
+        description: 'Comma-separated bundle ids to inspect (inspect mode)'
+        required: false
+        default: 'com.roidnet.yds'
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUNDLE_ID: com.roidnet.yds
+      PACKAGE_NAME: com.roidnet.yds
+      BUNDLES: ${{ inputs.bundles }}
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pyjwt cryptography requests google-auth pillow arabic-reshaper python-bidi
+      - name: Install Arabic font
+        if: ${{ inputs.mode == 'header' }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core > /dev/null
+      - name: Run ASC assets ${{ inputs.mode }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          PLAY_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: python3 tools/ios/asc_assets.py ${{ inputs.mode }}
+      - name: Keep generated headers
+        if: ${{ inputs.mode == 'header' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-headers
+          path: store/ios/header/
+          if-no-files-found: ignore
