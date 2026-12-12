@@ -99,7 +99,7 @@ void main() {
     await _shot(binding, tester, '02_home');
 
     await tester.scrollUntilVisible(
-      find.textContaining('First 14 free'),
+      find.textContaining('First 14 free').first,
       300,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 30,
@@ -136,7 +136,7 @@ void main() {
     await _shot(binding, tester, '04_practice_summary');
 
     await tester.scrollUntilVisible(
-      find.text('Watch an ad · open 10 questions'),
+      find.text('Watch an ad · open 10 questions').first,
       300,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 30,
