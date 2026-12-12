@@ -1,7 +1,7 @@
 name: yds
 description: "YDS Kelime: original YDS/YÖKDİL vocabulary and grammar prep with mock tests and stats."
 publish_to: 'none'
-version: 1.0.1+18
+version: 1.0.2+19
 
 environment:
   sdk: ^3.14.0

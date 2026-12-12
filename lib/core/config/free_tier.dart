@@ -97,3 +97,22 @@ class BankUnlocks {
     return add;
   }
 }
+
+/// The questions of [bank] a user may open from [pool]: everything for Pro,
+/// otherwise the free part of the bank (first [freeCountFor] questions, plus
+/// today's rewarded unlocks). Every entry point that starts a practice quiz
+/// from a bank goes through here, so no screen can open the whole bank by
+/// forgetting the gate.
+Future<List<T>> gatedPool<T>(
+  List<T> bank,
+  List<T> pool, {
+  required bool gating,
+  required String bankId,
+  required String Function(T) idOf,
+}) async {
+  if (!gating) return pool;
+  final unlocked = await BankUnlocks.of(bankId);
+  final openIds =
+      bank.take(freeCountFor(bank.length) + unlocked).map(idOf).toSet();
+  return pool.where((q) => openIds.contains(idOf(q))).toList();
+}

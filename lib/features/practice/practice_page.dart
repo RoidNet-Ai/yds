@@ -61,21 +61,19 @@ class _PracticeTile extends ConsumerWidget {
     }
     // A free user opens 35% of a bank, capped at 100 questions, plus whatever a
     // rewarded video unlocked today; the rest of the bank is Pro.
-    var open = pool;
-    if (ref.read(billingProvider).gating) {
-      final all =
-          ref.read(categoryQuestionsProvider(category.id)).value ?? const [];
-      final unlocked = await BankUnlocks.of(category.id);
-      final openIds = all
-          .take(freeCountFor(all.length) + unlocked)
-          .map((q) => q.id)
-          .toSet();
-      open = pool.where((q) => openIds.contains(q.id)).toList();
-      if (open.isEmpty) {
-        if (!context.mounted) return;
-        context.push('/paywall', extra: const PaywallArgs());
-        return;
-      }
+    final all =
+        ref.read(categoryQuestionsProvider(category.id)).value ?? const [];
+    final open = await gatedPool(
+      all,
+      pool,
+      gating: ref.read(billingProvider).gating,
+      bankId: category.id,
+      idOf: (q) => q.id,
+    );
+    if (open.isEmpty) {
+      if (!context.mounted) return;
+      context.push('/paywall', extra: const PaywallArgs());
+      return;
     }
     if (!context.mounted) return;
     ref.read(progressProvider.notifier).setLastCategory(category.id);

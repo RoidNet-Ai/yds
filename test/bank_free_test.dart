@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:yds/core/billing/billing.dart';
 import 'package:yds/core/config/free_tier.dart';
 
 void main() {
@@ -29,5 +30,25 @@ void main() {
     expect(await BankUnlocks.grant('c', 10, 39), 0);
     expect(await BankUnlocks.of('c'), 15);
     expect(await BankUnlocks.of('other'), 0);
+  });
+
+  test('the gate is on by default, before RevenueCat configures', () {
+    // Regression: gating used to require billing.configured, so a slow or
+    // failed RevenueCat configure opened the whole bank with no lock shown.
+    expect(const BillingState().gating, isTrue);
+    expect(const BillingState(configured: true).gating, isTrue);
+    expect(const BillingState(pro: true).gating, isFalse);
+  });
+
+  test('gatedPool keeps only the free part of a bank for free users',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final bank = [for (var i = 0; i < 40; i++) 'q$i'];
+    final open = await gatedPool(bank, bank,
+        gating: true, bankId: 'vocab1', idOf: (q) => q);
+    expect(open.length, 14); // 35% of 40
+    final all = await gatedPool(bank, bank,
+        gating: false, bankId: 'vocab1', idOf: (q) => q);
+    expect(all.length, 40);
   });
 }
