@@ -108,7 +108,7 @@ def products(app_id):
     _, iaps, _ = get_all("/v1/apps/%s/inAppPurchasesV2" % app_id)
     for iap in iaps:
         a = iap["attributes"]
-        rows.append((a.get("productId"), a.get("state")))
+        rows.append((iap["id"], a.get("productId")))
         print("IAP id=%s productId=%s state=%s type=%s"
               % (iap["id"], a.get("productId"), a.get("state"),
                  a.get("inAppPurchaseType")))
@@ -117,7 +117,7 @@ def products(app_id):
         _, subs, _ = get_all("/v1/subscriptionGroups/%s/subscriptions" % g["id"])
         for sub in subs:
             a = sub["attributes"]
-            rows.append((a.get("productId"), a.get("state")))
+            rows.append((sub["id"], a.get("productId")))
             print("SUB id=%s productId=%s state=%s period=%s"
                   % (sub["id"], a.get("productId"), a.get("state"),
                      a.get("subscriptionPeriod")))
@@ -125,18 +125,22 @@ def products(app_id):
 
 
 ITEM_RELATIONSHIPS = ("appStoreVersion", "subscription", "inAppPurchaseV2",
-                      "appCustomProductPageVersion", "appEvent")
+                      "inAppPurchase", "appCustomProductPageVersion", "appEvent")
+# Only these are valid include names on the items endpoint (Apple 400s on
+# 'subscription' / 'inAppPurchaseV2'); product refs are labelled from the
+# product id map instead.
+ITEM_INCLUDE = "appStoreVersion,appCustomProductPageVersion,appEvent"
 
 
-def submissions(app_id, version_map):
+def submissions(app_id, version_map, product_map=None):
     """Return list of dicts: id, state, submittedDate, items[(item_id, rel, ref_id, label)]."""
     _, subs, _ = get_all("/v1/apps/%s/reviewSubmissions" % app_id)
     result = []
     for sub in subs:
         a = sub["attributes"]
-        _, items, included = get_all(
-            "/v1/reviewSubmissions/%s/items" % sub["id"],
-            include=",".join(ITEM_RELATIONSHIPS))
+        status, items, included = get_all(
+            "/v1/reviewSubmissions/%s/items" % sub["id"], include=ITEM_INCLUDE)
+        items_ok = status < 300
         inc = {(i["type"], i["id"]): i.get("attributes", {}) for i in included}
         rows = []
         for item in items:
@@ -151,10 +155,14 @@ def submissions(app_id, version_map):
                              or attrs.get("name") or "")
                     if rel == "appStoreVersion" and ref["id"] in version_map:
                         label = version_map[ref["id"]].get("versionString", label)
+                    if product_map and ref["id"] in product_map:
+                        label = product_map[ref["id"]]
                     found.append((rel, ref["type"], ref["id"], label))
             state = item.get("attributes", {}).get("state")
-            rows.append({"item_id": item["id"], "state": state, "refs": found})
-        entry = {"id": sub["id"], "state": a.get("state"),
+            rows.append({"item_id": item["id"], "state": state, "refs": found,
+                         "raw_rels": {k: (v or {}).get("data")
+                                      for k, v in rels.items()}})
+        entry = {"id": sub["id"], "state": a.get("state"), "items_ok": items_ok,
                  "platform": a.get("platform"),
                  "submittedDate": a.get("submittedDate"), "items": rows}
         result.append(entry)
@@ -166,8 +174,9 @@ def submissions(app_id, version_map):
                 print("  ITEM id=%s state=%s rel=%s type=%s ref=%s label=%s"
                       % (row["item_id"], row["state"], rel, rtype, rid, label))
             if not row["refs"]:
-                print("  ITEM id=%s state=%s (no known relationship)"
-                      % (row["item_id"], row["state"]))
+                print("  ITEM id=%s state=%s (no known relationship) raw=%s"
+                      % (row["item_id"], row["state"],
+                         json.dumps(row.get("raw_rels", {}))[:600]))
     print("TOTAL SUBMISSIONS:", len(result))
     return result
 
@@ -175,8 +184,9 @@ def submissions(app_id, version_map):
 def snapshot(app_id, title):
     print("=" * 20, title, "=" * 20)
     version_map = versions(app_id)
-    subs = submissions(app_id, version_map)
     prods = products(app_id)
+    product_map = {pid: label for pid, label in prods}
+    subs = submissions(app_id, version_map, product_map)
     return version_map, subs, prods
 
 
@@ -196,6 +206,10 @@ def cleanup(app_id):
               "refusing to delete anything.")
         return 1
 
+    if any(not s["items_ok"] for s in subs):
+        print("ABORT: could not list items of every submission; "
+              "refusing to delete blind.")
+        return 1
     deleted, kept, failed = [], [], []
     for sub in subs:
         has_version = any(rel == "appStoreVersion"
