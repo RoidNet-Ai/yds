@@ -167,7 +167,7 @@ def play_feature_graphic():
         for listing in listings:
             lang = listing.get("language")
             for image_type in ("featureGraphic", "phoneScreenshots"):
-                ir = s.get(f"{base}/edits/{eid}/listings/{lang}/images/{image_type}")
+                ir = s.get(f"{base}/edits/{eid}/listings/{lang}/{image_type}")
                 images = ir.json().get("images", []) if ir.ok else []
                 print(f"PLAY {lang} {image_type}={len(images)}"
                       f" status={ir.status_code}"
