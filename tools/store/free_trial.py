@@ -99,11 +99,12 @@ def play():
                 "otherRegionsNewSubscriberAvailability": True},
         }
         url = f"{base}/basePlans/{bp}/offers"
-        r = s.post(url, json=body)
+        r = s.post(url, params={"offerId": OFFER_ID}, json=body)
         if not r.ok:
             print("PLAY offer create retry with regionsVersion:",
                   r.status_code, r.text[:300])
-            r = s.post(url, params={"regionsVersion.version": "2026/01"},
+            r = s.post(url, params={"offerId": OFFER_ID,
+                                        "regionsVersion.version": "2026/01"},
                        json=body)
         print("PLAY offer create", r.status_code,
               "" if r.ok else r.text[:500])
