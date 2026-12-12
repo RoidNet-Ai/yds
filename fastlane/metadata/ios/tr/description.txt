@@ -1,0 +1,20 @@
+YDS, YÖKDİL ve YDT'ye kelime ve gramerle hazırlan. 560 özgün soru: 13 kelime seti ve bir dilbilgisi seti; her sorunun açıklaması ve doğru cevabın Türkçe anlamı var.
+
+İçerik:
+- Seviyelere ayrılmış, sıklık sıralı akademik kelime setleri, özgün örnek cümlelerle
+- Dilbilgisi: tense, preposition, conjunction, inversion ve causative soruları
+- Her soruda anında açıklama ve Türkçe anlam
+- Kelime sözlüğü ve telaffuz
+
+Özellikler:
+- Kategoriye göre pratik, süreli deneme sınavları ve sonuç analizi
+- Yanlış yapılan sorular öğrenene kadar otomatik tekrar eder
+- İlerleme istatistikleri, günlük hedef, seri takibi ve hatırlatma
+- Arama, yer imleri ve karanlık mod
+- Türkçe, İngilizce ve Arapça arayüz; internet olmadan çalışır, hesap gerekmez
+
+Ücretsiz ve Pro: Her soru bankasının %35'i (en fazla 100 soru), günde 25 alıştırma cevabı ve günde 1 tam deneme ücretsizdir; ödüllü reklam izleyerek 10 soru daha açabilirsin. Pro; sınırsız alıştırma ve deneme, zayıf alan çalışmaları ve tüm reklamların kaldırılmasını sağlar. Pro; haftalık, aylık veya yıllık abonelik ya da tek seferlik ömür boyu satın alma olarak sunulur. Abonelikler, yenileme tarihinden en az 24 saat önce iptal edilmezse mağazada gösterilen fiyatla otomatik yenilenir; App Store hesap ayarlarından yönetilebilir veya iptal edilebilir.
+
+Uygulama reklam içerir (Google AdMob); reklamlar cihazınızın reklam kimliğini kullanabilir. Herhangi bir satın alma tüm reklamları kaldırır.
+
+Not: İçerik özgündür, çıkmış sınav sorusu değildir. Bu uygulama ÖSYM veya YÖK'ün resmi uygulaması değildir ve onlarla bağlantılı değildir. Sınav formatı değişebilir; güncel bilgiyi osym.gov.tr adresinden doğrulayın.

@@ -72,6 +72,9 @@ Future<void> main() async {
         // Ask for tracking permission once, before the ads SDK starts. If it is
         // not granted, only non-personalized ads are requested.
         try {
+          // Apple expects the ATT prompt after the app is active, not during
+          // launch: wait at least 1.2 s before asking.
+          await Future<void>.delayed(const Duration(milliseconds: 1200));
           var status = await AppTrackingTransparency.trackingAuthorizationStatus;
           if (status == TrackingStatus.notDetermined) {
             status = await AppTrackingTransparency.requestTrackingAuthorization();

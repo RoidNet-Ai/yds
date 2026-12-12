@@ -90,8 +90,14 @@ jobs:
         env:
           ADMOB_APP_ID_IOS: ${{ secrets.ADMOB_APP_ID_IOS }}
         run: |
-          if [ -n "$ADMOB_APP_ID_IOS" ]; then sed -i '' "s|^ADMOB_APPLICATION_ID=.*|ADMOB_APPLICATION_ID=$ADMOB_APP_ID_IOS|" ios/Flutter/Release.xcconfig; else echo "::warning::no ADMOB_APP_ID_IOS secret, test app id kept"; fi
-          grep ADMOB_APPLICATION_ID ios/Flutter/Release.xcconfig | sed 's|=.*|=<set>|'
+          # The xcconfig key is ADMOB_APP_ID (Info.plist reads $(ADMOB_APP_ID)).
+          # A release IPA must never ship Google's test app id: fail loudly
+          # instead of warning, the same rule the Android release build has.
+          test -n "$ADMOB_APP_ID_IOS" || { echo "::error::ADMOB_APP_ID_IOS secret is empty"; exit 1; }
+          sed -i '' "s|^ADMOB_APP_ID=.*|ADMOB_APP_ID=$ADMOB_APP_ID_IOS|" ios/Flutter/Release.xcconfig
+          grep -q "^ADMOB_APP_ID=$ADMOB_APP_ID_IOS" ios/Flutter/Release.xcconfig || { echo "::error::AdMob app id injection failed"; exit 1; }
+          case "$ADMOB_APP_ID_IOS" in *3940256099942544*) echo "::error::AdMob app id is Google's test id"; exit 1;; esac
+          echo "ADMOB_APP_ID=<set>"
       - run: flutter pub get
       - name: Build ipa
         env:
