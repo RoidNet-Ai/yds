@@ -164,10 +164,17 @@ def asc_token():
 
 
 def asc(method, path, body=None, **params):
-    r = requests.request(method, ASC + path, params=params or None,
-                         json=body,
-                         headers={"Authorization": "Bearer " + asc_token()},
-                         timeout=60)
+    # ASC rate-limits bursts (429 on the first pricing run); back off.
+    for attempt in range(6):
+        r = requests.request(method, ASC + path, params=params or None,
+                             json=body,
+                             headers={"Authorization": "Bearer " + asc_token()},
+                             timeout=60)
+        if r.status_code != 429:
+            break
+        wait = 20 * (attempt + 1)
+        print("ASC 429, waiting", wait, "s")
+        time.sleep(wait)
     try:
         data = r.json() if r.text else {}
     except ValueError:
@@ -250,6 +257,7 @@ def apple_apply():
         targets = [(p, t) for p, t in targets if t != "TUR"] + [(tur_pp, "TUR")]
         ok = conflict = other = 0
         for epp, ter in targets:
+            time.sleep(0.35)
             s, d = asc("POST", "/v1/subscriptionPrices", {"data": {
                 "type": "subscriptionPrices",
                 "attributes": {"startDate": start,
