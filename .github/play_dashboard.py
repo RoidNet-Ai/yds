@@ -68,8 +68,8 @@ def submit(s, eid):
         return 1
     for rel in releases:
         print("RELEASE_BEFORE", json.dumps(rel)[:1500])
-        if rel.get("status") == "draft":
-            rel["status"] = "completed"
+        # First production release of a draft app must stay status=draft;
+        # sending for review is the commit flag below, not the status.
         ct = rel.get("countryTargeting") or {}
         if not ct.get("countries") and not ct.get("includeRestOfWorld"):
             rel["countryTargeting"] = {"countries": [],
@@ -84,7 +84,7 @@ def submit(s, eid):
     if not r.ok:
         print("SUBMIT_ABORT validate failed; edit left uncommitted")
         return 1
-    r = s.post(f"{B}/edits/{eid}:commit", json={})
+    r = s.post(f"{B}/edits/{eid}:commit?changesNotSentForReview=false", json={})
     show("COMMIT", r, 4000)
     return 0 if r.ok else 1
 
