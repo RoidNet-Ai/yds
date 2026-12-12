@@ -135,20 +135,27 @@ def apple():
         pid = f"{BUNDLE}.{name}"
         if pid in subs:
             sub = subs[pid]
-            s, d = asc_get(f"/v1/subscriptions/{sub['id']}/prices",
-                           include="subscriptionPricePoint,territory",
-                           limit=200)
-            inc = {i["id"]: i for i in d.get("included", [])}
-            prices = {}
-            for pr in d.get("data", []):
-                rel = pr.get("relationships", {})
-                pp = inc.get(rel.get("subscriptionPricePoint", {})
-                             .get("data", {}).get("id"), {})
-                ter = rel.get("territory", {}).get("data", {}).get("id")
-                if ter in ("USA", "TUR"):
-                    prices[ter] = pp.get("attributes", {}).get("customerPrice")
+            prices, total, url = {}, 0, f"/v1/subscriptions/{sub['id']}/prices"
+            params = {"include": "subscriptionPricePoint,territory",
+                      "limit": 200}
+            while url:
+                s, d = asc_get(url, **params)
+                params = {}
+                inc = {i["id"]: i for i in d.get("included", [])}
+                total += len(d.get("data", []))
+                for pr in d.get("data", []):
+                    rel = pr.get("relationships", {})
+                    pp = inc.get(rel.get("subscriptionPricePoint", {})
+                                 .get("data", {}).get("id"), {})
+                    ter = rel.get("territory", {}).get("data", {}).get("id")
+                    if ter in ("USA", "TUR"):
+                        prices.setdefault(ter, []).append(
+                            (pr["attributes"].get("startDate"),
+                             pp.get("attributes", {}).get("customerPrice")))
+                nxt = (d.get("links") or {}).get("next")
+                url = nxt.replace(ASC, "") if nxt else None
             print("APPLE sub", name, sub["attributes"].get("state"),
-                  prices, "territories", len(d.get("data", [])))
+                  prices, "priceEntries", total)
         elif pid in iaps:
             iap = iaps[pid]
             s, d = asc_get(f"/v2/inAppPurchases/{iap['id']}/iapPriceSchedule",
@@ -166,7 +173,9 @@ def apple():
             base = (d.get("data", {}).get("relationships", {})
                     .get("baseTerritory", {}).get("data", {}).get("id"))
             print("APPLE iap", name, iap["attributes"].get("state"),
-                  "baseTerritory", base, "manualPrices", manual)
+                  "scheduleStatus", s, "baseTerritory", base,
+                  "manualPrices", manual,
+                  "includedTypes", [i["type"] for i in d.get("included", [])])
         else:
             print("APPLE product missing", name)
 
