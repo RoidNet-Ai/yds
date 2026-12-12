@@ -151,7 +151,12 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               ('ar', 'العربية'),
             ])
               ChoiceChip(
-                label: Text(label),
+                label: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 selected: progress.localeCode == code,
                 onSelected: (_) =>
                     ref.read(progressProvider.notifier).setLocale(code),

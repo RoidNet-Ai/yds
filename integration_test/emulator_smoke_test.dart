@@ -170,5 +170,59 @@ void main() {
     expect(find.text('Continue'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _shot(binding, tester, '06_paywall');
+
+    // --- Settings segmented control: theme labels must not break words
+    // in any locale (Muhammad's learnarabic note). Screenshot each locale
+    // and assert every segment label renders on a single line.
+    Future<void> checkSegments(List<String> labels, String shot) async {
+      for (final label in labels) {
+        final finder = find.descendant(
+          of: find.byType(SegmentedButton<String>),
+          matching: find.text(label),
+        );
+        expect(finder, findsOneWidget, reason: 'segment label $label');
+        final size = tester.getSize(finder);
+        // One line of labelLarge text is ~20dp tall; a wrapped/broken
+        // word would roughly double it.
+        expect(size.height, lessThan(28),
+            reason: 'segment label $label wrapped: $size');
+      }
+      expect(tester.takeException(), isNull);
+      // Bring the segmented control itself into the screenshot.
+      await tester.ensureVisible(find.byType(SegmentedButton<String>));
+      await tester.pump(const Duration(milliseconds: 400));
+      await _shot(binding, tester, shot);
+    }
+
+    // Paywall was pushed from Settings, so back returns to Settings
+    // (the bottom NavigationBar is not present on the paywall route).
+    await tester.tap(find.byIcon(Icons.close));
+    await _waitFor(tester, find.text('Theme'), 'settings theme (en)');
+    await tester.pump(const Duration(milliseconds: 400));
+    await checkSegments(['System', 'Light', 'Dark'], '07_settings_en');
+
+    // Switch language to Turkish via the settings dropdown.
+    await tester.ensureVisible(find.text('English').last);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('English').last);
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('Türkçe'), 'language menu (tr)');
+    await tester.tap(find.text('Türkçe').last);
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('Tema'), 'settings theme (tr)');
+    await tester.pump(const Duration(milliseconds: 400));
+    await checkSegments(['Sistem', 'Açık', 'Koyu'], '08_settings_tr');
+
+    // Switch language to Arabic (RTL).
+    await tester.ensureVisible(find.text('Türkçe').last);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Türkçe').last);
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('العربية'), 'language menu (ar)');
+    await tester.tap(find.text('العربية').last);
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('المظهر'), 'settings theme (ar)');
+    await tester.pump(const Duration(milliseconds: 400));
+    await checkSegments(['النظام', 'فاتح', 'داكن'], '09_settings_ar');
   });
 }
