@@ -172,6 +172,8 @@ def apple():
                     pp_id = (item.get("relationships", {})
                              .get("inAppPurchasePricePoint", {})
                              .get("data", {}).get("id"))
+                    print("APPLE iap manual item", name,
+                          json.dumps(item)[:500])
                     pp = inc.get(pp_id, {})
                     if not pp and pp_id:
                         ps, pd = asc_get(
