@@ -188,6 +188,9 @@ void main() {
             reason: 'segment label $label wrapped: $size');
       }
       expect(tester.takeException(), isNull);
+      // Bring the segmented control itself into the screenshot.
+      await tester.ensureVisible(find.byType(SegmentedButton<String>));
+      await tester.pump(const Duration(milliseconds: 400));
       await _shot(binding, tester, shot);
     }
 
