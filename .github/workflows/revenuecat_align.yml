@@ -1,0 +1,43 @@
+name: RevenueCat align
+
+# Pushes store credentials from CI secrets into the RevenueCat project
+# (App Store Connect API key + In-App Purchase key to the iOS app, Play
+# service account if missing) and aligns iOS products, the pro
+# entitlement and the welcome offering. tools/revenuecat/rc_align.py is
+# the whole of it. Secret values are only read into step env and are
+# never printed. Never submits anything for review.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect (read-only) or apply (idempotent writes)'
+        type: choice
+        options: [inspect, apply]
+        default: inspect
+
+permissions:
+  contents: read
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUNDLE_ID: com.roidnet.yds
+      PACKAGE_NAME: com.roidnet.yds
+      RC_PROJECT_ID: projcc0dfba4
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect or align RevenueCat
+        env:
+          REVENUECAT_DEV_KEY: ${{ secrets.REVENUECAT_DEV_KEY }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_SUBSCRIPTION_KEY_P8: ${{ secrets.ASC_SUBSCRIPTION_KEY_P8 }}
+          ASC_SUBSCRIPTION_KEY_ID: ${{ secrets.ASC_SUBSCRIPTION_KEY_ID }}
+          ASC_SUBSCRIPTION_ISSUER_ID: ${{ secrets.ASC_SUBSCRIPTION_ISSUER_ID }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC_VENDOR_NUMBER: ${{ secrets.ASC_VENDOR_NUMBER }}
+        run: python3 tools/revenuecat/rc_align.py ${{ inputs.mode }}
