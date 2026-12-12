@@ -143,7 +143,7 @@ class SettingsPage extends ConsumerWidget {
                         await r.requestReview();
                       } else {
                         await r.openStoreListing(
-                          appStoreId: '',
+                          appStoreId: AppConfig.appStoreId,
                           microsoftStoreId: '',
                         );
                       }

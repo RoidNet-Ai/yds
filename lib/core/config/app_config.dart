@@ -10,6 +10,11 @@ class AppConfig {
   static const String storeTitle = 'YDS Kelime: YÖKDİL Vocabulary Prep';
   static const String developerName = 'RoidNet';
 
+  /// App Store Connect app id (com.roidnet.yds), for the rate/share links.
+  static const String appStoreId = '6844229083';
+  static const String appStoreUrl =
+      'https://apps.apple.com/app/id$appStoreId?utm_source=$packageSuffix';
+
   // Monetization: AdMob banner on Home and Practice. IAP stays off until
   // the owner's RevenueCat keys are passed at build time.
   /// Free tier: full mock exams per day. Applies only when billing is
