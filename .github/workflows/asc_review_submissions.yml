@@ -1,0 +1,36 @@
+name: ASC review submissions (inspect / cleanup drafts)
+
+# Manual only. inspect (default) is read-only and lists every
+# reviewSubmission with its state and items. cleanup deletes erroneous
+# DRAFT submissions only; the submission containing the app version and
+# any non-draft submission are never touched (enforced in the script).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect = read-only list; cleanup = delete draft submissions only'
+        type: choice
+        options: [inspect, cleanup]
+        default: inspect
+
+permissions:
+  contents: read
+
+jobs:
+  submissions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUNDLE_ID: com.roidnet.yds
+      EXPECTED_APP_ID: '6844229083'
+      PROTECTED_VERSION: '1.0.5'
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: App Store Connect review submissions (${{ inputs.mode }})
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_review_submissions.py --mode "${{ inputs.mode }}"
