@@ -1,0 +1,31 @@
+name: ASC App Review Notes (check / apply)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check (read-only) or apply (write review notes)
+        type: choice
+        options: [check, apply]
+        default: check
+      version:
+        description: App Store version string
+        default: '1.0.5'
+permissions:
+  contents: read
+jobs:
+  review-notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUNDLE_ID: com.roidnet.yds
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+      MODE: ${{ inputs.mode }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: App Review Notes via ASC API
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_review_notes.py

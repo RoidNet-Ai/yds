@@ -362,6 +362,58 @@ def _add_review_item(client, sub_id, rel_name, rel_type, rel_id, label):
         return False
 
 
+REVIEW_NOTES_FILE = 'store/app_review_notes.md'
+
+
+def ensure_review_notes(client, ver, dry_run):
+    """Fill App Review Notes proactively (Muhammad's rule, 2026-12-13).
+
+    Purpose, audience, free/paid access steps, external services, regional
+    differences and what each product unlocks, so Apple does not have to ask
+    for a video/explanation under Guideline 2.1. Best-effort: a failure here
+    is reported but never blocks the submission itself.
+    """
+    if not os.path.exists(REVIEW_NOTES_FILE):
+        say('notes', 'no %s; skipping review notes' % REVIEW_NOTES_FILE)
+        return
+    notes = read_text(REVIEW_NOTES_FILE)
+    try:
+        detail = client.call(
+            'GET', '/v1/appStoreVersions/%s/appStoreReviewDetail' % ver)['data']
+    except Exception:
+        detail = None
+    cur = (detail or {}).get('attributes', {})
+    if cur.get('notes') == notes:
+        say('notes', 'App Review Notes already up to date (%d chars)' % len(notes))
+        return
+    if dry_run:
+        say('would', 'set App Review Notes (%d chars)' % len(notes))
+        return
+    attrs = {
+        'notes': notes,
+        'demoAccountRequired': False,
+        'contactEmail': cur.get('contactEmail') or 'info@roidnet.com',
+        'contactPhone': cur.get('contactPhone') or '+905510185488',
+        'contactFirstName': cur.get('contactFirstName') or 'Muhammad',
+        'contactLastName': cur.get('contactLastName') or 'RoidNet',
+    }
+    try:
+        if detail:
+            client.call('PATCH', '/v1/appStoreReviewDetails/%s' % detail['id'],
+                        {'data': {'type': 'appStoreReviewDetails',
+                                  'id': detail['id'], 'attributes': attrs}})
+        else:
+            client.call('POST', '/v1/appStoreReviewDetails',
+                        {'data': {'type': 'appStoreReviewDetails',
+                                  'attributes': attrs,
+                                  'relationships': {'appStoreVersion': {
+                                      'data': {'type': 'appStoreVersions',
+                                               'id': ver}}}}})
+        say('notes', 'App Review Notes set (%d chars)' % len(notes))
+    except Exception as exc:  # noqa: BLE001
+        say('notes', 'App Review Notes NOT set: %s' % exc)
+
+
 def submit_for_review(client, app, ver, dry_run):
     """Set manual release and submit version + products for review."""
     body = client.call('GET', '/v1/appStoreVersions/%s' % ver)
@@ -421,6 +473,8 @@ def submit_for_review(client, app, ver, dry_run):
         say('submit', 'free price schedule created: %s' % body['data']['id'])
     else:
         say('submit', 'app price schedule already present')
+
+    ensure_review_notes(client, ver, dry_run)
 
     # Reuse an open draft submission if one exists, else create it.
     sub_id = None
