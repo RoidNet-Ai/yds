@@ -76,7 +76,7 @@ jobs:
             if grep -q 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt; then echo "CRASH on cold launch"; grep -A25 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt | tail -60; exit 1; fi
             echo "Cold launch clean, no fatal crash"
             set -o pipefail; flutter drive --driver=test_driver/integration_test.dart --target=integration_test/emulator_smoke_test.dart -d emulator-5554 2>&1 | tee /tmp/walk.log
-            grep -qE "All tests passed|Some tests failed|\+[0-9]+ ?-[0-9]+" /tmp/walk.log || { echo "::error::the walk produced no test result, so it cannot be read as having run"; exit 1; }
+            grep -qE "All tests passed|Some tests failed|[0-9]+ tests? passed|\+[0-9]+ ?-[0-9]+" /tmp/walk.log || { echo "::error::the walk produced no test result, so it cannot be read as having run"; exit 1; }
             adb shell logcat -d > build/emulator_screenshots/logcat.txt
             if grep -q 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt; then echo "CRASH during integration test"; grep -A25 'FATAL EXCEPTION' build/emulator_screenshots/logcat.txt | tail -60; exit 1; fi
             ls -la build/emulator_screenshots/
