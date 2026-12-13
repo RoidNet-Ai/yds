@@ -8,9 +8,11 @@ name: Emulator test (Android)
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'integration_test/**'
+    inputs:
+      lane:
+        description: Which lane is running this build (keeps two pushers from cancelling each other)
+        required: false
+        default: default  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.lane || github.actor }}egration_test/**'
       - 'test_driver/**'
       - '.github/workflows/emulator_test.yml'
 
