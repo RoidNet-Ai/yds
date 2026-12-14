@@ -42,7 +42,8 @@ jobs:
         # would fail that check instead. Formatting it is a change in canonical first and
         # a sync after, not a local edit.
         run: |
-          files=$(git ls-files '*.dart' lib test integration_test 2>/dev/null \
+          files=$(git ls-files lib test integration_test test_driver 2>/dev/null \
+            | grep '\.dart$' \
             | grep -vxE 'lib/core/l10n/text_direction\.dart|test/walker_stack_test\.dart')
           if [ -z "$files" ]; then
             echo 'the format gate found no Dart files to check, which is a broken gate'

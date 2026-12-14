@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:shared_preferences/shared_preferences.dart';
 // The app builds its widgets from package:material_ui, a re-hosted copy of the
 // material library with its own Scaffold, InkWell, NavigationBar and the rest. A
@@ -18,9 +19,29 @@ Future<void> pumpFor(WidgetTester t, int ms) async {
 }
 
 const _go = [
-  'next', 'continue', 'start', 'get started', 'begin', 'done', "let's go", 'ok', 'got it', 'accept',
-  'ileri', 'i\u0307leri', 'devam', 'ba\u015fla', 'basla', 'bitti', 'tamam', 'kabul',
-  '\u0627\u0644\u062a\u0627\u0644\u064a', '\u0645\u062a\u0627\u0628\u0639\u0629', '\u0627\u0628\u062f\u0623', '\u062a\u0645', '\u0645\u0648\u0627\u0641\u0642',
+  'next',
+  'continue',
+  'start',
+  'get started',
+  'begin',
+  'done',
+  "let's go",
+  'ok',
+  'got it',
+  'accept',
+  'ileri',
+  'i\u0307leri',
+  'devam',
+  'ba\u015fla',
+  'basla',
+  'bitti',
+  'tamam',
+  'kabul',
+  '\u0627\u0644\u062a\u0627\u0644\u064a',
+  '\u0645\u062a\u0627\u0628\u0639\u0629',
+  '\u0627\u0628\u062f\u0623',
+  '\u062a\u0645',
+  '\u0645\u0648\u0627\u0641\u0642',
 ];
 
 // The shell's own tab bar, found by widget type: a card chevron sitting in the
@@ -33,8 +54,16 @@ const _go = [
 List<Offset> navTargets(WidgetTester t) {
   final res = <Offset>[];
   for (final bar in find.byType(NavigationBar).evaluate()) {
-    for (final e in find.descendant(of: find.byElementPredicate((x) => x == bar), matching: find.byType(NavigationDestination)).evaluate()) {
-      try { res.add(t.getCenter(find.byElementPredicate((x) => x == e))); } catch (_) {}
+    for (final e
+        in find
+            .descendant(
+              of: find.byElementPredicate((x) => x == bar),
+              matching: find.byType(NavigationDestination),
+            )
+            .evaluate()) {
+      try {
+        res.add(t.getCenter(find.byElementPredicate((x) => x == e)));
+      } catch (_) {}
     }
   }
   // No geometry fallback: the element order is the app's own destination order,
@@ -57,12 +86,12 @@ List<Offset> requireNavTargets(WidgetTester t, String where) {
       .where((s) => s.isNotEmpty)
       .take(10)
       .join(' | ');
-  throw StateError('$where: the tab bar did not resolve - ${found.length} targets '
-      'from ${find.byType(NavigationBar).evaluate().length} NavigationBar widgets; '
-      'texts on screen: $texts');
+  throw StateError(
+    '$where: the tab bar did not resolve - ${found.length} targets '
+    'from ${find.byType(NavigationBar).evaluate().length} NavigationBar widgets; '
+    'texts on screen: $texts',
+  );
 }
-
-
 
 Offset? goButton(WidgetTester t) {
   Offset? best;
@@ -70,7 +99,12 @@ Offset? goButton(WidgetTester t) {
     final w = e.widget as Text;
     final s = (w.data ?? w.textSpan?.toPlainText() ?? '').trim().toLowerCase();
     if (s.isEmpty) continue;
-    if (!(_go.contains(s) || _go.any((k) => k.length > 3 && s.startsWith(k)) || s.startsWith('start ') || s.startsWith('ba\u015fla') || s.startsWith('\u0627\u0628\u062f\u0623'))) continue;
+    if (!(_go.contains(s) ||
+        _go.any((k) => k.length > 3 && s.startsWith(k)) ||
+        s.startsWith('start ') ||
+        s.startsWith('ba\u015fla') ||
+        s.startsWith('\u0627\u0628\u062f\u0623')))
+      continue;
     try {
       final c = t.getCenter(find.byElementPredicate((x) => x == e));
       if (best == null || c.dy > best.dy) best = c;
@@ -81,10 +115,18 @@ Offset? goButton(WidgetTester t) {
   for (final e in find.byType(Text).evaluate()) {
     final w = e.widget as Text;
     final s = (w.data ?? '').trim().toLowerCase();
-    if (s.isEmpty || s == 'back' || s == 'skip' || s == 'geri' || s.startsWith('skip')) continue;
+    if (s.isEmpty ||
+        s == 'back' ||
+        s == 'skip' ||
+        s == 'geri' ||
+        s.startsWith('skip'))
+      continue;
     try {
       final c = t.getCenter(find.byElementPredicate((x) => x == e));
-      if (c.dy > size.height * 0.85 && c.dy < size.height - 4 && (best == null || c.dx > best.dx)) best = c;
+      if (c.dy > size.height * 0.85 &&
+          c.dy < size.height - 4 &&
+          (best == null || c.dx > best.dx))
+        best = c;
     } catch (_) {}
   }
   return best;
@@ -98,7 +140,8 @@ Offset? closeIcon(WidgetTester t) {
     if (w.icon != Icons.close && w.icon != Icons.cancel) continue;
     try {
       final c = t.getCenter(find.byElementPredicate((x) => x == e));
-      if (c.dy < size.height * 0.25 && (best == null || c.dy < best.dy)) best = c;
+      if (c.dy < size.height * 0.25 && (best == null || c.dy < best.dy))
+        best = c;
     } catch (_) {}
   }
   return best;
@@ -128,7 +171,10 @@ String? navLabelAt(WidgetTester t, Offset at) {
     final c = ro.localToGlobal(ro.size.center(Offset.zero));
     if (c.dy < size.height * 0.85) continue;
     final d = (c - at).distance;
-    if (d < bestD) { bestD = d; best = s; }
+    if (d < bestD) {
+      bestD = d;
+      best = s;
+    }
   }
   return best;
 }
@@ -163,7 +209,6 @@ String screenMarker(WidgetTester t, {Offset? at}) {
   return route.isEmpty ? title : '$route :: $title';
 }
 
-
 Offset? midRow(WidgetTester t) {
   final size = t.view.physicalSize / t.view.devicePixelRatio;
   Offset? best;
@@ -185,10 +230,17 @@ Offset? midRow(WidgetTester t) {
   return best;
 }
 
-
 const _cta = [
-  'mock exam', 'exam simulator', 'full exam', 'practice test', 'deneme s\u0131nav\u0131',
-  'quick', 'flashcards', 'quiz', 'study plan', '\u00e7al\u0131\u015fma plan\u0131',
+  'mock exam',
+  'exam simulator',
+  'full exam',
+  'practice test',
+  'deneme s\u0131nav\u0131',
+  'quick',
+  'flashcards',
+  'quiz',
+  'study plan',
+  '\u00e7al\u0131\u015fma plan\u0131',
 ];
 
 Offset? ctaButton(WidgetTester t) {
@@ -273,8 +325,13 @@ StackTop? stackTop(WidgetTester t) {
     // route type with no name are two different screens, and comparing type and name
     // alone reads the second one as no navigation at all - which is the defect this
     // fallback exists to fix, one level down.
-    final name = current.settings.name == null ? '' : ':${current.settings.name}';
-    return StackTop(active.length, '${current.runtimeType}$name#${current.hashCode}');
+    final name = current.settings.name == null
+        ? ''
+        : ':${current.settings.name}';
+    return StackTop(
+      active.length,
+      '${current.runtimeType}$name#${current.hashCode}',
+    );
   } catch (_) {
     return null;
   }
@@ -285,16 +342,25 @@ StackTop? stackTop(WidgetTester t) {
 // the depth, and a tap that changed nothing.
 String? arrivalReason(StackTop? before, StackTop? after) {
   if (before == null || after == null) return null;
-  if (after.depth > before.depth) return 'depth ${before.depth} -> ${after.depth}';
-  if (after.top != before.top) return 'the top of the stack changed to ${after.top}';
+  if (after.depth > before.depth)
+    return 'depth ${before.depth} -> ${after.depth}';
+  if (after.top != before.top)
+    return 'the top of the stack changed to ${after.top}';
   return null;
 }
 
 /// Record a screen the walk cannot photograph, with the reason it cannot.
-void _gap(String dirPath, String id, String why, {String reason = 'no-arrival'}) {
+void _gap(
+  String dirPath,
+  String id,
+  String why, {
+  String reason = 'no-arrival',
+}) {
   debugPrint('GAP $id: $why; no frame is named $id');
-  File('$dirPath/manifest.txt')
-      .writeAsStringSync('- $id#0 not-applicable:$reason\n', mode: FileMode.append);
+  File('$dirPath/manifest.txt').writeAsStringSync(
+    '- $id#0 not-applicable:$reason\n',
+    mode: FileMode.append,
+  );
 }
 
 /// Bring the home screen back to the top of its own content.
@@ -318,8 +384,10 @@ Future<void> homeToTop(WidgetTester t, Offset homeTab) async {
   }
   final nav = navTargets(t);
   if (nav.isEmpty) {
-    throw StateError('the shell bar is not on screen, so the walk cannot return to the '
-        'home screen at offset zero');
+    throw StateError(
+      'the shell bar is not on screen, so the walk cannot return to the '
+      'home screen at offset zero',
+    );
   }
   await t.tapAt(homeTab);
   await pumpFor(t, 1200);
@@ -336,14 +404,19 @@ Future<void> homeToTop(WidgetTester t, Offset homeTab) async {
     await t.drag(sc.first, const Offset(0, 600));
     await pumpFor(t, 900);
   }
-  throw StateError('the home content would not return to offset zero, so any lookup '
-      'from here would describe the walk position and not the app');
+  throw StateError(
+    'the home content would not return to offset zero, so any lookup '
+    'from here would describe the walk position and not the app',
+  );
 }
 
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('store shots', (t) async {
-    const dirPath = String.fromEnvironment('SHOT_DIR', defaultValue: '/tmp/shots/x');
+    const dirPath = String.fromEnvironment(
+      'SHOT_DIR',
+      defaultValue: '/tmp/shots/x',
+    );
     // The language comes from the app's own setting, not the simulator locale,
     // so an Arabic pass really renders the Arabic UI.
     const shotLang = String.fromEnvironment('SHOT_LANG', defaultValue: 'en');
@@ -369,7 +442,10 @@ void main() {
         if (prev.length != bytes.length) continue;
         var same = true;
         for (var i = 0; i < bytes.length; i++) {
-          if (prev[i] != bytes[i]) { same = false; break; }
+          if (prev[i] != bytes[i]) {
+            same = false;
+            break;
+          }
         }
         if (same) return true;
       }
@@ -384,7 +460,9 @@ void main() {
         await t.pump();
         final bytes = await b.takeScreenshot('s${shotCalls++}');
         if (sameAsEarlier(bytes)) {
-          debugPrint('SKIP $label: identical to an earlier frame (try ${attempt + 1})');
+          debugPrint(
+            'SKIP $label: identical to an earlier frame (try ${attempt + 1})',
+          );
           await pumpFor(t, 800);
           continue;
         }
@@ -394,8 +472,10 @@ void main() {
         // The guard reads this: which screen each file is.
         final mk = screenMarker(t, at: at);
         if (expect != null && expect.isNotEmpty && !mk.contains(expect)) {
-          throw StateError('the step declared it was photographing "$expect" and the frame '
-              'named $label is on "$mk": the marker and the tap disagree');
+          throw StateError(
+            'the step declared it was photographing "$expect" and the frame '
+            'named $label is on "$mk": the marker and the tap disagree',
+          );
         }
         manifestLines.add('$p $label#$n${mk.isEmpty ? '' : ' marker=$mk'}');
         File('$dirPath/manifest.txt')
@@ -422,14 +502,19 @@ void main() {
       final mk = screenMarker(t, at: at);
       final owner = usedMarkers[mk];
       if (mk.isNotEmpty && owner != null && owner != label) {
-        _gap(dirPath, label, 'the app draws $label on the same screen as $owner',
-            reason: 'one-surface');
+        _gap(
+          dirPath,
+          label,
+          'the app draws $label on the same screen as $owner',
+          reason: 'one-surface',
+        );
         return true;
       }
       final ok = await shot(label, at: at, expect: expect);
       if (ok && mk.isNotEmpty) usedMarkers[mk] = label;
       return ok;
     }
+
     final sp = await SharedPreferences.getInstance();
     // Fixture: a plausible used device, for screenshots only. Never runs in a real install.
     final _n = DateTime.now();
@@ -437,32 +522,772 @@ void main() {
       final x = _n.subtract(Duration(days: ago));
       return '${x.year.toString().padLeft(4, '0')}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}';
     }
-    await sp.setString('progress_v1', jsonEncode({
-      'attempts': {'v001': 2, 'v002': 2, 'v003': 2, 'v004': 2, 'v005': 2, 'v006': 2, 'v007': 2, 'v008': 2, 'v009': 2, 'v010': 2, 'v011': 2, 'v012': 2, 'v013': 1, 'v014': 1, 'v015': 1, 'v016': 1, 'v017': 1, 'v018': 1, 'v019': 1, 'v020': 1, 'v021': 1, 'v022': 1, 'v023': 1, 'v024': 1, 'v025': 1, 'v026': 1, 'x001': 1, 'x002': 1, 'x003': 1, 'x004': 1, 'x005': 1, 'x006': 1, 'x007': 1, 'x008': 1, 'x009': 1, 'x010': 1, 'x011': 1, 'x012': 1, 'x013': 1, 'v061': 1, 'v062': 1, 'v063': 1, 'v064': 1, 'v065': 1, 'v066': 1, 'v067': 1, 'v068': 1, 'v069': 1, 'v070': 1, 'v071': 1, 'v072': 1, 'v073': 1, 'v074': 1, 'v075': 1, 'v076': 1, 'v077': 1, 'v078': 1, 'v079': 1, 'v080': 1, 'v081': 1, 'v082': 1, 'v083': 1, 'v084': 1, 'v085': 1, 'v086': 1, 'v101': 1, 'v102': 1, 'v103': 1, 'v104': 1, 'v105': 1, 'v106': 1, 'v107': 1, 'v108': 1, 'v109': 1, 'v110': 1, 'v111': 1, 'v112': 1, 'v113': 1, 'v114': 1, 'v115': 1, 'v116': 1, 'v117': 1, 'v118': 1, 'v119': 1, 'v120': 1, 'v121': 1, 'v122': 1, 'v123': 1, 'v124': 1, 'v125': 1, 'v126': 1, 'v141': 1, 'v142': 1, 'v143': 1, 'v144': 1, 'v145': 1, 'v146': 1, 'v147': 1, 'v148': 1, 'v149': 1, 'v150': 1, 'v151': 1, 'v152': 1, 'v153': 1, 'v154': 1, 'v155': 1, 'v156': 1, 'v157': 1, 'v158': 1, 'v159': 1, 'v160': 1, 'v161': 1, 'v162': 1, 'v163': 1, 'v164': 1, 'v165': 1, 'v166': 1, 'v181': 1, 'v182': 1, 'v183': 1, 'v184': 1, 'v185': 1, 'v186': 1, 'v187': 1, 'v188': 1, 'v189': 1, 'v190': 1, 'v191': 1, 'v192': 1, 'v193': 1, 'v194': 1, 'v195': 1, 'v196': 1, 'v197': 1, 'v198': 1, 'v199': 1, 'v200': 1, 'v201': 1, 'v202': 1, 'v203': 1, 'v204': 1, 'v205': 1, 'v206': 1, 'v221': 1, 'v222': 1, 'v223': 1, 'v224': 1, 'v225': 1, 'v226': 1, 'v227': 1, 'v228': 1, 'v229': 1, 'v230': 1, 'v231': 1, 'v232': 1, 'v233': 1, 'v234': 1, 'v235': 1, 'v236': 1, 'v237': 1, 'v238': 1, 'v239': 1, 'v240': 1, 'v241': 1, 'v242': 1, 'v243': 1, 'v244': 1, 'v245': 1, 'v246': 1, 'v261': 1, 'v262': 1, 'v263': 1, 'v264': 1, 'v265': 1, 'v266': 1, 'v267': 1, 'v268': 1, 'v269': 1, 'v270': 1, 'v271': 1, 'v272': 1, 'v273': 1, 'v274': 1, 'v275': 1, 'v276': 1, 'v277': 1, 'v278': 1, 'v279': 1, 'v280': 1, 'v281': 1, 'v282': 1, 'v283': 1, 'v284': 1, 'v285': 1, 'v286': 1, 'v301': 1, 'v302': 1, 'v303': 1, 'v304': 1, 'v305': 1, 'v306': 1, 'v307': 1, 'v308': 1, 'v309': 1, 'v310': 1, 'v311': 1, 'v312': 1, 'v313': 1, 'v314': 1, 'v315': 1, 'v316': 1, 'v317': 1, 'v318': 1, 'v319': 1, 'v320': 1, 'v321': 1, 'v322': 1, 'v323': 1, 'v324': 1, 'v325': 1, 'v326': 1, 'v341': 1, 'v342': 1, 'v343': 1, 'v344': 1, 'v345': 1, 'v346': 1, 'v347': 1, 'v348': 1, 'v349': 1, 'v350': 1, 'v351': 1, 'v352': 1, 'v353': 1, 'v354': 1, 'v355': 1, 'v356': 1, 'v357': 1, 'v358': 1, 'v359': 1, 'v360': 1, 'v361': 1, 'v362': 1, 'v363': 1, 'v364': 1, 'v365': 1, 'v366': 1, 'v381': 1, 'v382': 1, 'v383': 1, 'v384': 1, 'v385': 1, 'v386': 1, 'v387': 1, 'v388': 1, 'v389': 1, 'v390': 1, 'v391': 1, 'v392': 1, 'v393': 1, 'v394': 1, 'v395': 1, 'v396': 1, 'v397': 1, 'v398': 1, 'v399': 1, 'v400': 1, 'v401': 1, 'v402': 1, 'v403': 1, 'v404': 1, 'v405': 1, 'v406': 1, 'v421': 1, 'v422': 1, 'v423': 1, 'v424': 1, 'v425': 1, 'v426': 1, 'v427': 1, 'v428': 1, 'v429': 1, 'v430': 1, 'v431': 1, 'v432': 1, 'v433': 1, 'v434': 1, 'v435': 1, 'v436': 1, 'v437': 1, 'v438': 1, 'v439': 1, 'v440': 1, 'v441': 1, 'v442': 1, 'v443': 1, 'v444': 1, 'v445': 1, 'v446': 1, 'v461': 1, 'v462': 1, 'v463': 1, 'v464': 1, 'v465': 1, 'v466': 1, 'v467': 1, 'v468': 1, 'v469': 1, 'v470': 1, 'v471': 1, 'v472': 1, 'v473': 1, 'v474': 1, 'v475': 1, 'v476': 1, 'v477': 1, 'v478': 1, 'v479': 1, 'v480': 1, 'v481': 1, 'v482': 1, 'v483': 1, 'v484': 1, 'v485': 1, 'v486': 1, 'g001': 1, 'g002': 1, 'g003': 1, 'g004': 1, 'g005': 1, 'g006': 1, 'g007': 1, 'g008': 1, 'g009': 1, 'g010': 1, 'g011': 1, 'g012': 1, 'g013': 1, 'g014': 1, 'g015': 1, 'g016': 1, 'g017': 1, 'g018': 1, 'g019': 1, 'g020': 1, 'g021': 1, 'g022': 1, 'g023': 1, 'g024': 1, 'g025': 1, 'g026': 1},
-      'correct': {'v001': 1, 'v002': 1, 'v003': 1, 'v004': 1, 'v005': 1, 'v006': 1, 'v007': 1, 'v008': 1, 'v009': 1, 'v010': 1, 'v011': 1, 'v012': 1, 'v013': 1, 'v014': 1, 'v015': 1, 'v016': 1, 'v017': 1, 'v018': 1, 'v019': 1, 'v020': 1, 'v021': 1, 'v022': 1, 'v023': 1, 'v024': 1, 'v025': 1, 'v026': 1, 'x001': 1, 'x002': 1, 'x003': 1, 'x004': 1, 'x005': 1, 'x006': 1, 'x007': 1, 'x008': 1, 'x009': 1, 'x010': 1, 'x011': 1, 'x012': 1, 'x013': 1, 'v061': 1, 'v062': 1, 'v063': 1, 'v064': 1, 'v065': 1, 'v066': 1, 'v067': 1, 'v068': 1, 'v069': 1, 'v070': 1, 'v071': 1, 'v072': 1, 'v073': 1, 'v074': 1, 'v075': 1, 'v076': 1, 'v077': 1, 'v078': 1, 'v079': 1, 'v080': 1, 'v081': 1, 'v082': 1, 'v083': 1, 'v084': 1, 'v085': 1, 'v086': 1, 'v101': 1, 'v102': 1, 'v103': 1, 'v104': 1, 'v105': 1, 'v106': 1, 'v107': 1, 'v108': 1, 'v109': 1, 'v110': 1, 'v111': 1, 'v112': 1, 'v113': 1, 'v114': 1, 'v115': 1, 'v116': 1, 'v117': 1, 'v118': 0, 'v119': 0, 'v120': 0, 'v121': 0, 'v122': 0, 'v123': 0, 'v124': 0, 'v125': 0, 'v126': 0, 'v141': 0, 'v142': 0, 'v143': 0, 'v144': 0, 'v145': 0, 'v146': 0, 'v147': 0, 'v148': 0, 'v149': 0, 'v150': 1, 'v151': 1, 'v152': 1, 'v153': 1, 'v154': 1, 'v155': 1, 'v156': 1, 'v157': 1, 'v158': 1, 'v159': 1, 'v160': 1, 'v161': 1, 'v162': 1, 'v163': 1, 'v164': 1, 'v165': 1, 'v166': 1, 'v181': 1, 'v182': 1, 'v183': 1, 'v184': 1, 'v185': 1, 'v186': 1, 'v187': 1, 'v188': 1, 'v189': 1, 'v190': 1, 'v191': 1, 'v192': 1, 'v193': 1, 'v194': 1, 'v195': 1, 'v196': 1, 'v197': 1, 'v198': 1, 'v199': 1, 'v200': 1, 'v201': 1, 'v202': 1, 'v203': 1, 'v204': 1, 'v205': 1, 'v206': 1, 'v221': 1, 'v222': 1, 'v223': 1, 'v224': 1, 'v225': 1, 'v226': 1, 'v227': 1, 'v228': 1, 'v229': 1, 'v230': 1, 'v231': 1, 'v232': 1, 'v233': 1, 'v234': 1, 'v235': 1, 'v236': 1, 'v237': 1, 'v238': 1, 'v239': 1, 'v240': 1, 'v241': 1, 'v242': 1, 'v243': 1, 'v244': 1, 'v245': 1, 'v246': 1, 'v261': 1, 'v262': 1, 'v263': 1, 'v264': 1, 'v265': 1, 'v266': 1, 'v267': 1, 'v268': 1, 'v269': 1, 'v270': 1, 'v271': 1, 'v272': 1, 'v273': 1, 'v274': 0, 'v275': 0, 'v276': 0, 'v277': 0, 'v278': 0, 'v279': 0, 'v280': 0, 'v281': 0, 'v282': 0, 'v283': 0, 'v284': 0, 'v285': 0, 'v286': 0, 'v301': 0, 'v302': 0, 'v303': 0, 'v304': 0, 'v305': 0, 'v306': 1, 'v307': 1, 'v308': 1, 'v309': 1, 'v310': 1, 'v311': 1, 'v312': 1, 'v313': 1, 'v314': 1, 'v315': 1, 'v316': 1, 'v317': 1, 'v318': 1, 'v319': 1, 'v320': 1, 'v321': 1, 'v322': 1, 'v323': 1, 'v324': 1, 'v325': 1, 'v326': 1, 'v341': 1, 'v342': 1, 'v343': 1, 'v344': 1, 'v345': 1, 'v346': 1, 'v347': 1, 'v348': 1, 'v349': 1, 'v350': 1, 'v351': 1, 'v352': 1, 'v353': 1, 'v354': 1, 'v355': 1, 'v356': 1, 'v357': 1, 'v358': 1, 'v359': 1, 'v360': 1, 'v361': 1, 'v362': 1, 'v363': 1, 'v364': 1, 'v365': 1, 'v366': 1, 'v381': 1, 'v382': 1, 'v383': 1, 'v384': 1, 'v385': 1, 'v386': 1, 'v387': 1, 'v388': 1, 'v389': 1, 'v390': 1, 'v391': 1, 'v392': 1, 'v393': 1, 'v394': 1, 'v395': 1, 'v396': 1, 'v397': 1, 'v398': 1, 'v399': 1, 'v400': 1, 'v401': 1, 'v402': 1, 'v403': 1, 'v404': 1, 'v405': 1, 'v406': 1, 'v421': 1, 'v422': 1, 'v423': 1, 'v424': 1, 'v425': 1, 'v426': 1, 'v427': 1, 'v428': 1, 'v429': 1, 'v430': 0, 'v431': 0, 'v432': 0, 'v433': 0, 'v434': 0, 'v435': 0, 'v436': 0, 'v437': 0, 'v438': 0, 'v439': 0, 'v440': 0, 'v441': 0, 'v442': 0, 'v443': 0, 'v444': 0, 'v445': 0, 'v446': 0, 'v461': 0, 'v462': 1, 'v463': 1, 'v464': 1, 'v465': 1, 'v466': 1, 'v467': 1, 'v468': 1, 'v469': 1, 'v470': 1, 'v471': 1, 'v472': 1, 'v473': 1, 'v474': 1, 'v475': 1, 'v476': 1, 'v477': 1, 'v478': 1, 'v479': 1, 'v480': 1, 'v481': 1, 'v482': 1, 'v483': 1, 'v484': 1, 'v485': 1, 'v486': 1, 'g001': 1, 'g002': 1, 'g003': 1, 'g004': 1, 'g005': 1, 'g006': 1, 'g007': 1, 'g008': 1, 'g009': 1, 'g010': 1, 'g011': 1, 'g012': 1, 'g013': 1, 'g014': 1, 'g015': 1, 'g016': 1, 'g017': 1, 'g018': 1, 'g019': 1, 'g020': 1, 'g021': 1, 'g022': 1, 'g023': 1, 'g024': 1, 'g025': 1, 'g026': 1},
-      'missedStreak': {'v118': 1, 'v119': 1, 'v120': 1},
-      'bookmarks': ['v021', 'v022', 'v023', 'v024', 'v025', 'v026'],
-      'exams': [
-        {'categoryId': 'vocab1', 'correct': 17, 'total': 20, 'passed': true, 'secondsUsed': 812, 'dateIso': '${_d(1)}T19:20:00'},
-        {'categoryId': 'vocab2', 'correct': 18, 'total': 20, 'passed': true, 'secondsUsed': 905, 'dateIso': '${_d(3)}T20:05:00'},
-        {'categoryId': 'vocab1', 'correct': 15, 'total': 20, 'passed': true, 'secondsUsed': 1020, 'dateIso': '${_d(5)}T18:40:00'},
-      ],
-      'daily': {_d(0): 52, _d(1): 38, _d(2): 61, _d(3): 24, _d(4): 45, _d(5): 31, _d(6): 57},
-      'practiceDaily': {_d(0): 52, _d(1): 38},
-      'themeCode': 'system',
-      'dailyGoal': 30,
-      'onboarded': true,
-      'targetClass': 'A',
-      'endorsements': <String>[],
-      'disclaimerAccepted': true,
-      'lastCategory': 'vocab1',
-      'localeCode': shotLang,
-      'testWindow': 'month',
-      'firstPaywallShown': true,
-      'resultPaywallShown': true,
-      'welcomeShown': true,
-    }));
-    await Future.any([app.main(), Future<void>.delayed(const Duration(seconds: 45))]);
+
+    await sp.setString(
+      'progress_v1',
+      jsonEncode({
+        'attempts': {
+          'v001': 2,
+          'v002': 2,
+          'v003': 2,
+          'v004': 2,
+          'v005': 2,
+          'v006': 2,
+          'v007': 2,
+          'v008': 2,
+          'v009': 2,
+          'v010': 2,
+          'v011': 2,
+          'v012': 2,
+          'v013': 1,
+          'v014': 1,
+          'v015': 1,
+          'v016': 1,
+          'v017': 1,
+          'v018': 1,
+          'v019': 1,
+          'v020': 1,
+          'v021': 1,
+          'v022': 1,
+          'v023': 1,
+          'v024': 1,
+          'v025': 1,
+          'v026': 1,
+          'x001': 1,
+          'x002': 1,
+          'x003': 1,
+          'x004': 1,
+          'x005': 1,
+          'x006': 1,
+          'x007': 1,
+          'x008': 1,
+          'x009': 1,
+          'x010': 1,
+          'x011': 1,
+          'x012': 1,
+          'x013': 1,
+          'v061': 1,
+          'v062': 1,
+          'v063': 1,
+          'v064': 1,
+          'v065': 1,
+          'v066': 1,
+          'v067': 1,
+          'v068': 1,
+          'v069': 1,
+          'v070': 1,
+          'v071': 1,
+          'v072': 1,
+          'v073': 1,
+          'v074': 1,
+          'v075': 1,
+          'v076': 1,
+          'v077': 1,
+          'v078': 1,
+          'v079': 1,
+          'v080': 1,
+          'v081': 1,
+          'v082': 1,
+          'v083': 1,
+          'v084': 1,
+          'v085': 1,
+          'v086': 1,
+          'v101': 1,
+          'v102': 1,
+          'v103': 1,
+          'v104': 1,
+          'v105': 1,
+          'v106': 1,
+          'v107': 1,
+          'v108': 1,
+          'v109': 1,
+          'v110': 1,
+          'v111': 1,
+          'v112': 1,
+          'v113': 1,
+          'v114': 1,
+          'v115': 1,
+          'v116': 1,
+          'v117': 1,
+          'v118': 1,
+          'v119': 1,
+          'v120': 1,
+          'v121': 1,
+          'v122': 1,
+          'v123': 1,
+          'v124': 1,
+          'v125': 1,
+          'v126': 1,
+          'v141': 1,
+          'v142': 1,
+          'v143': 1,
+          'v144': 1,
+          'v145': 1,
+          'v146': 1,
+          'v147': 1,
+          'v148': 1,
+          'v149': 1,
+          'v150': 1,
+          'v151': 1,
+          'v152': 1,
+          'v153': 1,
+          'v154': 1,
+          'v155': 1,
+          'v156': 1,
+          'v157': 1,
+          'v158': 1,
+          'v159': 1,
+          'v160': 1,
+          'v161': 1,
+          'v162': 1,
+          'v163': 1,
+          'v164': 1,
+          'v165': 1,
+          'v166': 1,
+          'v181': 1,
+          'v182': 1,
+          'v183': 1,
+          'v184': 1,
+          'v185': 1,
+          'v186': 1,
+          'v187': 1,
+          'v188': 1,
+          'v189': 1,
+          'v190': 1,
+          'v191': 1,
+          'v192': 1,
+          'v193': 1,
+          'v194': 1,
+          'v195': 1,
+          'v196': 1,
+          'v197': 1,
+          'v198': 1,
+          'v199': 1,
+          'v200': 1,
+          'v201': 1,
+          'v202': 1,
+          'v203': 1,
+          'v204': 1,
+          'v205': 1,
+          'v206': 1,
+          'v221': 1,
+          'v222': 1,
+          'v223': 1,
+          'v224': 1,
+          'v225': 1,
+          'v226': 1,
+          'v227': 1,
+          'v228': 1,
+          'v229': 1,
+          'v230': 1,
+          'v231': 1,
+          'v232': 1,
+          'v233': 1,
+          'v234': 1,
+          'v235': 1,
+          'v236': 1,
+          'v237': 1,
+          'v238': 1,
+          'v239': 1,
+          'v240': 1,
+          'v241': 1,
+          'v242': 1,
+          'v243': 1,
+          'v244': 1,
+          'v245': 1,
+          'v246': 1,
+          'v261': 1,
+          'v262': 1,
+          'v263': 1,
+          'v264': 1,
+          'v265': 1,
+          'v266': 1,
+          'v267': 1,
+          'v268': 1,
+          'v269': 1,
+          'v270': 1,
+          'v271': 1,
+          'v272': 1,
+          'v273': 1,
+          'v274': 1,
+          'v275': 1,
+          'v276': 1,
+          'v277': 1,
+          'v278': 1,
+          'v279': 1,
+          'v280': 1,
+          'v281': 1,
+          'v282': 1,
+          'v283': 1,
+          'v284': 1,
+          'v285': 1,
+          'v286': 1,
+          'v301': 1,
+          'v302': 1,
+          'v303': 1,
+          'v304': 1,
+          'v305': 1,
+          'v306': 1,
+          'v307': 1,
+          'v308': 1,
+          'v309': 1,
+          'v310': 1,
+          'v311': 1,
+          'v312': 1,
+          'v313': 1,
+          'v314': 1,
+          'v315': 1,
+          'v316': 1,
+          'v317': 1,
+          'v318': 1,
+          'v319': 1,
+          'v320': 1,
+          'v321': 1,
+          'v322': 1,
+          'v323': 1,
+          'v324': 1,
+          'v325': 1,
+          'v326': 1,
+          'v341': 1,
+          'v342': 1,
+          'v343': 1,
+          'v344': 1,
+          'v345': 1,
+          'v346': 1,
+          'v347': 1,
+          'v348': 1,
+          'v349': 1,
+          'v350': 1,
+          'v351': 1,
+          'v352': 1,
+          'v353': 1,
+          'v354': 1,
+          'v355': 1,
+          'v356': 1,
+          'v357': 1,
+          'v358': 1,
+          'v359': 1,
+          'v360': 1,
+          'v361': 1,
+          'v362': 1,
+          'v363': 1,
+          'v364': 1,
+          'v365': 1,
+          'v366': 1,
+          'v381': 1,
+          'v382': 1,
+          'v383': 1,
+          'v384': 1,
+          'v385': 1,
+          'v386': 1,
+          'v387': 1,
+          'v388': 1,
+          'v389': 1,
+          'v390': 1,
+          'v391': 1,
+          'v392': 1,
+          'v393': 1,
+          'v394': 1,
+          'v395': 1,
+          'v396': 1,
+          'v397': 1,
+          'v398': 1,
+          'v399': 1,
+          'v400': 1,
+          'v401': 1,
+          'v402': 1,
+          'v403': 1,
+          'v404': 1,
+          'v405': 1,
+          'v406': 1,
+          'v421': 1,
+          'v422': 1,
+          'v423': 1,
+          'v424': 1,
+          'v425': 1,
+          'v426': 1,
+          'v427': 1,
+          'v428': 1,
+          'v429': 1,
+          'v430': 1,
+          'v431': 1,
+          'v432': 1,
+          'v433': 1,
+          'v434': 1,
+          'v435': 1,
+          'v436': 1,
+          'v437': 1,
+          'v438': 1,
+          'v439': 1,
+          'v440': 1,
+          'v441': 1,
+          'v442': 1,
+          'v443': 1,
+          'v444': 1,
+          'v445': 1,
+          'v446': 1,
+          'v461': 1,
+          'v462': 1,
+          'v463': 1,
+          'v464': 1,
+          'v465': 1,
+          'v466': 1,
+          'v467': 1,
+          'v468': 1,
+          'v469': 1,
+          'v470': 1,
+          'v471': 1,
+          'v472': 1,
+          'v473': 1,
+          'v474': 1,
+          'v475': 1,
+          'v476': 1,
+          'v477': 1,
+          'v478': 1,
+          'v479': 1,
+          'v480': 1,
+          'v481': 1,
+          'v482': 1,
+          'v483': 1,
+          'v484': 1,
+          'v485': 1,
+          'v486': 1,
+          'g001': 1,
+          'g002': 1,
+          'g003': 1,
+          'g004': 1,
+          'g005': 1,
+          'g006': 1,
+          'g007': 1,
+          'g008': 1,
+          'g009': 1,
+          'g010': 1,
+          'g011': 1,
+          'g012': 1,
+          'g013': 1,
+          'g014': 1,
+          'g015': 1,
+          'g016': 1,
+          'g017': 1,
+          'g018': 1,
+          'g019': 1,
+          'g020': 1,
+          'g021': 1,
+          'g022': 1,
+          'g023': 1,
+          'g024': 1,
+          'g025': 1,
+          'g026': 1,
+        },
+        'correct': {
+          'v001': 1,
+          'v002': 1,
+          'v003': 1,
+          'v004': 1,
+          'v005': 1,
+          'v006': 1,
+          'v007': 1,
+          'v008': 1,
+          'v009': 1,
+          'v010': 1,
+          'v011': 1,
+          'v012': 1,
+          'v013': 1,
+          'v014': 1,
+          'v015': 1,
+          'v016': 1,
+          'v017': 1,
+          'v018': 1,
+          'v019': 1,
+          'v020': 1,
+          'v021': 1,
+          'v022': 1,
+          'v023': 1,
+          'v024': 1,
+          'v025': 1,
+          'v026': 1,
+          'x001': 1,
+          'x002': 1,
+          'x003': 1,
+          'x004': 1,
+          'x005': 1,
+          'x006': 1,
+          'x007': 1,
+          'x008': 1,
+          'x009': 1,
+          'x010': 1,
+          'x011': 1,
+          'x012': 1,
+          'x013': 1,
+          'v061': 1,
+          'v062': 1,
+          'v063': 1,
+          'v064': 1,
+          'v065': 1,
+          'v066': 1,
+          'v067': 1,
+          'v068': 1,
+          'v069': 1,
+          'v070': 1,
+          'v071': 1,
+          'v072': 1,
+          'v073': 1,
+          'v074': 1,
+          'v075': 1,
+          'v076': 1,
+          'v077': 1,
+          'v078': 1,
+          'v079': 1,
+          'v080': 1,
+          'v081': 1,
+          'v082': 1,
+          'v083': 1,
+          'v084': 1,
+          'v085': 1,
+          'v086': 1,
+          'v101': 1,
+          'v102': 1,
+          'v103': 1,
+          'v104': 1,
+          'v105': 1,
+          'v106': 1,
+          'v107': 1,
+          'v108': 1,
+          'v109': 1,
+          'v110': 1,
+          'v111': 1,
+          'v112': 1,
+          'v113': 1,
+          'v114': 1,
+          'v115': 1,
+          'v116': 1,
+          'v117': 1,
+          'v118': 0,
+          'v119': 0,
+          'v120': 0,
+          'v121': 0,
+          'v122': 0,
+          'v123': 0,
+          'v124': 0,
+          'v125': 0,
+          'v126': 0,
+          'v141': 0,
+          'v142': 0,
+          'v143': 0,
+          'v144': 0,
+          'v145': 0,
+          'v146': 0,
+          'v147': 0,
+          'v148': 0,
+          'v149': 0,
+          'v150': 1,
+          'v151': 1,
+          'v152': 1,
+          'v153': 1,
+          'v154': 1,
+          'v155': 1,
+          'v156': 1,
+          'v157': 1,
+          'v158': 1,
+          'v159': 1,
+          'v160': 1,
+          'v161': 1,
+          'v162': 1,
+          'v163': 1,
+          'v164': 1,
+          'v165': 1,
+          'v166': 1,
+          'v181': 1,
+          'v182': 1,
+          'v183': 1,
+          'v184': 1,
+          'v185': 1,
+          'v186': 1,
+          'v187': 1,
+          'v188': 1,
+          'v189': 1,
+          'v190': 1,
+          'v191': 1,
+          'v192': 1,
+          'v193': 1,
+          'v194': 1,
+          'v195': 1,
+          'v196': 1,
+          'v197': 1,
+          'v198': 1,
+          'v199': 1,
+          'v200': 1,
+          'v201': 1,
+          'v202': 1,
+          'v203': 1,
+          'v204': 1,
+          'v205': 1,
+          'v206': 1,
+          'v221': 1,
+          'v222': 1,
+          'v223': 1,
+          'v224': 1,
+          'v225': 1,
+          'v226': 1,
+          'v227': 1,
+          'v228': 1,
+          'v229': 1,
+          'v230': 1,
+          'v231': 1,
+          'v232': 1,
+          'v233': 1,
+          'v234': 1,
+          'v235': 1,
+          'v236': 1,
+          'v237': 1,
+          'v238': 1,
+          'v239': 1,
+          'v240': 1,
+          'v241': 1,
+          'v242': 1,
+          'v243': 1,
+          'v244': 1,
+          'v245': 1,
+          'v246': 1,
+          'v261': 1,
+          'v262': 1,
+          'v263': 1,
+          'v264': 1,
+          'v265': 1,
+          'v266': 1,
+          'v267': 1,
+          'v268': 1,
+          'v269': 1,
+          'v270': 1,
+          'v271': 1,
+          'v272': 1,
+          'v273': 1,
+          'v274': 0,
+          'v275': 0,
+          'v276': 0,
+          'v277': 0,
+          'v278': 0,
+          'v279': 0,
+          'v280': 0,
+          'v281': 0,
+          'v282': 0,
+          'v283': 0,
+          'v284': 0,
+          'v285': 0,
+          'v286': 0,
+          'v301': 0,
+          'v302': 0,
+          'v303': 0,
+          'v304': 0,
+          'v305': 0,
+          'v306': 1,
+          'v307': 1,
+          'v308': 1,
+          'v309': 1,
+          'v310': 1,
+          'v311': 1,
+          'v312': 1,
+          'v313': 1,
+          'v314': 1,
+          'v315': 1,
+          'v316': 1,
+          'v317': 1,
+          'v318': 1,
+          'v319': 1,
+          'v320': 1,
+          'v321': 1,
+          'v322': 1,
+          'v323': 1,
+          'v324': 1,
+          'v325': 1,
+          'v326': 1,
+          'v341': 1,
+          'v342': 1,
+          'v343': 1,
+          'v344': 1,
+          'v345': 1,
+          'v346': 1,
+          'v347': 1,
+          'v348': 1,
+          'v349': 1,
+          'v350': 1,
+          'v351': 1,
+          'v352': 1,
+          'v353': 1,
+          'v354': 1,
+          'v355': 1,
+          'v356': 1,
+          'v357': 1,
+          'v358': 1,
+          'v359': 1,
+          'v360': 1,
+          'v361': 1,
+          'v362': 1,
+          'v363': 1,
+          'v364': 1,
+          'v365': 1,
+          'v366': 1,
+          'v381': 1,
+          'v382': 1,
+          'v383': 1,
+          'v384': 1,
+          'v385': 1,
+          'v386': 1,
+          'v387': 1,
+          'v388': 1,
+          'v389': 1,
+          'v390': 1,
+          'v391': 1,
+          'v392': 1,
+          'v393': 1,
+          'v394': 1,
+          'v395': 1,
+          'v396': 1,
+          'v397': 1,
+          'v398': 1,
+          'v399': 1,
+          'v400': 1,
+          'v401': 1,
+          'v402': 1,
+          'v403': 1,
+          'v404': 1,
+          'v405': 1,
+          'v406': 1,
+          'v421': 1,
+          'v422': 1,
+          'v423': 1,
+          'v424': 1,
+          'v425': 1,
+          'v426': 1,
+          'v427': 1,
+          'v428': 1,
+          'v429': 1,
+          'v430': 0,
+          'v431': 0,
+          'v432': 0,
+          'v433': 0,
+          'v434': 0,
+          'v435': 0,
+          'v436': 0,
+          'v437': 0,
+          'v438': 0,
+          'v439': 0,
+          'v440': 0,
+          'v441': 0,
+          'v442': 0,
+          'v443': 0,
+          'v444': 0,
+          'v445': 0,
+          'v446': 0,
+          'v461': 0,
+          'v462': 1,
+          'v463': 1,
+          'v464': 1,
+          'v465': 1,
+          'v466': 1,
+          'v467': 1,
+          'v468': 1,
+          'v469': 1,
+          'v470': 1,
+          'v471': 1,
+          'v472': 1,
+          'v473': 1,
+          'v474': 1,
+          'v475': 1,
+          'v476': 1,
+          'v477': 1,
+          'v478': 1,
+          'v479': 1,
+          'v480': 1,
+          'v481': 1,
+          'v482': 1,
+          'v483': 1,
+          'v484': 1,
+          'v485': 1,
+          'v486': 1,
+          'g001': 1,
+          'g002': 1,
+          'g003': 1,
+          'g004': 1,
+          'g005': 1,
+          'g006': 1,
+          'g007': 1,
+          'g008': 1,
+          'g009': 1,
+          'g010': 1,
+          'g011': 1,
+          'g012': 1,
+          'g013': 1,
+          'g014': 1,
+          'g015': 1,
+          'g016': 1,
+          'g017': 1,
+          'g018': 1,
+          'g019': 1,
+          'g020': 1,
+          'g021': 1,
+          'g022': 1,
+          'g023': 1,
+          'g024': 1,
+          'g025': 1,
+          'g026': 1,
+        },
+        'missedStreak': {'v118': 1, 'v119': 1, 'v120': 1},
+        'bookmarks': ['v021', 'v022', 'v023', 'v024', 'v025', 'v026'],
+        'exams': [
+          {
+            'categoryId': 'vocab1',
+            'correct': 17,
+            'total': 20,
+            'passed': true,
+            'secondsUsed': 812,
+            'dateIso': '${_d(1)}T19:20:00',
+          },
+          {
+            'categoryId': 'vocab2',
+            'correct': 18,
+            'total': 20,
+            'passed': true,
+            'secondsUsed': 905,
+            'dateIso': '${_d(3)}T20:05:00',
+          },
+          {
+            'categoryId': 'vocab1',
+            'correct': 15,
+            'total': 20,
+            'passed': true,
+            'secondsUsed': 1020,
+            'dateIso': '${_d(5)}T18:40:00',
+          },
+        ],
+        'daily': {
+          _d(0): 52,
+          _d(1): 38,
+          _d(2): 61,
+          _d(3): 24,
+          _d(4): 45,
+          _d(5): 31,
+          _d(6): 57,
+        },
+        'practiceDaily': {_d(0): 52, _d(1): 38},
+        'themeCode': 'system',
+        'dailyGoal': 30,
+        'onboarded': true,
+        'targetClass': 'A',
+        'endorsements': <String>[],
+        'disclaimerAccepted': true,
+        'lastCategory': 'vocab1',
+        'localeCode': shotLang,
+        'testWindow': 'month',
+        'firstPaywallShown': true,
+        'resultPaywallShown': true,
+        'welcomeShown': true,
+      }),
+    );
+    await Future.any([
+      app.main(),
+      Future<void>.delayed(const Duration(seconds: 45)),
+    ]);
     await pumpFor(t, 7000);
 
     for (var k = 0; k < 3; k++) {
@@ -483,14 +1308,18 @@ void main() {
       steps++;
     }
     final tabs0 = navTargets(t);
-    await shotScreen('main',
-        at: tabs0.isEmpty ? null : tabs0.first,
-        expect: tabs0.isEmpty ? null : navLabelAt(t, tabs0.first));
+    await shotScreen(
+      'main',
+      at: tabs0.isEmpty ? null : tabs0.first,
+      expect: tabs0.isEmpty ? null : navLabelAt(t, tabs0.first),
+    );
     final tabs = requireNavTargets(t, 'tabs');
     // The tab loop is only meaningful on the home screen. If onboarding never
     // finished, fail here instead of photographing the same screen four times.
     if (tabs.length < 2) {
-      throw StateError('home screen not reached: ${tabs.length} tabs after onboarding');
+      throw StateError(
+        'home screen not reached: ${tabs.length} tabs after onboarding',
+      );
     }
     debugPrint('STEP tabs ${tabs.length} lang=$shotLang');
     final home = tabs.first;
@@ -532,8 +1361,10 @@ void main() {
     // The scroll step stays as a check and stops shipping a frame: the scrolled state is
     // the screen main already is. The assertion is on the offset, not the pixels.
     if (extent < 0) {
-      throw StateError('the capture could not read the scroll position on this device, so it '
-          'cannot say whether this screen scrolls');
+      throw StateError(
+        'the capture could not read the scroll position on this device, so it '
+        'cannot say whether this screen scrolls',
+      );
     }
     if (extent == 0) {
       debugPrint('SCROLL fits: no content below the fold on this device');
@@ -542,12 +1373,19 @@ void main() {
       await pumpFor(t, 1500);
       var after = before;
       try {
-        after = t.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+        after = t
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels;
       } catch (_) {}
       final moved = after - before;
-      debugPrint('SCROLL extent=$extent before=$before after=$after moved=$moved');
+      debugPrint(
+        'SCROLL extent=$extent before=$before after=$after moved=$moved',
+      );
       if (moved < 24) {
-        throw StateError('the scroll drag moved the scrollable by $moved px, which is noise');
+        throw StateError(
+          'the scroll drag moved the scrollable by $moved px, which is noise',
+        );
       }
     }
     if (n < 9) {
@@ -564,7 +1402,11 @@ void main() {
           debugPrint('ARRIVED $why');
           await shotScreen('cta');
         } else {
-          _gap(dirPath, 'cta', 'the call-to-action tap pushed no route (the stack top did not change: $why)');
+          _gap(
+            dirPath,
+            'cta',
+            'the call-to-action tap pushed no route (the stack top did not change: $why)',
+          );
         }
       }
     }
@@ -583,7 +1425,11 @@ void main() {
           debugPrint('ARRIVED $why');
           await shotScreen('detail');
         } else {
-          _gap(dirPath, 'detail', 'the mid-list row pushed no route (the stack top did not change: $why)');
+          _gap(
+            dirPath,
+            'detail',
+            'the mid-list row pushed no route (the stack top did not change: $why)',
+          );
         }
       }
     }
@@ -606,8 +1452,10 @@ void main() {
         .where((p) => !File(p).existsSync() || File(p).lengthSync() == 0)
         .toList();
     if (missing.isNotEmpty || rows.length != n) {
-      throw StateError('the capture took $n frames but ${rows.length} manifest rows '
-          'name ${missing.length} missing or empty files: ${missing.join(", ")}');
+      throw StateError(
+        'the capture took $n frames but ${rows.length} manifest rows '
+        'name ${missing.length} missing or empty files: ${missing.join(", ")}',
+      );
     }
     debugPrint('FLUSH ok frames=$n');
     // No exit here. `exit(0)` inside the body ends the process before the test
