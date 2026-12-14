@@ -34,6 +34,14 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Fail on dart format drift
+        # Drift is invisible in a review and cheap to fix, so it fails here instead of
+        # being found later in a diff nobody read. Same SDK as the rest of this file,
+        # so the formatter that judges is the formatter that wrote the code.
+        run: |
+          dirs="lib test"
+          [ -d integration_test ] && dirs="$dirs integration_test"
+          dart format --output=none --set-exit-if-changed $dirs
       - run: flutter pub get
       - name: The app compiles
         run: flutter analyze
