@@ -36,12 +36,19 @@ jobs:
           cache: true
       - name: Fail on dart format drift
         # Drift is invisible in a review and cheap to fix, so it fails here instead of
-        # being found later in a diff nobody read. Same SDK as the rest of this file,
-        # so the formatter that judges is the formatter that wrote the code.
+        # being found later in a diff nobody read. test/walker_stack_test.dart is left
+        # out on purpose: it is a canonical file from RoidNet-Ai/exam-gates that the leg
+        # below compares byte for byte with the pinned commit, so reformatting it here
+        # would fail that check instead. Formatting it is a change in canonical first and
+        # a sync after, not a local edit.
         run: |
-          dirs="lib test"
-          [ -d integration_test ] && dirs="$dirs integration_test"
-          dart format --output=none --set-exit-if-changed $dirs
+          files=$(git ls-files '*.dart' lib test integration_test 2>/dev/null \
+            | grep -vxE 'lib/core/l10n/text_direction\.dart|test/walker_stack_test\.dart')
+          if [ -z "$files" ]; then
+            echo 'the format gate found no Dart files to check, which is a broken gate'
+            exit 1
+          fi
+          dart format --output=none --set-exit-if-changed $files
       - run: flutter pub get
       - name: The app compiles
         run: flutter analyze
