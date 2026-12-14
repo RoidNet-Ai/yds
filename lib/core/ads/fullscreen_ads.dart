@@ -107,8 +107,9 @@ class FullScreenAds {
     if (_isTest || !AdConfig.hasInterstitial || await _isPro()) return;
     if (!AdConfig.adsReady.value) return; // SDK not initialized yet
     if (_interstitial != null || _interLoading) return;
-    if (!await _underCap(_interLastKey, _interDayKey, _interCountKey, 180, 4))
+    if (!await _underCap(_interLastKey, _interDayKey, _interCountKey, 180, 4)) {
       return;
+    }
     _interLoading = true;
     InterstitialAd.load(
       adUnitId: AdConfig.interstitialUnitId,
@@ -182,8 +183,9 @@ class FullScreenAds {
     if (_isTest || !AdConfig.hasAppOpen || await _isPro()) return;
     if (!AdConfig.adsReady.value) return; // SDK not initialized yet
     if (_appOpen != null || _aoLoading) return;
-    if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3))
+    if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3)) {
       return;
+    }
     _aoLoading = true;
     AppOpenAd.load(
       adUnitId: AdConfig.appOpenUnitId,
