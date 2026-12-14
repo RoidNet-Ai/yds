@@ -196,9 +196,10 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                       title: context.tr('plan_$k'),
                       price: pk[k]!.storeProduct.priceString,
                       note: switch (k) {
-                        BillingConfig.yearly => _hasTrial(pk[k]!)
-                            ? '${_perWeek(context, pk[k]!)}  ·  ${_perMonth(context, pk[k]!)}\n${context.tr('trialTerms', {'price': pk[k]!.storeProduct.priceString})}'
-                            : '${_perWeek(context, pk[k]!)}  ·  ${_perMonth(context, pk[k]!)}',
+                        BillingConfig.yearly =>
+                          _hasTrial(pk[k]!)
+                              ? '${_perWeek(context, pk[k]!)}  ·  ${_perMonth(context, pk[k]!)}\n${context.tr('trialTerms', {'price': pk[k]!.storeProduct.priceString})}'
+                              : '${_perWeek(context, pk[k]!)}  ·  ${_perMonth(context, pk[k]!)}',
                         BillingConfig.lifetime => context.tr(
                           'planLifetimeNote',
                         ),
@@ -234,8 +235,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    context.tr('trialTerms',
-                        {'price': sel.storeProduct.priceString}),
+                    context.tr('trialTerms', {
+                      'price': sel.storeProduct.priceString,
+                    }),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium,
                   ),
@@ -354,8 +356,10 @@ class _PlanCard extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 12),
-                  child: Text(price,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    price,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
               ],
             ),
@@ -397,7 +401,6 @@ class _FrtState extends ConsumerState<FirstResultPaywallTrigger> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-
 /// Free vs Pro, so the user sees exactly what the paid plan changes.
 class _CompareTable extends StatelessWidget {
   const _CompareTable();
@@ -411,25 +414,25 @@ class _CompareTable extends StatelessWidget {
         Icons.quiz_rounded,
         context.tr('pwRowQ'),
         context.tr('pwQFree', {'n': '${AppConfig.freePracticePerDay}'}),
-        context.tr('pwQPro')
+        context.tr('pwQPro'),
       ),
       (
         Icons.timer_rounded,
         context.tr('pwRowMock'),
         context.tr('pwMFree'),
-        context.tr('pwMPro')
+        context.tr('pwMPro'),
       ),
       (
         Icons.trending_up_rounded,
         context.tr('pwRowDrill'),
         context.tr('pwDFree'),
-        context.tr('pwDPro')
+        context.tr('pwDPro'),
       ),
       (
         Icons.block_rounded,
         context.tr('pwRowAds'),
         context.tr('pwAFree'),
-        context.tr('pwAPro')
+        context.tr('pwAPro'),
       ),
     ];
     return Column(
@@ -439,12 +442,19 @@ class _CompareTable extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
-                Icon(Icons.check_circle_rounded, size: 22, color: scheme.primary),
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 22,
+                  color: scheme.primary,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     '${r.$2}: ${r.$4}',
-                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

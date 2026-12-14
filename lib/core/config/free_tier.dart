@@ -57,6 +57,7 @@ class BankUnlocks {
   static const int kAdGrantsPerBankPerDay = 3;
 
   static String _videoKey(String bankId) => 'grants_$bankId';
+
   /// Videos still available today for [bankId]. The screen asks this before it
   /// offers an ad, so no ad ever plays for zero questions.
   static Future<int> grantsLeft(String bankId) async {
@@ -112,8 +113,10 @@ Future<List<T>> gatedPool<T>(
 }) async {
   if (!gating) return pool;
   final unlocked = await BankUnlocks.of(bankId);
-  final openIds =
-      bank.take(freeCountFor(bank.length) + unlocked).map(idOf).toSet();
+  final openIds = bank
+      .take(freeCountFor(bank.length) + unlocked)
+      .map(idOf)
+      .toSet();
   return pool.where((q) => openIds.contains(idOf(q))).toList();
 }
 
@@ -143,9 +146,7 @@ Future<List<T>> gatedAll<T>(
   for (final entry in banksOf(all, categoryOf).entries) {
     final unlocked = await BankUnlocks.of(entry.key);
     openIds.addAll(
-      entry.value
-          .take(freeCountFor(entry.value.length) + unlocked)
-          .map(idOf),
+      entry.value.take(freeCountFor(entry.value.length) + unlocked).map(idOf),
     );
   }
   return pool.where((q) => openIds.contains(idOf(q))).toList();

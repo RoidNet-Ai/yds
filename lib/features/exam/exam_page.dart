@@ -118,15 +118,15 @@ class _CategoryExamTile extends ConsumerWidget {
         if (!context.mounted || open.isEmpty) return;
         final m = open.length < 20 ? open.length : 20;
         context.push(
-        '/quiz',
-        extra: QuizConfig(
-          title:
-              '${context.cat(category.id, context.cat(category.id, category.title))} ${context.tr('examSuffix')}',
-          questions: pick(open, m),
-          mode: QuizMode.exam,
-          categoryId: category.id,
-          timeLimitSec: timeFor(m),
-        ),
+          '/quiz',
+          extra: QuizConfig(
+            title:
+                '${context.cat(category.id, context.cat(category.id, category.title))} ${context.tr('examSuffix')}',
+            questions: pick(open, m),
+            mode: QuizMode.exam,
+            categoryId: category.id,
+            timeLimitSec: timeFor(m),
+          ),
         );
       },
     );

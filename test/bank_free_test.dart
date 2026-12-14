@@ -17,8 +17,7 @@ void main() {
     expect(freeCountFor(0), 0);
   });
 
-  test('a rewarded video grants 10 unlocks, three videos a day, 40% is the ceiling',
-      () async {
+  test('a rewarded video grants 10 unlocks, three videos a day, 40% is the ceiling', () async {
     SharedPreferences.setMockInitialValues({});
     expect(await BankUnlocks.of('c'), 0);
     expect(await BankUnlocks.grant('c', 10, 39), 10);
@@ -40,15 +39,24 @@ void main() {
     expect(const BillingState(pro: true).gating, isFalse);
   });
 
-  test('gatedPool keeps only the free part of a bank for free users',
-      () async {
+  test('gatedPool keeps only the free part of a bank for free users', () async {
     SharedPreferences.setMockInitialValues({});
     final bank = [for (var i = 0; i < 40; i++) 'q$i'];
-    final open = await gatedPool(bank, bank,
-        gating: true, bankId: 'vocab1', idOf: (q) => q);
+    final open = await gatedPool(
+      bank,
+      bank,
+      gating: true,
+      bankId: 'vocab1',
+      idOf: (q) => q,
+    );
     expect(open.length, 14); // 35% of 40
-    final all = await gatedPool(bank, bank,
-        gating: false, bankId: 'vocab1', idOf: (q) => q);
+    final all = await gatedPool(
+      bank,
+      bank,
+      gating: false,
+      bankId: 'vocab1',
+      idOf: (q) => q,
+    );
     expect(all.length, 40);
   });
 }

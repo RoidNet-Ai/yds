@@ -15,15 +15,25 @@ void main() {
   test('the first strong character decides the direction', () {
     expect(strongDirectionOf('Hello'), TextDirection.ltr);
     expect(strongDirectionOf('مرحبا'), TextDirection.rtl);
-    expect(strongDirectionOf('123 - 45'), isNull, reason: 'no letters, no opinion');
+    expect(
+      strongDirectionOf('123 - 45'),
+      isNull,
+      reason: 'no letters, no opinion',
+    );
   });
 
   test('a run is isolated only when it disagrees with the paragraph', () {
     expect(isolateRun('Hello.', TextDirection.rtl), '\u2066Hello.\u2069');
     expect(isolateRun('مرحبا', TextDirection.ltr), '\u2067مرحبا\u2069');
-    expect(isolateRun('Hello.', TextDirection.ltr), 'Hello.',
-        reason: 'same direction as the paragraph needs no isolate');
-    expect(isolateRun('2026', TextDirection.rtl), '2026',
-        reason: 'digits carry no direction');
+    expect(
+      isolateRun('Hello.', TextDirection.ltr),
+      'Hello.',
+      reason: 'same direction as the paragraph needs no isolate',
+    );
+    expect(
+      isolateRun('2026', TextDirection.rtl),
+      '2026',
+      reason: 'digits carry no direction',
+    );
   });
 }

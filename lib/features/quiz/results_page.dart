@@ -94,21 +94,25 @@ class ResultsPage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isolateRun(outcome.config.questions[i].question,
-                            Directionality.of(context)),
+                        isolateRun(
+                          outcome.config.questions[i].question,
+                          Directionality.of(context),
+                        ),
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         isolateRun(
-                            '✗ ${outcome.config.questions[i].choices[outcome.answers[i] ?? 0]}',
-                            Directionality.of(context)),
+                          '✗ ${outcome.config.questions[i].choices[outcome.answers[i] ?? 0]}',
+                          Directionality.of(context),
+                        ),
                         style: TextStyle(color: AppColors.wrong(context)),
                       ),
                       Text(
                         isolateRun(
-                            '✓ ${outcome.config.questions[i].choices[outcome.config.questions[i].answerIndex]}',
-                            Directionality.of(context)),
+                          '✓ ${outcome.config.questions[i].choices[outcome.config.questions[i].answerIndex]}',
+                          Directionality.of(context),
+                        ),
                         style: TextStyle(color: AppColors.correct(context)),
                       ),
                       const SizedBox(height: 6),
@@ -119,8 +123,9 @@ class ResultsPage extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         isolateRun(
-                            '${context.tr('sourceLabel')}: ${outcome.config.questions[i].source}',
-                            Directionality.of(context)),
+                          '${context.tr('sourceLabel')}: ${outcome.config.questions[i].source}',
+                          Directionality.of(context),
+                        ),
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                     ],

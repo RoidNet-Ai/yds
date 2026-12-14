@@ -276,7 +276,8 @@ class ProgressNotifier extends Notifier<ProgressData> {
         // Write the defaults back once the notifier has its state.
         Future.microtask(_save);
       }
-      return clean;    } on Exception {
+      return clean;
+    } on Exception {
       return const ProgressData();
     }
   }
@@ -312,8 +313,11 @@ class ProgressNotifier extends Notifier<ProgressData> {
 
   /// Record one answered question. Returns nothing; updates stats,
   /// missed queue and daily activity.
-  Future<void> recordAnswer(String questionId, bool isCorrect,
-      {bool practice = true}) async {
+  Future<void> recordAnswer(
+    String questionId,
+    bool isCorrect, {
+    bool practice = true,
+  }) async {
     final s = state;
     final attempts = Map<String, int>.from(s.attempts)
       ..[questionId] = (s.attempts[questionId] ?? 0) + 1;

@@ -75,9 +75,11 @@ Future<void> main() async {
           // Apple expects the ATT prompt after the app is active, not during
           // launch: wait at least 1.2 s before asking.
           await Future<void>.delayed(const Duration(milliseconds: 1200));
-          var status = await AppTrackingTransparency.trackingAuthorizationStatus;
+          var status =
+              await AppTrackingTransparency.trackingAuthorizationStatus;
           if (status == TrackingStatus.notDetermined) {
-            status = await AppTrackingTransparency.requestTrackingAuthorization();
+            status =
+                await AppTrackingTransparency.requestTrackingAuthorization();
           }
           AdConfig.nonPersonalized = status != TrackingStatus.authorized;
         } catch (_) {
@@ -87,7 +89,7 @@ Future<void> main() async {
       try {
         await MobileAds.instance.initialize();
         AdConfig.adsReady.value = true;
-      FullScreenAds.start();
+        FullScreenAds.start();
       } catch (e) {
         debugPrint('MobileAds init failed: $e');
         if (attempt < 4) {

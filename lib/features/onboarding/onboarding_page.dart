@@ -60,50 +60,50 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         return true;
       },
       child: Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: LinearProgressIndicator(value: (_step + 1) / _steps),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [body],
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: LinearProgressIndicator(value: (_step + 1) / _steps),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Row(
-                children: [
-                  if (_step > 0)
-                    TextButton(
-                      onPressed: () => setState(() => _step--),
-                      child: Text(context.tr('back')),
-                    ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: () {
-                      if (_step < _steps - 1) {
-                        setState(() => _step++);
-                      } else {
-                        _finish();
-                      }
-                    },
-                    child: Text(
-                      _step < _steps - 1
-                          ? context.tr('continue')
-                          : context.tr('onboardingDone'),
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [body],
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                child: Row(
+                  children: [
+                    if (_step > 0)
+                      TextButton(
+                        onPressed: () => setState(() => _step--),
+                        child: Text(context.tr('back')),
+                      ),
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: () {
+                        if (_step < _steps - 1) {
+                          setState(() => _step++);
+                        } else {
+                          _finish();
+                        }
+                      },
+                      child: Text(
+                        _step < _steps - 1
+                            ? context.tr('continue')
+                            : context.tr('onboardingDone'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -206,9 +206,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             ],
           ),
         ),
-        if (_options.entries.any((e) =>
-            (ref.watch(categoriesProvider).value ?? const <QuizCategory>[])
-                .any((c) => c.id == e.key))) ...[
+        if (_options.entries.any(
+          (e) => (ref.watch(categoriesProvider).value ?? const <QuizCategory>[])
+              .any((c) => c.id == e.key),
+        )) ...[
           const SizedBox(height: 20),
           Text(
             context.tr('onboardingEndorsements'),

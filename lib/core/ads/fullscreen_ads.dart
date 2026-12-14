@@ -41,6 +41,7 @@ class FullScreenAds {
     _lastFullScreen = DateTime.now();
     fullScreenClosed.value++;
   }
+
   static DateTime _lastFullScreen = DateTime.fromMillisecondsSinceEpoch(0);
 
   static const _interLastKey = 'ad_inter_last';
@@ -64,19 +65,32 @@ class FullScreenAds {
   }
 
   static Future<bool> _underCap(
-      String lastKey, String dayKey, String countKey, int minGapSeconds, int maxPerDay) async {
+    String lastKey,
+    String dayKey,
+    String countKey,
+    int minGapSeconds,
+    int maxPerDay,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     final last = prefs.getInt(lastKey) ?? 0;
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now - last < minGapSeconds * 1000) return false;
-    final count = prefs.getString(dayKey) == _today() ? (prefs.getInt(countKey) ?? 0) : 0;
+    final count = prefs.getString(dayKey) == _today()
+        ? (prefs.getInt(countKey) ?? 0)
+        : 0;
     return count < maxPerDay;
   }
 
-  static Future<void> _stamp(String lastKey, String dayKey, String countKey) async {
+  static Future<void> _stamp(
+    String lastKey,
+    String dayKey,
+    String countKey,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(lastKey, DateTime.now().millisecondsSinceEpoch);
-    final count = prefs.getString(dayKey) == _today() ? (prefs.getInt(countKey) ?? 0) : 0;
+    final count = prefs.getString(dayKey) == _today()
+        ? (prefs.getInt(countKey) ?? 0)
+        : 0;
     await prefs.setString(dayKey, _today());
     await prefs.setInt(countKey, count + 1);
     _lastFullScreen = DateTime.now();
@@ -93,7 +107,8 @@ class FullScreenAds {
     if (_isTest || !AdConfig.hasInterstitial || await _isPro()) return;
     if (!AdConfig.adsReady.value) return; // SDK not initialized yet
     if (_interstitial != null || _interLoading) return;
-    if (!await _underCap(_interLastKey, _interDayKey, _interCountKey, 180, 4)) return;
+    if (!await _underCap(_interLastKey, _interDayKey, _interCountKey, 180, 4))
+      return;
     _interLoading = true;
     InterstitialAd.load(
       adUnitId: AdConfig.interstitialUnitId,
@@ -167,7 +182,8 @@ class FullScreenAds {
     if (_isTest || !AdConfig.hasAppOpen || await _isPro()) return;
     if (!AdConfig.adsReady.value) return; // SDK not initialized yet
     if (_appOpen != null || _aoLoading) return;
-    if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3)) return;
+    if (!await _underCap(_aoLastKey, _aoDayKey, _aoCountKey, 4 * 3600, 3))
+      return;
     _aoLoading = true;
     AppOpenAd.load(
       adUnitId: AdConfig.appOpenUnitId,
@@ -206,8 +222,7 @@ class FullScreenAds {
     final allowed = appOpenAllowed(
       now: DateTime.now(),
       pausedAt: _pausedAt,
-      lastAdClosedAt: _lastFullScreen ==
-              DateTime.fromMillisecondsSinceEpoch(0)
+      lastAdClosedAt: _lastFullScreen == DateTime.fromMillisecondsSinceEpoch(0)
           ? null
           : _lastFullScreen,
     );

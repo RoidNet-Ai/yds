@@ -28,11 +28,11 @@ class _FakeBilling extends BillingNotifier {
 }
 
 Package _pkg(String id, double price, String priceString) => Package(
-      id,
-      PackageType.custom,
-      StoreProduct(id, 'd', id, price, priceString, 'TRY'),
-      PresentedOfferingContext('default', null, null),
-    );
+  id,
+  PackageType.custom,
+  StoreProduct(id, 'd', id, price, priceString, 'TRY'),
+  PresentedOfferingContext('default', null, null),
+);
 
 Future<void> _waitFor(WidgetTester tester, Finder finder, String what) async {
   for (var i = 0; i < 60; i++) {
@@ -43,7 +43,10 @@ Future<void> _waitFor(WidgetTester tester, Finder finder, String what) async {
 }
 
 Future<void> _shot(
-    IntegrationTestWidgetsFlutterBinding binding, WidgetTester tester, String name) async {
+  IntegrationTestWidgetsFlutterBinding binding,
+  WidgetTester tester,
+  String name,
+) async {
   await tester.pump(const Duration(milliseconds: 400));
   await binding.takeScreenshot(name);
 }
@@ -51,8 +54,9 @@ Future<void> _shot(
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('free-tier gate: home locks, practice counter, paywall',
-      (tester) async {
+  testWidgets('free-tier gate: home locks, practice counter, paywall', (
+    tester,
+  ) async {
     // A returning free user: onboarding and disclaimer already done,
     // English UI, no cached Pro entitlement.
     final prefs = await SharedPreferences.getInstance();
@@ -81,9 +85,8 @@ void main() {
         overrides: [
           prefsProvider.overrideWithValue(prefs),
           billingProvider.overrideWith(
-            () => _FakeBilling(
-              BillingState(configured: true, current: offering),
-            ),
+            () =>
+                _FakeBilling(BillingState(configured: true, current: offering)),
           ),
         ],
         child: const CdlPrepApp(),
@@ -184,8 +187,11 @@ void main() {
         final size = tester.getSize(finder);
         // One line of labelLarge text is ~20dp tall; a wrapped/broken
         // word would roughly double it.
-        expect(size.height, lessThan(28),
-            reason: 'segment label $label wrapped: $size');
+        expect(
+          size.height,
+          lessThan(28),
+          reason: 'segment label $label wrapped: $size',
+        );
       }
       expect(tester.takeException(), isNull);
       // Bring the segmented control itself into the screenshot.

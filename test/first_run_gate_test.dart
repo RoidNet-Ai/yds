@@ -9,10 +9,12 @@ void main() {
   testWidgets('first run redirects to onboarding', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
-      child: const CdlPrepApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [prefsProvider.overrideWithValue(prefs)],
+        child: const CdlPrepApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(OnboardingPage), findsOneWidget);
   });

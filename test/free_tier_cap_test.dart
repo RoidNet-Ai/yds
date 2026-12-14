@@ -57,10 +57,22 @@ void main() {
   test('the screen knows when an ad would buy nothing', () async {
     expect(await BankUnlocks.grantsLeft('b'), 3);
     await BankUnlocks.grant('b', 10, 26);
-    expect(await BankUnlocks.grantsLeft('b'), 2, reason: 'videos are counted, not payouts');
-    expect(BankUnlocks.roomFor(26, 10), 0, reason: '40% of 26 paid questions is already open');
+    expect(
+      await BankUnlocks.grantsLeft('b'),
+      2,
+      reason: 'videos are counted, not payouts',
+    );
+    expect(
+      BankUnlocks.roomFor(26, 10),
+      0,
+      reason: '40% of 26 paid questions is already open',
+    );
     expect(BankUnlocks.roomFor(26, 5), 5);
-    expect(BankUnlocks.roomFor(1, 0), 0, reason: 'one paid question is never opened');
+    expect(
+      BankUnlocks.roomFor(1, 0),
+      0,
+      reason: 'one paid question is never opened',
+    );
     expect(BankUnlocks.roomFor(0, 0), 0);
   });
 }

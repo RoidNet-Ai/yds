@@ -127,8 +127,7 @@ class HomePage extends ConsumerWidget {
                         tint: const Color(0xFFE0A100),
                         label: context.tr('homeQuickDaily'),
                         onTap: () async {
-                          final allAll =
-                              allAsync.value ?? const <Question>[];
+                          final allAll = allAsync.value ?? const <Question>[];
                           if (allAll.isEmpty) return;
                           // The daily question also comes from the open
                           // (free) part for a free user.

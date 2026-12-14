@@ -83,8 +83,13 @@ void main() {
     return out;
   }
 
-  String judge(String label, String bank, List<dynamic> qs, String optKey,
-      Map<String, dynamic> exempt) {
+  String judge(
+    String label,
+    String bank,
+    List<dynamic> qs,
+    String optKey,
+    Map<String, dynamic> exempt,
+  ) {
     final n = qs.length;
     final slots = ((qs.first as Map<String, dynamic>)[optKey] as List).length;
     var uniq = 0, longest = 0;
@@ -115,7 +120,8 @@ void main() {
     final rowsToChange = obs > ceiling
         ? longest - allowed
         : (u >= 0.5 && obs < floor ? floorRows - longest : 0);
-    final base = '$label n=$n slots=$slots uniq=$uniq '
+    final base =
+        '$label n=$n slots=$slots uniq=$uniq '
         'chance=${(chance * 100).toStringAsFixed(1)}% '
         'ceiling=${(ceiling * 100).toStringAsFixed(1)}% '
         'floor=${(floor * 100).toStringAsFixed(1)}% '
@@ -198,8 +204,10 @@ void main() {
     final reds = <String>[];
     final lines = <String>[];
     for (final b in banks) {
-      final qs = (jsonDecode(File('assets/questions/$b.json').readAsStringSync())
-          as Map<String, dynamic>)['questions'] as List<dynamic>;
+      final qs =
+          (jsonDecode(File('assets/questions/$b.json').readAsStringSync())
+                  as Map<String, dynamic>)['questions']
+              as List<dynamic>;
       final present = optionKeys
           .where((k) => qs.every((q) => (q as Map<String, dynamic>)[k] is List))
           .toList();
@@ -215,16 +223,18 @@ void main() {
           for (final q in qs)
             [
               for (final c in (q as Map<String, dynamic>)[k] as List)
-                (c as String).length
-            ].join(',')
+                (c as String).length,
+            ].join(','),
         ].join('|');
       }
       if (keys.length > 1) {
         for (var i = 1; i < keys.length; i++) {
           if (profiles[keys[i]] == profiles[keys[0]]) {
             // ignore: avoid_print
-            print('NOTE $b[${keys[i]}] has the same length profile as '
-                '${keys[0]} in every row, so it is not a second measurement');
+            print(
+              'NOTE $b[${keys[i]}] has the same length profile as '
+              '${keys[0]} in every row, so it is not a second measurement',
+            );
           }
         }
       }
@@ -236,16 +246,20 @@ void main() {
     final unjudged = lines.where((l) => l.startsWith('UNJUDGED ')).length;
     if (unjudged > 0) {
       // ignore: avoid_print
-      print('TALLY $unjudged of ${banks.length} banks carry too few unique-maximum '
-          'rows for the band to speak for them; each is named above with its multiple '
-          'and row count');
+      print(
+        'TALLY $unjudged of ${banks.length} banks carry too few unique-maximum '
+        'rows for the band to speak for them; each is named above with its multiple '
+        'and row count',
+      );
     }
     final bound = lines.where((l) => l.startsWith('BOUND ')).length;
     if (bound * 4 > banks.length) {
       // ignore: avoid_print
-      print('FINDING $bound of ${banks.length} banks are BOUND, more than a quarter: '
-          'the structural constraint is the cue, so this needs fixing in the '
-          'generator rather than documenting bank by bank');
+      print(
+        'FINDING $bound of ${banks.length} banks are BOUND, more than a quarter: '
+        'the structural constraint is the cue, so this needs fixing in the '
+        'generator rather than documenting bank by bank',
+      );
     }
     expect(reds, isEmpty, reason: reds.join('\n'));
   });

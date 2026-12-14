@@ -39,8 +39,9 @@ void main() {
     );
   }
 
-  testWidgets('/quiz with no extra lands on home instead of throwing',
-      (tester) async {
+  testWidgets('/quiz with no extra lands on home instead of throwing', (
+    tester,
+  ) async {
     final container = await boot();
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -59,8 +60,9 @@ void main() {
     expect(find.byType(HomePage), findsOneWidget, reason: 'home is shown');
   });
 
-  testWidgets('/results with no extra lands on home instead of throwing',
-      (tester) async {
+  testWidgets('/results with no extra lands on home instead of throwing', (
+    tester,
+  ) async {
     final container = await boot();
     addTearDown(container.dispose);
     await tester.pumpWidget(

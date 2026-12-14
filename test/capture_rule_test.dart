@@ -20,19 +20,29 @@ String _sha256Of(String path) =>
 void main() {
   test('scripts/capture_done.sh is the canonical copy', () {
     final f = File('scripts/capture_done.sh');
-    expect(f.existsSync(), isTrue,
-        reason: 'the capture rule has to be one file every repo shares, not a '
-            'function written into each pipeline');
-    expect(_sha256Of(f.path), canonicalSha256,
-        reason: 'this copy of the capture rule differs from the canonical one. '
-            'Copy scripts/capture_done.sh from a repo whose hash matches rather '
-            'than editing it here, then update canonicalSha256 everywhere at once.');
+    expect(
+      f.existsSync(),
+      isTrue,
+      reason:
+          'the capture rule has to be one file every repo shares, not a '
+          'function written into each pipeline',
+    );
+    expect(
+      _sha256Of(f.path),
+      canonicalSha256,
+      reason:
+          'this copy of the capture rule differs from the canonical one. '
+          'Copy scripts/capture_done.sh from a repo whose hash matches rather '
+          'than editing it here, then update canonicalSha256 everywhere at once.',
+    );
   });
 
   test('the capture rule still behaves', () async {
-    final r = await Process.run('bash', ['scripts/capture_done.sh', '--selftest']);
-    expect(r.exitCode, 0,
-        reason: 'selftest failed: ${r.stdout}${r.stderr}');
+    final r = await Process.run('bash', [
+      'scripts/capture_done.sh',
+      '--selftest',
+    ]);
+    expect(r.exitCode, 0, reason: 'selftest failed: ${r.stdout}${r.stderr}');
     expect(r.stdout, contains('selftest ok'));
   });
 
@@ -44,14 +54,23 @@ void main() {
       final f = File(path);
       if (!f.existsSync()) continue;
       final s = f.readAsStringSync();
-      expect(s, contains('scripts/capture_done.sh'),
-          reason: '$path must source the shared capture rule');
-      expect(RegExp(r'captured\(\)\s*\{').hasMatch(s), isFalse,
-          reason: '$path still defines its own capture rule');
       expect(
-          RegExp(r"""alarm \d+; exec @ARGV' flutter test""").hasMatch(s), isFalse,
-          reason: '$path still carries its own capture alarm instead of '
-              r'$CAPTURE_ALARM_SECONDS');
+        s,
+        contains('scripts/capture_done.sh'),
+        reason: '$path must source the shared capture rule',
+      );
+      expect(
+        RegExp(r'captured\(\)\s*\{').hasMatch(s),
+        isFalse,
+        reason: '$path still defines its own capture rule',
+      );
+      expect(
+        RegExp(r"""alarm \d+; exec @ARGV' flutter test""").hasMatch(s),
+        isFalse,
+        reason:
+            '$path still carries its own capture alarm instead of '
+            r'$CAPTURE_ALARM_SECONDS',
+      );
     }
   });
 }

@@ -24,7 +24,8 @@ Future<void> _fonts() async {
         ..addFont(b('test/fonts/NotoNaskhArabic-Bold.ttf')))
       .load();
   final icons = File(
-      '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     await (FontLoader('MaterialIcons')..addFont(b(icons.path))).load();
   }
@@ -41,27 +42,34 @@ void main() {
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
       final t = AppTheme.build(Brightness.light);
-      await tester.pumpWidget(ProviderScope(
-        overrides: [prefsProvider.overrideWithValue(prefs)],
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: t.copyWith(
-              textTheme: t.textTheme
-                  .apply(fontFamilyFallback: const ['NotoNaskh'])),
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('tr'), Locale('en'), Locale('ar')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: page == 'settings' ? const SettingsPage() : const HomePage(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [prefsProvider.overrideWithValue(prefs)],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: t.copyWith(
+              textTheme: t.textTheme.apply(
+                fontFamilyFallback: const ['NotoNaskh'],
+              ),
+            ),
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('tr'), Locale('en'), Locale('ar')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: page == 'settings' ? const SettingsPage() : const HomePage(),
+          ),
         ),
-      ));
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(seconds: 2)));
+        () => Future<void>.delayed(const Duration(seconds: 2)),
+      );
       await tester.pumpAndSettle();
       final ctx = tester.element(find.byType(Scaffold).first);
       expect(Directionality.of(ctx), TextDirection.rtl);
       if (Platform.environment['AR_GOLDENS'] == '1') {
-        await expectLater(find.byType(MaterialApp),
-            matchesGoldenFile('screenshots/ar_$page.png'));
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('screenshots/ar_$page.png'),
+        );
       }
     });
   }

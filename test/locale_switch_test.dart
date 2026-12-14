@@ -11,32 +11,39 @@ void main() {
     final en = Strings.table['en']!;
     for (final entry in Strings.table.entries) {
       if (entry.key == 'en') continue;
-      final missing =
-          en.keys.where((k) => !entry.value.containsKey(k)).toList();
-      expect(missing, isEmpty,
-          reason: '${entry.key} missing: ${missing.take(5).join(', ')}');
+      final missing = en.keys
+          .where((k) => !entry.value.containsKey(k))
+          .toList();
+      expect(
+        missing,
+        isEmpty,
+        reason: '${entry.key} missing: ${missing.take(5).join(', ')}',
+      );
     }
   });
 
-  testWidgets('a retained page rebuilds after a language switch',
-      (tester) async {
+  testWidgets('a retained page rebuilds after a language switch', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final locale = ValueNotifier<Locale>(const Locale('en'));
     const home = HomePage();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
-      child: ValueListenableBuilder<Locale>(
-        valueListenable: locale,
-        builder: (context, loc, child) => MaterialApp(
-          locale: loc,
-          supportedLocales: const [Locale('tr'), Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: child,
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [prefsProvider.overrideWithValue(prefs)],
+        child: ValueListenableBuilder<Locale>(
+          valueListenable: locale,
+          builder: (context, loc, child) => MaterialApp(
+            locale: loc,
+            supportedLocales: const [Locale('tr'), Locale('en')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: child,
+          ),
+          child: home,
         ),
-        child: home,
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(find.text(Strings('en').t('homeGreeting')), findsOneWidget);
     locale.value = const Locale('tr');

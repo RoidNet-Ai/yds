@@ -316,14 +316,22 @@ class _SmartModes extends ConsumerWidget {
           Icons.shuffle,
           context.tr('smartRandom'),
           context.tr('smartRandomSub'),
-          () => _go(context, ref, all, context.tr('smartRandom'), all, take: 20),
+          () =>
+              _go(context, ref, all, context.tr('smartRandom'), all, take: 20),
         ),
         const SizedBox(height: 8),
         tile(
           Icons.whatshot_outlined,
           context.tr('smartHard'),
           context.tr('smartHardSub'),
-          () => _go(context, ref, all, context.tr('smartHard'), hard(), proOnly: true),
+          () => _go(
+            context,
+            ref,
+            all,
+            context.tr('smartHard'),
+            hard(),
+            proOnly: true,
+          ),
         ),
         const SizedBox(height: 8),
         tile(
@@ -412,11 +420,16 @@ class _BankUnlockRowState extends ConsumerState<_BankUnlockRow> {
 
   Future<void> _watch() async {
     var earned = false;
-    final shown = await FullScreenAds.showRewarded(onEarned: () => earned = true);
+    final shown = await FullScreenAds.showRewarded(
+      onEarned: () => earned = true,
+    );
     if (!shown || !earned) return;
     final free = freeCountFor(widget.count);
-    final granted =
-        await BankUnlocks.grant(widget.bankId, 10, widget.count - free);
+    final granted = await BankUnlocks.grant(
+      widget.bankId,
+      10,
+      widget.count - free,
+    );
     if (!mounted) return;
     await _load();
     if (!mounted || granted <= 0) return;
@@ -435,17 +448,19 @@ class _BankUnlockRowState extends ConsumerState<_BankUnlockRow> {
       children: [
         Row(
           children: [
-            Icon(Icons.lock_outline_rounded, size: 14, color: cs.onSurfaceVariant),
+            Icon(
+              Icons.lock_outline_rounded,
+              size: 14,
+              color: cs.onSurfaceVariant,
+            ),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
                 paid <= 0
                     ? context.tr('bankFreePart', {'n': '$free'})
                     : '${context.tr('bankFreePart', {'n': '$free'})} · '
-                        '${context.tr('bankPaidPart', {'n': '$paid'})}',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
+                          '${context.tr('bankPaidPart', {'n': '$paid'})}',
+                style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: cs.onSurfaceVariant),
               ),
             ),
@@ -453,8 +468,10 @@ class _BankUnlockRowState extends ConsumerState<_BankUnlockRow> {
         ),
         if (paid > 0 &&
             _videosLeft > 0 &&
-            BankUnlocks.roomFor(widget.count - freeCountFor(widget.count),
-                    _unlocked) >
+            BankUnlocks.roomFor(
+                  widget.count - freeCountFor(widget.count),
+                  _unlocked,
+                ) >
                 0)
           TextButton.icon(
             onPressed: _watch,
@@ -514,9 +531,7 @@ class _FreeSummaryState extends ConsumerState<_FreeSummary> {
     final answersLeft =
         AppConfig.freePracticePerDay + _bonus - progress.practiceTodayCount;
     final mocksLeft = AppConfig.freeMocksPerDay - progress.examsToday;
-    final style = Theme.of(context)
-        .textTheme
-        .bodySmall
+    final style = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: cs.onSurfaceVariant);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -529,10 +544,10 @@ class _FreeSummaryState extends ConsumerState<_FreeSummary> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  context.tr(
-                    'practiceFreeLine',
-                    {'free': '$free', 'paid': '$paid'},
-                  ),
+                  context.tr('practiceFreeLine', {
+                    'free': '$free',
+                    'paid': '$paid',
+                  }),
                   style: style,
                 ),
               ),

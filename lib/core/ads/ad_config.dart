@@ -39,18 +39,24 @@ class AdConfig {
 
   // Interstitial, app open and rewarded: real ids from CI secrets via
   // dart-define; debug builds use Google's test units; empty = format off.
-  static const String _prodInterAndroid =
-      String.fromEnvironment('ADMOB_INTERSTITIAL_ANDROID');
-  static const String _prodInterIos =
-      String.fromEnvironment('ADMOB_INTERSTITIAL_IOS');
-  static const String _prodAppopenAndroid =
-      String.fromEnvironment('ADMOB_APPOPEN_ANDROID');
-  static const String _prodAppopenIos =
-      String.fromEnvironment('ADMOB_APPOPEN_IOS');
-  static const String _prodRewardedAndroid =
-      String.fromEnvironment('ADMOB_REWARDED_ANDROID');
-  static const String _prodRewardedIos =
-      String.fromEnvironment('ADMOB_REWARDED_IOS');
+  static const String _prodInterAndroid = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_ANDROID',
+  );
+  static const String _prodInterIos = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_IOS',
+  );
+  static const String _prodAppopenAndroid = String.fromEnvironment(
+    'ADMOB_APPOPEN_ANDROID',
+  );
+  static const String _prodAppopenIos = String.fromEnvironment(
+    'ADMOB_APPOPEN_IOS',
+  );
+  static const String _prodRewardedAndroid = String.fromEnvironment(
+    'ADMOB_REWARDED_ANDROID',
+  );
+  static const String _prodRewardedIos = String.fromEnvironment(
+    'ADMOB_REWARDED_IOS',
+  );
 
   static const String _testInterAndroid =
       'ca-app-pub-3940256099942544/1033173712';
@@ -95,10 +101,12 @@ class AdConfig {
 
   // Native (quiz page, below the options): real ids from CI secrets via
   // dart-define; debug builds use Google's test units; empty = format off.
-  static const String _prodNativeAndroid =
-      String.fromEnvironment('ADMOB_NATIVE_ANDROID');
-  static const String _prodNativeIos =
-      String.fromEnvironment('ADMOB_NATIVE_IOS');
+  static const String _prodNativeAndroid = String.fromEnvironment(
+    'ADMOB_NATIVE_ANDROID',
+  );
+  static const String _prodNativeIos = String.fromEnvironment(
+    'ADMOB_NATIVE_IOS',
+  );
 
   static const String _testNativeAndroid =
       'ca-app-pub-3940256099942544/2247696110';

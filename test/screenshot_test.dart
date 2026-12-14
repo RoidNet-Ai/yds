@@ -46,7 +46,8 @@ Future<void> _loadFonts() async {
     ..addFont(b('test/fonts/NotoNaskhArabic-Bold.ttf'));
   await naskh.load();
   final icons = File(
-      '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final l = FontLoader('MaterialIcons')
       ..addFont(Future.value(icons.readAsBytesSync().buffer.asByteData()));
@@ -55,7 +56,8 @@ Future<void> _loadFonts() async {
 }
 
 ThemeData _withArabic(ThemeData t) => t.copyWith(
-    textTheme: t.textTheme.apply(fontFamilyFallback: const ['NotoNaskh']));
+  textTheme: t.textTheme.apply(fontFamilyFallback: const ['NotoNaskh']),
+);
 
 String _lang = 'en';
 Brightness _bright = Brightness.light;
@@ -83,11 +85,12 @@ Future<void> _pumpScreen(
       ),
     ),
   );
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 900)),
+  );
   await tester.pumpAndSettle();
   await tester.pump(const Duration(milliseconds: 100));
 }
-
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -97,14 +100,16 @@ void main() {
     // Seed realistic progress so the home screenshot shows a live app.
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final demoAttempts = <String, int>{
-      for (var i = 1; i <= 22; i++)
-        'v${i.toString().padLeft(3, '0')}': 1,
-      'g001': 1, 'g002': 1, 'x001': 1, 'x002': 1,
+      for (var i = 1; i <= 22; i++) 'v${i.toString().padLeft(3, '0')}': 1,
+      'g001': 1,
+      'g002': 1,
+      'x001': 1,
+      'x002': 1,
     };
     final demoCorrect = <String, int>{
-      for (var i = 1; i <= 18; i++)
-        'v${i.toString().padLeft(3, '0')}': 1,
-      'v030': 1, 'v031': 1,
+      for (var i = 1; i <= 18; i++) 'v${i.toString().padLeft(3, '0')}': 1,
+      'v030': 1,
+      'v031': 1,
     };
     SharedPreferences.setMockInitialValues({
       'progress_v1': jsonEncode({
@@ -145,20 +150,24 @@ void main() {
         if (c.id == id) return c.title;
       }
       throw StateError(
-          'no category title for id "$id" in language "$lang": the app has no such '
-          'category and no cat_$id string, so the frame would print the raw id');
+        'no category title for id "$id" in language "$lang": the app has no such '
+        'category and no cat_$id string, so the frame would print the raw id',
+      );
     }
+
     final general = (await tester.runAsync(() => repo.questionsFor('vocab1')))!;
     final hazmat = (await tester.runAsync(() => repo.questionsFor('grammar')))!;
 
     Future<void> shot(String name) => expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('screenshots/$_lang/$name.png'),
-        );
+      find.byType(MaterialApp),
+      matchesGoldenFile('screenshots/$_lang/$name.png'),
+    );
 
     Future<void> answered(List<Question> qs, String cat, bool right) async {
       final q = qs.first;
-      final pick = right ? q.answerIndex : (q.answerIndex + 1) % q.choices.length;
+      final pick = right
+          ? q.answerIndex
+          : (q.answerIndex + 1) % q.choices.length;
       await tester.tap(find.text(q.choices[pick]));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(FilledButton));
@@ -179,12 +188,10 @@ void main() {
       // A pass that rendered the app default instead did not run.
       if (_lang == 'ar') {
         expect(
-            find
-                .textContaining(RegExp(r"[\u0600-\u06FF]"))
-                .evaluate()
-                .isNotEmpty,
-            isTrue,
-            reason: 'SHOT_LANG=ar but nothing Arabic is on screen');
+          find.textContaining(RegExp(r"[\u0600-\u06FF]")).evaluate().isNotEmpty,
+          isTrue,
+          reason: 'SHOT_LANG=ar but nothing Arabic is on screen',
+        );
       }
       final qs = general.take(5).toList();
       final quiz = QuizConfig(
@@ -206,14 +213,17 @@ void main() {
       _bright = Brightness.dark;
       final hq = hazmat.take(5).toList();
       await _pumpScreen(
-          tester,
-          QuizPage(
-              config: QuizConfig(
-                  title: catTitle(lang, 'grammar'),
-                  questions: hq,
-                  mode: QuizMode.practice,
-                  categoryId: 'grammar')),
-          prefs);
+        tester,
+        QuizPage(
+          config: QuizConfig(
+            title: catTitle(lang, 'grammar'),
+            questions: hq,
+            mode: QuizMode.practice,
+            categoryId: 'grammar',
+          ),
+        ),
+        prefs,
+      );
       await answered(hq, 'grammar', true);
       await shot('07_dark_quiz');
       await _pumpScreen(tester, const HomePage(), prefs);
@@ -223,7 +233,8 @@ void main() {
       await _pumpScreen(tester, const SearchPage(), prefs);
       await tester.enterText(find.byType(TextField), 'overtaking');
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 400)));
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
       await tester.pumpAndSettle();
       await shot('09_search');
       await _pumpScreen(tester, const SettingsPage(), prefs);
@@ -231,14 +242,17 @@ void main() {
 
       final dq = general.skip(7).take(5).toList();
       await _pumpScreen(
-          tester,
-          QuizPage(
-              config: QuizConfig(
-                  title: catTitle(lang, 'vocab1'),
-                  questions: dq,
-                  mode: QuizMode.practice,
-                  categoryId: 'daily')),
-          prefs);
+        tester,
+        QuizPage(
+          config: QuizConfig(
+            title: catTitle(lang, 'vocab1'),
+            questions: dq,
+            mode: QuizMode.practice,
+            categoryId: 'daily',
+          ),
+        ),
+        prefs,
+      );
       await answered(dq, 'daily', true);
       await shot('11_daily');
     }

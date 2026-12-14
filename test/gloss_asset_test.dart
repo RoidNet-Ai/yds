@@ -8,12 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// every key is a question that exists in the bank.
 void main() {
   final ids = <String>{};
-  for (final f in Directory('assets/questions')
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.json') && !f.path.contains('/i18n/'))) {
+  for (final f
+      in Directory('assets/questions').listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.json') && !f.path.contains('/i18n/'),
+      )) {
     final d = jsonDecode(f.readAsStringSync());
-    final qs = d is List ? d : (d['answers'] as List? ?? d['questions'] as List? ?? const []);
+    final qs = d is List
+        ? d
+        : (d['answers'] as List? ?? d['questions'] as List? ?? const []);
     for (final q in qs) {
       ids.add((q as Map)['id'] as String);
     }
@@ -22,17 +24,23 @@ void main() {
   final counts = <String, int>{};
 
   test('every gloss entry is a term and an Arabic gloss', () {
-    for (final f in Directory('assets/questions/i18n')
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.json'))) {
+    for (final f in Directory(
+      'assets/questions/i18n',
+    ).listSync().whereType<File>().where((f) => f.path.endsWith('.json'))) {
       final lang = f.uri.pathSegments.last.replaceAll('.json', '');
       final map = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
       counts[lang] = map.length;
       for (final e in map.entries) {
         final v = e.value as Map<String, dynamic>;
-        final problems = glossProblems(v['term'] as String, v['gloss'] as String);
-        expect(ids.contains(e.key), isTrue, reason: '${e.key} is not a question');
+        final problems = glossProblems(
+          v['term'] as String,
+          v['gloss'] as String,
+        );
+        expect(
+          ids.contains(e.key),
+          isTrue,
+          reason: '${e.key} is not a question',
+        );
         expect(problems, isEmpty, reason: '${e.key}: ${problems.join("; ")}');
       }
     }
@@ -40,8 +48,10 @@ void main() {
 
   test('the gloss rule bites on a gloss written in English', () {
     // A term with no Latin in it cannot justify Latin in its gloss.
-    expect(glossProblems('stalemate', 'a situation where neither side moves'),
-        isNotEmpty);
+    expect(
+      glossProblems('stalemate', 'a situation where neither side moves'),
+      isNotEmpty,
+    );
     // A grammar term may name its own forms, and only those.
     expect(glossProblems('depend on', 'يعتمد على؛ الحرف الثابت on'), isEmpty);
     expect(glossProblems('depend on', 'يعتمد on something'), isNotEmpty);

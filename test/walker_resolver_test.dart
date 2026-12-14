@@ -10,10 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../.github/ci/shots_test.dart' as walker;
 
-Widget shell({
-  required bool rtl,
-  bool withBar = true,
-}) {
+Widget shell({required bool rtl, bool withBar = true}) {
   return MaterialApp(
     home: Directionality(
       textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
@@ -66,7 +63,9 @@ Offset centerOf(WidgetTester t, IconData icon) {
 
 void main() {
   for (final rtl in [false, true]) {
-    testWidgets('the bar resolves in the app\'s own order, rtl=$rtl', (t) async {
+    testWidgets('the bar resolves in the app\'s own order, rtl=$rtl', (
+      t,
+    ) async {
       await t.pumpWidget(shell(rtl: rtl));
       await t.pumpAndSettle();
       final tabs = walker.navTargets(t);
@@ -78,7 +77,9 @@ void main() {
     });
   }
 
-  testWidgets('a bar that cannot resolve stops the walk and says why', (t) async {
+  testWidgets('a bar that cannot resolve stops the walk and says why', (
+    t,
+  ) async {
     await t.pumpWidget(shell(rtl: true, withBar: false));
     await t.pumpAndSettle();
     // Three icons sit in the bottom strip, which is exactly what the old pixel

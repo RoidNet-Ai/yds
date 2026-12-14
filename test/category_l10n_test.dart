@@ -7,8 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('Strings.cat interpolates the category id', () {
     final src = File('lib/core/l10n/strings.dart').readAsStringSync();
-    expect(src.contains(r"'cat_\$id'"), isFalse,
-        reason: 'escaped dollar makes cat() always fall back');
+    expect(
+      src.contains(r"'cat_\$id'"),
+      isFalse,
+      reason: 'escaped dollar makes cat() always fall back',
+    );
     expect(src.contains(r"'cat_$id'"), isTrue);
   });
 }

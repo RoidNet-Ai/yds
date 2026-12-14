@@ -8,7 +8,14 @@ import '../../core/l10n/strings.dart';
 import '../../core/l10n/text_direction.dart';
 
 class GlossaryTerm {
-  const GlossaryTerm(this.term, this.def, this.termAr, this.defAr, this.termTr, this.defTr);
+  const GlossaryTerm(
+    this.term,
+    this.def,
+    this.termAr,
+    this.defAr,
+    this.termTr,
+    this.defTr,
+  );
   final String term;
   final String def;
   final String termAr;
@@ -105,9 +112,13 @@ class _GlossaryPageState extends ConsumerState<GlossaryPage> {
                       final title = t.termFor(code);
                       final def = t.defFor(code);
                       return ListTile(
-                          title: Text(isolateRun(title, Directionality.of(context))),
-                          subtitle:
-                              Text(isolateRun(def, Directionality.of(context))));
+                        title: Text(
+                          isolateRun(title, Directionality.of(context)),
+                        ),
+                        subtitle: Text(
+                          isolateRun(def, Directionality.of(context)),
+                        ),
+                      );
                     },
                   ),
           ),

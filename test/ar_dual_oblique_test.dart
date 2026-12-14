@@ -9,7 +9,11 @@ void main() {
     expect(goal.contains('يومين'), isTrue, reason: goal);
     expect(goal.contains('يومان'), isFalse, reason: goal);
     // examResumeBody: '... نحو {min}.' -> دقيقتين
-    final res = ar.t('examResumeBody', {'done': '3', 'total': '10', 'min': '2'});
+    final res = ar.t('examResumeBody', {
+      'done': '3',
+      'total': '10',
+      'min': '2',
+    });
     expect(res.contains('دقيقتين'), isTrue, reason: res);
     // without a preposition the nominative dual stays
     final left = ar.t('planDaysLeft', {'n': '2'});

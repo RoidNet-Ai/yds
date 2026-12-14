@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yds/core/l10n/gloss_text.dart';
 
 void main() {
-  const source = 'enhance = artırmak, geliştirmek. The treatment improved the rate.';
+  const source =
+      'enhance = artırmak, geliştirmek. The treatment improved the rate.';
 
   test('an Arabic reader does not see the Turkish gloss', () {
     expect(
@@ -19,7 +20,10 @@ void main() {
   });
 
   test('a Turkish reader keeps it', () {
-    expect(explanationFor(lang: 'tr', translated: null, source: source), source);
+    expect(
+      explanationFor(lang: 'tr', translated: null, source: source),
+      source,
+    );
   });
 
   test('a translated explanation wins over the source', () {

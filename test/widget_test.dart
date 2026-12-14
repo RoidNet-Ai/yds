@@ -10,8 +10,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('question JSON assets are valid and complete', () async {
-    final manifestRaw =
-        await rootBundle.loadString('assets/questions/manifest.json');
+    final manifestRaw = await rootBundle.loadString(
+      'assets/questions/manifest.json',
+    );
     final manifest = jsonDecode(manifestRaw) as Map<String, dynamic>;
     final cats = manifest['categories'] as List<dynamic>;
     expect(cats, isNotEmpty);
@@ -38,14 +39,23 @@ void main() {
       total += qs.length;
     }
     final maxSlot = dist.values.reduce((a, b) => a > b ? a : b);
-    expect(maxSlot / total, lessThanOrEqualTo(0.5),
-        reason: 'correct-answer slots skewed: $dist');
+    expect(
+      maxSlot / total,
+      lessThanOrEqualTo(0.5),
+      reason: 'correct-answer slots skewed: $dist',
+    );
     for (var i = 0; i < 4; i++) {
-      expect(dist[i] ?? 0, greaterThan(0),
-          reason: 'correct-answer slot $i is never used: $dist');
+      expect(
+        dist[i] ?? 0,
+        greaterThan(0),
+        reason: 'correct-answer slot $i is never used: $dist',
+      );
     }
-    expect(total, greaterThanOrEqualTo(100),
-        reason: 'bank should be rich, got $total');
+    expect(
+      total,
+      greaterThanOrEqualTo(100),
+      reason: 'bank should be rich, got $total',
+    );
   });
 
   test('repository search finds known questions', () async {

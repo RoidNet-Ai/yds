@@ -20,13 +20,11 @@ class Strings {
         var f = n == 1
             ? forms[0]
             : n == 2
-                ? forms[1]
-                : (n >= 3 && n <= 10)
-                    ? forms[2]
-                    : forms[3];
-        if (n == 2 &&
-            forms.length > 4 &&
-            _arObliqueContext(value, '{$k}')) {
+            ? forms[1]
+            : (n >= 3 && n <= 10)
+            ? forms[2]
+            : forms[3];
+        if (n == 2 && forms.length > 4 && _arObliqueContext(value, '{$k}')) {
           f = forms[4];
         }
         value = value.replaceAll('{$k}', f.replaceAll('N', '$n'));
@@ -76,13 +74,37 @@ class Strings {
     'homeOfBank': {'done': question, 'total': question},
     'practiceTileSub': {
       'n': question,
-      'm': ['سؤال واحد خطأ', 'سؤالان خطأ', 'N أسئلة خطأ', 'N سؤالًا خطأ', 'سؤالين خطأ'],
+      'm': [
+        'سؤال واحد خطأ',
+        'سؤالان خطأ',
+        'N أسئلة خطأ',
+        'N سؤالًا خطأ',
+        'سؤالين خطأ',
+      ],
     },
     'settingsDailyGoalSub': {'n': question},
   };
-  static const List<String> day = ['يوم واحد', 'يومان', 'N أيام', 'N يومًا', 'يومين'];
-  static const List<String> question = ['سؤال واحد', 'سؤالان', 'N أسئلة', 'N سؤالًا', 'سؤالين'];
-  static const List<String> minute = ['دقيقة واحدة', 'دقيقتان', 'N دقائق', 'N دقيقة', 'دقيقتين'];
+  static const List<String> day = [
+    'يوم واحد',
+    'يومان',
+    'N أيام',
+    'N يومًا',
+    'يومين',
+  ];
+  static const List<String> question = [
+    'سؤال واحد',
+    'سؤالان',
+    'N أسئلة',
+    'N سؤالًا',
+    'سؤالين',
+  ];
+  static const List<String> minute = [
+    'دقيقة واحدة',
+    'دقيقتان',
+    'N دقائق',
+    'N دقيقة',
+    'دقيقتين',
+  ];
 
   /// Exposed for tests: lets a parity check iterate the full table
   /// instead of a hardcoded key list that silently misses keys.
@@ -254,8 +276,7 @@ class Strings {
       'pressBackAgain': 'Press back again to exit',
       'proActive': 'Pro is active',
       'proUpgrade': 'Upgrade to Pro',
-      'purchaseFailed':
-          'The purchase did not go through. Any temporary hold is released automatically by the store.',
+      'purchaseFailed': 'The purchase did not go through. Any temporary hold is released automatically by the store.',
       'questionOf': 'Question {current} of {total}',
       'questionsCount': '{n} questions',
       'questionsEnglishNote': 'Questions are in English, like the real exam.',
@@ -452,7 +473,8 @@ class Strings {
       'bankFreePart': 'İlk {n} ücretsiz',
       'bankPaidPart': '{n} Pro ile',
       'practiceFreeLine': 'Ücretsiz {free} soru · Pro ile {paid} soru',
-      'dailyLeftLine': 'Bugün: {n} ücretsiz cevap kaldı · {m} ücretsiz deneme kaldı',
+      'dailyLeftLine':
+          'Bugün: {n} ücretsiz cevap kaldı · {m} ücretsiz deneme kaldı',
       'bankUnlockAd': 'Reklam izle · 10 soru aç',
       'bankUnlockDone': '{n} soru daha açıldı',
       'smartModes': 'Hızlı modlar',
@@ -489,7 +511,8 @@ class Strings {
       'endSession': 'Oturumu bitir',
       'timeLeft': '{time} kaldı',
       'examTitle': 'Deneme sınavı',
-      'examSubtitle': 'Süreli, sonuna kadar geri bildirim yok. Hedef puan: %{pct}',
+      'examSubtitle':
+          'Süreli, sonuna kadar geri bildirim yok. Hedef puan: %{pct}',
       'examQuestions': '{n} soru',
       'examMinutes': '~{n} dk',
       'examStart': 'Sınavı başlat',
@@ -581,7 +604,8 @@ class Strings {
       'pwRowAds': 'Reklamlar',
       'pwAFree': 'Gösterilir',
       'pwAPro': 'Tamamen kaldırılır',
-      'paywallPracticeLimitTitle': 'Bugünkü ücretsiz çalışma sorularını kullandın',
+      'paywallPracticeLimitTitle':
+          'Bugünkü ücretsiz çalışma sorularını kullandın',
       'paywallB2': 'Yanlışlarından üretilen zayıf nokta antrenmanı',
       'paywallB3': 'Tüm reklamları kaldır',
       'paywallB4': 'Her şey çevrimdışı çalışır',
@@ -722,7 +746,8 @@ class Strings {
       'examMinutes': '~{n} د',
       'examQuestions': '{n}',
       'examStart': 'ابدأ الاختبار',
-      'examSubtitle': 'موقوت ودون تغذية راجعة حتى النهاية. الدرجة المستهدفة: {pct}%',
+      'examSubtitle':
+          'موقوت ودون تغذية راجعة حتى النهاية. الدرجة المستهدفة: {pct}%',
       'examSuffix': 'اختبار',
       'examTitle': 'محاكي الاختبار',
       'explanation': 'الشرح',
@@ -800,14 +825,16 @@ class Strings {
       'bankFreePart': 'أول {n} مجانًا',
       'bankPaidPart': '{n} مع Pro',
       'practiceFreeLine': 'مجاني {free} سؤالًا · مع Pro {paid} سؤالًا',
-      'dailyLeftLine': 'اليوم: تبقّى {n} إجابة مجانية · و{m} امتحان تجريبي مجاني',
+      'dailyLeftLine':
+          'اليوم: تبقّى {n} إجابة مجانية · و{m} امتحان تجريبي مجاني',
       'bankUnlockAd': 'شاهد إعلانًا · افتح ١٠ أسئلة',
       'bankUnlockDone': 'تم فتح {n} أسئلة إضافية',
       'practiceUnseen': 'غير المشاهدة فقط',
       'pressBackAgain': 'اضغط رجوع مرة أخرى للخروج',
       'proActive': '\u2066Pro\u2069 مفعّل',
       'proUpgrade': 'الترقية إلى \u2066Pro\u2069',
-      'purchaseFailed': 'لم تتم عملية الشراء. أي حجز مؤقت يُحرّر تلقائياً من المتجر.',
+      'purchaseFailed':
+          'لم تتم عملية الشراء. أي حجز مؤقت يُحرّر تلقائياً من المتجر.',
       'questionOf': 'السؤال {current} من {total}',
       'questionsCount': '{n}',
       'questionsEnglishNote': 'الأسئلة بالإنجليزية كما في الاختبار الحقيقي.',

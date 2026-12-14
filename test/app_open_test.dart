@@ -13,7 +13,9 @@ void main() {
   test('a quick switch does not earn an app-open ad', () {
     expect(
       FullScreenAds.appOpenAllowed(
-          now: now, pausedAt: now.subtract(const Duration(seconds: 10))),
+        now: now,
+        pausedAt: now.subtract(const Duration(seconds: 10)),
+      ),
       isFalse,
     );
   });
@@ -21,7 +23,9 @@ void main() {
   test('30 seconds in the background does', () {
     expect(
       FullScreenAds.appOpenAllowed(
-          now: now, pausedAt: now.subtract(const Duration(seconds: 30))),
+        now: now,
+        pausedAt: now.subtract(const Duration(seconds: 30)),
+      ),
       isTrue,
     );
   });
