@@ -18,3 +18,6 @@ YDS, YÖKDİL ve YDT'ye kelime ve gramerle hazırlan. 560 özgün soru: 13 kelim
 Uygulama reklam içerir (Google AdMob); reklamlar cihazınızın reklam kimliğini kullanabilir. Herhangi bir satın alma tüm reklamları kaldırır.
 
 Not: İçerik özgündür, çıkmış sınav sorusu değildir. Bu uygulama ÖSYM veya YÖK'ün resmi uygulaması değildir ve onlarla bağlantılı değildir. Sınav formatı değişebilir; güncel bilgiyi osym.gov.tr adresinden doğrulayın.
+
+Kullanım Şartları (EULA): https://roidnet.com/links/app-terms.html
+Gizlilik Politikası: https://roidnet.com/links/app-privacy.html
