@@ -1,0 +1,36 @@
+name: ASC availability (inspect / apply)
+
+# 'Removed from App Store' despite READY_FOR_SALE usually means
+# appAvailability has no available territories. inspect is read-only;
+# apply restores all territories available.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect = read-only; apply = restore all territories'
+        type: choice
+        options: [inspect, apply]
+        default: inspect
+      version:
+        description: 'App Store version string'
+        default: '1.0.5'
+
+permissions:
+  contents: read
+
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUNDLE_ID: com.roidnet.yds
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: App Store availability (${{ inputs.mode }})
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_availability.py "${{ inputs.mode }}" "${{ inputs.version }}"
