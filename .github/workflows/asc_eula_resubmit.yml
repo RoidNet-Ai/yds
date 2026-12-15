@@ -1,0 +1,38 @@
+name: ASC EULA fix + resubmit (inspect / apply)
+
+# Apple rejected 1.0.5: subscriptions offered but no Terms of Use (EULA)
+# link in the App Store description. inspect is read-only; apply syncs the
+# three descriptions (terms+privacy links) from the repo, ensures review
+# notes + MANUAL release, cancels the unresolved submission and resubmits
+# version + group + products in one review submission (same build).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect = read-only; apply = fix descriptions and resubmit'
+        type: choice
+        options: [inspect, apply]
+        default: inspect
+      version:
+        description: 'App Store version string'
+        default: '1.0.5'
+
+permissions:
+  contents: read
+
+jobs:
+  eula-resubmit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUNDLE_ID: com.roidnet.yds
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: EULA fix + resubmit (${{ inputs.mode }})
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_eula_resubmit.py "${{ inputs.mode }}" "${{ inputs.version }}"
