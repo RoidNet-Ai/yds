@@ -249,6 +249,16 @@ def main():
                   (data.get('data') or {}).get('attributes'))
             if st >= 300:
                 return 1
+            # Cancellation is asynchronous (CANCELING -> COMPLETE); items
+            # stay locked in the old submission until it completes.
+            for _ in range(36):
+                _, chk = call('GET', '/v1/reviewSubmissions/%s' % rs['id'])
+                cstate = (chk.get('data') or {}).get(
+                    'attributes', {}).get('state')
+                print('CANCEL WAIT', rs['id'], cstate)
+                if cstate == 'COMPLETE':
+                    break
+                time.sleep(5)
     rs_id = None
     for rs in subs:
         if rs['attributes'].get('state') == 'READY_FOR_REVIEW':
@@ -279,7 +289,7 @@ def main():
         if rid in existing:
             print('ADD ITEM (already)', rel, label)
             continue
-        st, _ = call('POST', '/v1/reviewSubmissionItems',
+        st, add_data = call('POST', '/v1/reviewSubmissionItems',
                      {'data': {'type': 'reviewSubmissionItems',
                                'relationships': {
                                    'reviewSubmission': {'data': {
@@ -287,6 +297,9 @@ def main():
                                        'id': rs_id}},
                                    rel: {'data': {'type': typ, 'id': rid}}}}})
         print('ADD ITEM', rel, label, st)
+        if st >= 300 and 'already added to this reviewSubmission' in json.dumps(add_data):
+            print('ADD ITEM (already present)', rel, label)
+            st = 201
         failed += 1 if st >= 300 else 0
     if failed:
         print('BLOCKER %d item(s) could not be added; not submitting'
