@@ -55,3 +55,5 @@ jobs:
         run: flutter analyze
       - name: The gate files are the pinned canonical bytes
         run: python3 .exam-gates/tools/sync_gates.py check --repo . --require-pin
+      - name: Store listing guard (no template copy, Android and iOS agree)
+        run: python3 tools/listing_guard.py
