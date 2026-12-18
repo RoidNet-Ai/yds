@@ -111,6 +111,35 @@ jobs:
             adb shell screencap -p /sdcard/paywall.png
             adb pull /sdcard/paywall.png probe/paywall.png
             python3 .github/scripts/probe_tap.py show paywall
+            echo "=== RATE BUTTON TWO PRESSES ==="
+            adb shell input keyevent BACK
+            sleep 3
+            python3 .github/scripts/probe_tap.py show settings_rate
+            python3 .github/scripts/probe_tap.py tap "Rate the app"
+            sleep 6
+            adb shell screencap -p /sdcard/rate1.png
+            adb pull /sdcard/rate1.png probe/rate1.png
+            python3 .github/scripts/probe_tap.py show rate_press1
+            adb shell input keyevent BACK
+            sleep 2
+            adb shell am start -n com.roidnet.yds/.MainActivity
+            sleep 8
+            python3 .github/scripts/probe_tap.py show after_rate1
+            python3 .github/scripts/probe_tap.py tap "Settings"
+            sleep 3
+            adb shell input swipe 540 1800 540 700 400
+            sleep 2
+            python3 .github/scripts/probe_tap.py show settings_rate2
+            python3 .github/scripts/probe_tap.py tap "Rate the app"
+            sleep 6
+            adb shell screencap -p /sdcard/rate2.png
+            adb pull /sdcard/rate2.png probe/rate2.png
+            python3 .github/scripts/probe_tap.py show rate_press2
+            adb shell input keyevent BACK
+            sleep 2
+            adb shell am start -n com.roidnet.yds/.MainActivity
+            sleep 8
+            adb shell pidof com.roidnet.yds && echo "RUNNING after rate presses" || echo "NOT RUNNING after rate presses"
             adb shell pidof com.roidnet.yds && echo "RUNNING final" || echo "NOT RUNNING final"
             adb shell logcat -d > probe/logcat.txt
             echo "=== FATAL CHECK ==="
