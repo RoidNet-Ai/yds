@@ -27,7 +27,7 @@ void main() {
     await t.pumpWidget(
       ProviderScope(
         overrides: [prefsProvider.overrideWithValue(prefs)],
-        child: const CdlPrepApp(),
+        child: const YdsApp(),
       ),
     );
     await t.pumpAndSettle();
