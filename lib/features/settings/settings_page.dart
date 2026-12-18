@@ -28,7 +28,6 @@ class SettingsPage extends ConsumerWidget {
     }
   }
 
-
   // Rate button state for this session. Google's in-app review sheet
   // only responds once; a second press used to do nothing at all
   // (Muhammad, 2026-12-18). Every press must respond: first press tries
@@ -280,10 +279,10 @@ class SettingsPage extends ConsumerWidget {
                       icon: const Icon(Icons.chat),
                       label: Text(context.tr('contactWhatsapp')),
                       onPressed: () => _openUrl(
-                          AppConfig.getWhatsappUrl(
-                            Localizations.localeOf(context).languageCode,
-                          ),
+                        AppConfig.getWhatsappUrl(
+                          Localizations.localeOf(context).languageCode,
                         ),
+                      ),
                     ),
                     TextButton.icon(
                       icon: const Icon(Icons.language),

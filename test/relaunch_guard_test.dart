@@ -43,9 +43,8 @@ void main() {
   });
 
   test('rate button falls back to the store page, every press responds', () {
-    final settings = File(
-      'lib/features/settings/settings_page.dart',
-    ).readAsStringSync();
+    final settings = File('lib/features/settings/settings_page.dart')
+        .readAsStringSync();
     expect(settings, contains('_reviewSheetTried'));
     expect(settings, contains('openStoreListing'));
     expect(settings, contains('AppConfig.playStoreUrl'));

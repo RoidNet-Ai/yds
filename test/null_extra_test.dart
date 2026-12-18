@@ -45,10 +45,7 @@ void main() {
     final container = await boot();
     addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const YdsApp(),
-      ),
+      UncontrolledProviderScope(container: container, child: const YdsApp()),
     );
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -66,10 +63,7 @@ void main() {
     final container = await boot();
     addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const YdsApp(),
-      ),
+      UncontrolledProviderScope(container: container, child: const YdsApp()),
     );
     await tester.pump(const Duration(milliseconds: 300));
 

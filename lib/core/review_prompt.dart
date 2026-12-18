@@ -48,13 +48,15 @@ Future<void> maybeAskReviewAfterValue(
     );
     await prefs.setInt('review_prompt_last_ms', nowMs);
     final r = InAppReview.instance;
-    final available = await r
-        .isAvailable()
-        .timeout(const Duration(seconds: 3), onTimeout: () => false);
+    final available = await r.isAvailable().timeout(
+      const Duration(seconds: 3),
+      onTimeout: () => false,
+    );
     if (!available) return;
-    await r
-        .requestReview()
-        .timeout(const Duration(seconds: 3), onTimeout: () {});
+    await r.requestReview().timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {},
+    );
   } catch (_) {
     // Rating request is best-effort only; never block the app.
   }
