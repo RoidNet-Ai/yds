@@ -47,5 +47,6 @@ void main() {
     expect(main, contains('opens >= 5'));
     expect(main, contains('review_prompt_shown'));
     expect(main, contains('Duration(seconds: 30)'));
+    expect(main, contains('.timeout(const Duration(seconds: 5)'));
   });
 }
