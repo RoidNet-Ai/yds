@@ -1,5 +1,8 @@
 name: Format fix (temporary)
-on: workflow_dispatch
+on:
+  push:
+    branches: [fix/review-prompt-upload]
+    paths: [.github/workflows/format_fix.yml]
 permissions:
   contents: write
 jobs:
