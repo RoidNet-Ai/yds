@@ -51,10 +51,17 @@ jobs:
             adb shell screencap -p /sdcard/launch1.png
             adb pull /sdcard/launch1.png probe/launch1.png
             python3 .github/scripts/probe_tap.py show launch1
+            python3 .github/scripts/probe_tap.py tap "Continue"
+            python3 .github/scripts/probe_tap.py tap "Continue"
+            python3 .github/scripts/probe_tap.py tap "Continue"
+            python3 .github/scripts/probe_tap.py show onboarding_last
             python3 .github/scripts/probe_tap.py tap "Build my plan"
             sleep 4
             python3 .github/scripts/probe_tap.py show after_onboarding
             python3 .github/scripts/probe_tap.py tap "I understand"
+            sleep 4
+            python3 .github/scripts/probe_tap.py show after_disclaimer
+            python3 .github/scripts/probe_tap.py tap "Close"
             sleep 4
             adb shell screencap -p /sdcard/home1.png
             adb pull /sdcard/home1.png probe/home1.png
