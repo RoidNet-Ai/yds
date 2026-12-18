@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,5 +39,13 @@ void main() {
 
   test('billing keys are built in so prices can load', () {
     expect(AppConfig.packageName, 'com.roidnet.yds');
+  });
+
+  test('store rating is never requested on the second launch', () {
+    final main = File('lib/main.dart').readAsStringSync();
+    expect(main, isNot(contains('opens == 2')));
+    expect(main, contains('opens >= 5'));
+    expect(main, contains('review_prompt_shown'));
+    expect(main, contains('Duration(seconds: 30)'));
   });
 }
