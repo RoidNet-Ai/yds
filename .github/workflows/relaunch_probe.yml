@@ -1,0 +1,125 @@
+name: Relaunch probe (release emulator)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/relaunch-prices-probe']
+    paths: ['.github/workflows/relaunch_probe.yml','lib/**','pubspec.yaml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build release APK (x86_64, built-in RC key, test ads)
+        env:
+          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64 --dart-define-from-file=revenuecat.dart_defines.json --dart-define=ADMOB_BANNER_ANDROID=${{ secrets.ADMOB_BANNER_ANDROID }} --dart-define=ADMOB_INTERSTITIAL_ANDROID=${{ secrets.ADMOB_INTERSTITIAL_ANDROID }} --dart-define=ADMOB_APPOPEN_ANDROID=${{ secrets.ADMOB_APPOPEN_ANDROID }} --dart-define=ADMOB_REWARDED_ANDROID=${{ secrets.ADMOB_REWARDED_ANDROID }} --dart-define=ADMOB_NATIVE_ANDROID=${{ secrets.ADMOB_NATIVE_ANDROID }}
+          ls -la build/app/outputs/flutter-apk/
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, launch x3, onboarding, paywall, background/resume
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            mkdir -p probe
+            adb install -r build/app/outputs/flutter-apk/app-release.apk
+            adb shell pm clear com.roidnet.yds
+            adb logcat -c
+            echo "=== LAUNCH1 ==="
+            adb shell am start -n com.roidnet.yds/.MainActivity
+            sleep 18
+            adb shell pidof com.roidnet.yds && echo "RUNNING launch1" || echo "NOT RUNNING launch1"
+            adb shell screencap -p /sdcard/launch1.png
+            adb pull /sdcard/launch1.png probe/launch1.png
+            python3 .github/scripts/probe_tap.py show launch1
+            python3 .github/scripts/probe_tap.py tap "Continue"
+            python3 .github/scripts/probe_tap.py tap "Continue"
+            python3 .github/scripts/probe_tap.py tap "Continue"
+            python3 .github/scripts/probe_tap.py show onboarding_last
+            python3 .github/scripts/probe_tap.py tap "Build my plan"
+            sleep 4
+            python3 .github/scripts/probe_tap.py show after_onboarding
+            python3 .github/scripts/probe_tap.py tap "I understand"
+            sleep 4
+            python3 .github/scripts/probe_tap.py show after_disclaimer
+            python3 .github/scripts/probe_tap.py tap "Close"
+            sleep 4
+            adb shell screencap -p /sdcard/home1.png
+            adb pull /sdcard/home1.png probe/home1.png
+            python3 .github/scripts/probe_tap.py show home1
+            adb shell am force-stop com.roidnet.yds
+            sleep 2
+            echo "=== LAUNCH2 ==="
+            adb shell am start -n com.roidnet.yds/.MainActivity
+            sleep 18
+            adb shell pidof com.roidnet.yds && echo "RUNNING launch2" || echo "NOT RUNNING launch2"
+            sleep 6
+            adb shell pidof com.roidnet.yds && echo "STILL RUNNING launch2" || echo "DIED launch2"
+            adb shell screencap -p /sdcard/launch2.png
+            adb pull /sdcard/launch2.png probe/launch2.png
+            python3 .github/scripts/probe_tap.py show launch2
+            adb shell am force-stop com.roidnet.yds
+            sleep 2
+            echo "=== LAUNCH3 ==="
+            adb shell am start -n com.roidnet.yds/.MainActivity
+            sleep 18
+            adb shell pidof com.roidnet.yds && echo "RUNNING launch3" || echo "NOT RUNNING launch3"
+            adb shell screencap -p /sdcard/launch3.png
+            adb pull /sdcard/launch3.png probe/launch3.png
+            python3 .github/scripts/probe_tap.py show launch3
+            echo "=== BACKGROUND RESUME ==="
+            adb shell input keyevent HOME
+            sleep 35
+            adb shell am start -n com.roidnet.yds/.MainActivity
+            sleep 12
+            adb shell pidof com.roidnet.yds && echo "RUNNING resume" || echo "NOT RUNNING resume"
+            adb shell screencap -p /sdcard/resume.png
+            adb pull /sdcard/resume.png probe/resume.png
+            python3 .github/scripts/probe_tap.py show resume
+            python3 .github/scripts/probe_tap.py tap "Continue to app"
+            sleep 3
+            python3 .github/scripts/probe_tap.py show after_ad
+            adb shell input keyevent BACK
+            sleep 2
+            echo "=== PAYWALL ==="
+            python3 .github/scripts/probe_tap.py tap "Settings"
+            sleep 3
+            adb shell input swipe 540 1800 540 700 400
+            sleep 2
+            python3 .github/scripts/probe_tap.py show settings
+            python3 .github/scripts/probe_tap.py tap "Upgrade to Pro"
+            sleep 15
+            adb shell screencap -p /sdcard/paywall.png
+            adb pull /sdcard/paywall.png probe/paywall.png
+            python3 .github/scripts/probe_tap.py show paywall
+            adb shell pidof com.roidnet.yds && echo "RUNNING final" || echo "NOT RUNNING final"
+            adb shell logcat -d > probe/logcat.txt
+            echo "=== FATAL CHECK ==="
+            grep -c "FATAL EXCEPTION" probe/logcat.txt || true
+            grep -A20 "FATAL EXCEPTION" probe/logcat.txt | head -60 || true
+            ls -la probe/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relaunch-probe
+          path: probe/
+          if-no-files-found: warn

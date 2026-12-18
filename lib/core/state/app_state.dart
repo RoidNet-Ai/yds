@@ -277,7 +277,10 @@ class ProgressNotifier extends Notifier<ProgressData> {
         Future.microtask(_save);
       }
       return clean;
-    } on Exception {
+    } catch (_) {
+      // Exception AND TypeError: a stored value of the wrong type (older
+      // build, restored backup) throws a cast TypeError, which is an Error,
+      // not an Exception. Corrupt progress must reset, never crash launch.
       return const ProgressData();
     }
   }
