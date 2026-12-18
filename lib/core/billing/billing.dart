@@ -28,8 +28,9 @@ class BillingConfig {
   static const String _iosDefine = String.fromEnvironment('RC_IOS_KEY');
   static const String _androidBuiltIn = 'goog_vXDErDVwQnQBfGvEQawIeqcKsBB';
   static const String _iosBuiltIn = 'appl_RFHzdZJUXxLvcKjFGOOuyJMYAwz';
-  static const String androidKey =
-      _androidDefine == '' ? _androidBuiltIn : _androidDefine;
+  static const String androidKey = _androidDefine == ''
+      ? _androidBuiltIn
+      : _androidDefine;
   static const String iosKey = _iosDefine == '' ? _iosBuiltIn : _iosDefine;
 
   /// Entitlement identifier configured in RevenueCat.
@@ -122,8 +123,9 @@ class BillingNotifier extends Notifier<BillingState> {
           .timeout(const Duration(seconds: 20));
       state = state.copyWith(configured: true, clearError: true);
       Purchases.addCustomerInfoUpdateListener(_apply);
-      _apply(await Purchases.getCustomerInfo()
-          .timeout(const Duration(seconds: 20)));
+      _apply(
+        await Purchases.getCustomerInfo().timeout(const Duration(seconds: 20)),
+      );
       await refreshOfferings();
     } catch (_) {
       state = state.copyWith(error: 'init');
@@ -154,8 +156,9 @@ class BillingNotifier extends Notifier<BillingState> {
     }
     state = state.copyWith(loading: true, clearError: true);
     try {
-      final offerings = await Purchases.getOfferings()
-          .timeout(const Duration(seconds: 20));
+      final offerings = await Purchases.getOfferings().timeout(
+        const Duration(seconds: 20),
+      );
       state = state.copyWith(
         current: offerings.current,
         welcome: offerings.all[BillingConfig.welcomeOffering],

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,6 +25,58 @@ class SettingsPage extends ConsumerWidget {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {
       // No handler available; ignore.
+    }
+  }
+
+  // Rate button state for this session. Google's in-app review sheet
+  // only responds once; a second press used to do nothing at all
+  // (Muhammad, 2026-12-18). Every press must respond: first press tries
+  // the official sheet with a short timeout, and if it does not open,
+  // hangs, fails, or was already tried, open this app's store page.
+  static bool _reviewSheetTried = false;
+  static bool _rateBusy = false;
+
+  Future<void> _rateApp() async {
+    if (_rateBusy) return;
+    _rateBusy = true;
+    try {
+      final r = InAppReview.instance;
+      if (!_reviewSheetTried) {
+        _reviewSheetTried = true;
+        var opened = false;
+        try {
+          final available = await r.isAvailable().timeout(
+            const Duration(seconds: 3),
+            onTimeout: () => false,
+          );
+          if (available) {
+            await r.requestReview().timeout(
+              const Duration(seconds: 3),
+              onTimeout: () {},
+            );
+            opened = true;
+          }
+        } catch (_) {
+          opened = false;
+        }
+        if (opened) return;
+      }
+      // Fallback: this app's own store page, always reachable.
+      try {
+        await r
+            .openStoreListing(
+              appStoreId: AppConfig.appStoreId,
+              microsoftStoreId: '',
+            )
+            .timeout(const Duration(seconds: 3), onTimeout: () {});
+        return;
+      } catch (_) {}
+      final url = defaultTargetPlatform == TargetPlatform.iOS
+          ? AppConfig.appStoreUrl
+          : AppConfig.playStoreUrl;
+      await _openUrl(url);
+    } finally {
+      _rateBusy = false;
     }
   }
 
@@ -151,21 +204,7 @@ class SettingsPage extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.star_outline),
                   title: Text(context.tr('settingsRate')),
-                  onTap: () async {
-                    try {
-                      final r = InAppReview.instance;
-                      if (await r.isAvailable()) {
-                        await r.requestReview();
-                      } else {
-                        await r.openStoreListing(
-                          appStoreId: AppConfig.appStoreId,
-                          microsoftStoreId: '',
-                        );
-                      }
-                    } catch (_) {
-                      // Store not available yet.
-                    }
-                  },
+                  onTap: _rateApp,
                 ),
                 if (ref.watch(billingProvider).configured) ...[
                   ListTile(
@@ -240,10 +279,10 @@ class SettingsPage extends ConsumerWidget {
                       icon: const Icon(Icons.chat),
                       label: Text(context.tr('contactWhatsapp')),
                       onPressed: () => _openUrl(
-                          AppConfig.getWhatsappUrl(
-                            Localizations.localeOf(context).languageCode,
-                          ),
+                        AppConfig.getWhatsappUrl(
+                          Localizations.localeOf(context).languageCode,
                         ),
+                      ),
                     ),
                     TextButton.icon(
                       icon: const Icon(Icons.language),
