@@ -47,7 +47,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const CdlPrepApp(),
+        child: const YdsApp(),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
@@ -68,7 +68,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const CdlPrepApp(),
+        child: const YdsApp(),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
