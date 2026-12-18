@@ -6,11 +6,11 @@ def dump():
     except Exception:
         return ''
 def texts(x):
-    return [t for t in re.findall(r'text="([^"]+)"', x) if t.strip()]
+    return [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', x) if t.strip()]
 def tap_text(*names):
     x = dump()
     for n in names:
-        m = re.search(r'text="[^"]*' + re.escape(n) + r'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        m = re.search(r'(?:text|content-desc)="[^"]*' + re.escape(n) + r'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
         if m:
             cx = (int(m.group(1)) + int(m.group(3))) // 2
             cy = (int(m.group(2)) + int(m.group(4))) // 2
