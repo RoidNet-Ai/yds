@@ -27,17 +27,24 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
-  // Smart review prompt: on the 2nd open, 3 seconds after launch.
+  // Store review prompt: never on the 2nd open and never at launch.
+  // Muhammad's 2026-12-18 report: the prompt 3 seconds into the second
+  // launch looked like the app would not open. Ask only once, from the
+  // 5th open on, after 30 seconds of real use in that session, and
+  // fail silently. The settings rate button stays available any time.
   // Fail-open: a wrong-typed stored value throws on getInt; that must
   // never stop the app from opening.
   var opens = 0;
+  var reviewAsked = true;
   try {
     opens = (prefs.getInt('open_count') ?? 0) + 1;
     await prefs.setInt('open_count', opens);
+    reviewAsked = prefs.getBool('review_prompt_shown') ?? false;
   } catch (_) {}
-  if (opens == 2) {
-    Future.delayed(const Duration(seconds: 3), () async {
+  if (opens >= 5 && !reviewAsked) {
+    Future.delayed(const Duration(seconds: 30), () async {
       try {
+        await prefs.setBool('review_prompt_shown', true);
         final r = InAppReview.instance;
         if (await r.isAvailable()) await r.requestReview();
       } catch (_) {
