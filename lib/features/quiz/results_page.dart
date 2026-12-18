@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/review_prompt.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/l10n/explanation_text.dart';
 import '../../core/theme/app_theme.dart';
@@ -33,6 +34,7 @@ class ResultsPage extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           const FirstResultPaywallTrigger(),
+          ValueMomentReviewTrigger(passed: passed, pct: pct),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
