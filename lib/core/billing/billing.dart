@@ -99,17 +99,31 @@ class BillingNotifier extends Notifier<BillingState> {
     return BillingState(pro: prefs.getBool(_proKey) ?? false);
   }
 
+  bool _initializing = false;
+
   Future<void> _init() async {
+    if (_initializing) return;
     final key = BillingConfig.apiKey;
-    if (key.isEmpty) return;
+    if (key.isEmpty) {
+      state = state.copyWith(error: 'init');
+      return;
+    }
+    _initializing = true;
     try {
-      await Purchases.configure(PurchasesConfiguration(key));
-      state = state.copyWith(configured: true);
+      // Timeouts: a hung store/RevenueCat call must never leave the paywall
+      // spinning forever or block anything else. Failure keeps the free
+      // tier open and paid content locked (gating is on by default).
+      await Purchases.configure(PurchasesConfiguration(key))
+          .timeout(const Duration(seconds: 20));
+      state = state.copyWith(configured: true, clearError: true);
       Purchases.addCustomerInfoUpdateListener(_apply);
-      _apply(await Purchases.getCustomerInfo());
+      _apply(await Purchases.getCustomerInfo()
+          .timeout(const Duration(seconds: 20)));
       await refreshOfferings();
     } catch (_) {
       state = state.copyWith(error: 'init');
+    } finally {
+      _initializing = false;
     }
   }
 
@@ -122,10 +136,21 @@ class BillingNotifier extends Notifier<BillingState> {
   }
 
   Future<void> refreshOfferings() async {
-    if (!state.configured) return;
+    // The paywall Retry button lands here. If init never succeeded (empty
+    // key in an old build, store timeout), retrying must re-run init, not
+    // return silently and leave "plans unavailable" forever.
+    if (!state.configured) {
+      state = state.copyWith(loading: true, clearError: true);
+      await _init();
+      if (!state.configured) {
+        state = state.copyWith(loading: false, error: 'offerings');
+      }
+      return;
+    }
     state = state.copyWith(loading: true, clearError: true);
     try {
-      final offerings = await Purchases.getOfferings();
+      final offerings = await Purchases.getOfferings()
+          .timeout(const Duration(seconds: 20));
       state = state.copyWith(
         current: offerings.current,
         welcome: offerings.all[BillingConfig.welcomeOffering],
