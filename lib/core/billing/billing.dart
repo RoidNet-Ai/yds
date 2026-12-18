@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,6 +105,9 @@ class BillingNotifier extends Notifier<BillingState> {
 
   Future<void> _init() async {
     if (_initializing) return;
+    // No store in widget tests: configuring there only leaves pending
+    // timeout timers behind. Gating stays on by default.
+    if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) return;
     final key = BillingConfig.apiKey;
     if (key.isEmpty) {
       state = state.copyWith(error: 'init');
