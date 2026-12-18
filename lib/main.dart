@@ -28,8 +28,13 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
 
   // Smart review prompt: on the 2nd open, 3 seconds after launch.
-  final opens = (prefs.getInt('open_count') ?? 0) + 1;
-  await prefs.setInt('open_count', opens);
+  // Fail-open: a wrong-typed stored value throws on getInt; that must
+  // never stop the app from opening.
+  var opens = 0;
+  try {
+    opens = (prefs.getInt('open_count') ?? 0) + 1;
+    await prefs.setInt('open_count', opens);
+  } catch (_) {}
   if (opens == 2) {
     Future.delayed(const Duration(seconds: 3), () async {
       try {
@@ -120,7 +125,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [prefsProvider.overrideWithValue(prefs)],
-      child: const CdlPrepApp(),
+      child: const YdsApp(),
     ),
   );
 }
