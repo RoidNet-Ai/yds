@@ -1,6 +1,9 @@
 name: Relaunch probe (release emulator)
 on:
   workflow_dispatch:
+  push:
+    branches: ['fix/relaunch-prices-probe']
+    paths: ['.github/workflows/relaunch_probe.yml','lib/**','pubspec.yaml']
 permissions:
   contents: read
 jobs:
