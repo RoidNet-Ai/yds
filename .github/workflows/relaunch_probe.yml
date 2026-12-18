@@ -88,6 +88,9 @@ jobs:
             adb shell screencap -p /sdcard/resume.png
             adb pull /sdcard/resume.png probe/resume.png
             python3 .github/scripts/probe_tap.py show resume
+            python3 .github/scripts/probe_tap.py tap "Continue to app"
+            sleep 3
+            python3 .github/scripts/probe_tap.py show after_ad
             adb shell input keyevent BACK
             sleep 2
             echo "=== PAYWALL ==="
