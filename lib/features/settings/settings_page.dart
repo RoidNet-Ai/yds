@@ -154,8 +154,15 @@ class SettingsPage extends ConsumerWidget {
                   onTap: () async {
                     try {
                       final r = InAppReview.instance;
-                      if (await r.isAvailable()) {
-                        await r.requestReview();
+                      final available = await r.isAvailable().timeout(
+                        const Duration(seconds: 5),
+                        onTimeout: () => false,
+                      );
+                      if (available) {
+                        await r.requestReview().timeout(
+                          const Duration(seconds: 5),
+                          onTimeout: () {},
+                        );
                       } else {
                         await r.openStoreListing(
                           appStoreId: AppConfig.appStoreId,
