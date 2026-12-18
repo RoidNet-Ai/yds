@@ -19,8 +19,16 @@ const bool captureUnlocked = bool.fromEnvironment('SHOTS_UNLOCKED');
 class BillingConfig {
   BillingConfig._();
 
-  static const String androidKey = String.fromEnvironment('RC_ANDROID_KEY');
-  static const String iosKey = String.fromEnvironment('RC_IOS_KEY');
+  // This app's own RevenueCat public keys are built in (project
+  // projcc0dfba4, read 2026-12-18): a public key is meant to ship inside the
+  // app, and an empty --dart-define falls back here instead of blanking it.
+  static const String _androidDefine = String.fromEnvironment('RC_ANDROID_KEY');
+  static const String _iosDefine = String.fromEnvironment('RC_IOS_KEY');
+  static const String _androidBuiltIn = 'goog_vXDErDVwQnQBfGvEQawIeqcKsBB';
+  static const String _iosBuiltIn = 'appl_RFHzdZJUXxLvcKjFGOOuyJMYAwz';
+  static const String androidKey =
+      _androidDefine == '' ? _androidBuiltIn : _androidDefine;
+  static const String iosKey = _iosDefine == '' ? _iosBuiltIn : _iosDefine;
 
   /// Entitlement identifier configured in RevenueCat.
   static const String entitlement = 'pro';
