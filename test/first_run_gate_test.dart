@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [prefsProvider.overrideWithValue(prefs)],
-        child: const CdlPrepApp(),
+        child: const YdsApp(),
       ),
     );
     await tester.pumpAndSettle();
