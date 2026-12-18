@@ -237,15 +237,18 @@ def main():
     else:
         print('RELEASE_TYPE already MANUAL')
 
-    # 4) Cancel the unresolved (rejected) submission to free its items,
-    #    then submit version + group + products in ONE new submission.
+    # 4) Cancel the unresolved (rejected) or still-waiting submission of
+    #    the superseded version to free its items (the target version
+    #    itself already returned above if it is waiting), then submit
+    #    version + group + products in ONE new submission.
     for rs in subs:
-        if rs['attributes'].get('state') == 'UNRESOLVED_ISSUES':
+        if rs['attributes'].get('state') in ('UNRESOLVED_ISSUES',
+                                             'WAITING_FOR_REVIEW'):
             st, data = call('PATCH', '/v1/reviewSubmissions/%s' % rs['id'],
                             {'data': {'type': 'reviewSubmissions',
                                       'id': rs['id'],
                                       'attributes': {'canceled': True}}})
-            print('CANCEL UNRESOLVED', rs['id'], st,
+            print('CANCEL SUPERSEDED', rs['id'], st,
                   (data.get('data') or {}).get('attributes'))
             if st >= 300:
                 return 1
