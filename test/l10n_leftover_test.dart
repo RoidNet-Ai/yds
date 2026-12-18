@@ -20,6 +20,10 @@ void main() {
     'RTO Exam',
     'CDL',
     'FMCSA',
+    'cleaning rotation',
+    'home cleaning',
+    'تنظيف البيت',
+    'house cleaning',
   ].where((n) => !appName.contains(n) && !n.contains(appName)).toList();
   final ids =
       ((jsonDecode(File('assets/questions/manifest.json').readAsStringSync())
