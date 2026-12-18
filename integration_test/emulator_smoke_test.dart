@@ -89,7 +89,7 @@ void main() {
                 _FakeBilling(BillingState(configured: true, current: offering)),
           ),
         ],
-        child: const CdlPrepApp(),
+        child: const YdsApp(),
       ),
     );
 
