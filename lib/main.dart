@@ -46,7 +46,18 @@ Future<void> main() async {
       try {
         await prefs.setBool('review_prompt_shown', true);
         final r = InAppReview.instance;
-        if (await r.isAvailable()) await r.requestReview();
+        // Fallback rule: if Google's official review UI does not open,
+        // times out, or fails, skip silently and the app carries on.
+        // It must never block launch. The manual rate button in
+        // settings (opens the store page) is the safe fallback.
+        final available = await r
+            .isAvailable()
+            .timeout(const Duration(seconds: 5), onTimeout: () => false);
+        if (available) {
+          await r
+              .requestReview()
+              .timeout(const Duration(seconds: 5), onTimeout: () {});
+        }
       } catch (_) {
         // Review prompt is best-effort only.
       }
