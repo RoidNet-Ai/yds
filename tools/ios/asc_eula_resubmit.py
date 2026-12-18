@@ -164,6 +164,33 @@ def main():
     for rs in subs:
         print('REVIEW_SUBMISSION', rs['id'], rs['attributes'])
 
+    if MODE == 'cancel':
+        # Cancel superseded waiting/unresolved submissions and wait for
+        # completion so the version becomes editable again.
+        for rs in subs:
+            if rs['attributes'].get('state') in ('UNRESOLVED_ISSUES',
+                                                 'WAITING_FOR_REVIEW'):
+                st, data = call('PATCH', '/v1/reviewSubmissions/%s' % rs['id'],
+                                {'data': {'type': 'reviewSubmissions',
+                                          'id': rs['id'],
+                                          'attributes': {'canceled': True}}})
+                print('CANCEL', rs['id'], st,
+                      (data.get('data') or {}).get('attributes'))
+                if st >= 300:
+                    return 1
+                for _ in range(60):
+                    _, chk = call('GET', '/v1/reviewSubmissions/%s' % rs['id'])
+                    cstate = (chk.get('data') or {}).get(
+                        'attributes', {}).get('state')
+                    print('CANCEL WAIT', rs['id'], cstate)
+                    if cstate == 'COMPLETE':
+                        break
+                    time.sleep(5)
+        for v in getall('/v1/apps/%s/appStoreVersions' % app,
+                        **{'filter[platform]': 'IOS', 'limit': 20}):
+            print('VERSION AFTER CANCEL', v['attributes'].get('versionString'),
+                  v['attributes'].get('appStoreState'))
+        return 0
     if MODE != 'apply':
         return 0
 
