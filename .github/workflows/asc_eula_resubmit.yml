@@ -12,7 +12,7 @@ on:
       mode:
         description: 'inspect = read-only; apply = fix descriptions and resubmit'
         type: choice
-        options: [inspect, apply]
+        options: [inspect, apply, cancel]
         default: inspect
       version:
         description: 'App Store version string'
