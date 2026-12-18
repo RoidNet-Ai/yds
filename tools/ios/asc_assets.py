@@ -352,6 +352,42 @@ def header_mode(client):
     return 0
 
 
+def search_mode(client):
+    """Upload prepared search-result assets and place them per locale."""
+    app = inspect_app(client, BUNDLE)
+    if not app:
+        return 1
+    status, lib = client.call("GET", f"/v1/apps/{app['id']}/assetLibrary")
+    lib_id = lib["data"]["id"]
+    vers = versions(client, app["id"])
+    ver = vers[0]
+    print(f"SEARCH target version {ver['attributes'].get('versionString')}"
+          f" {ver['attributes'].get('appStoreState')}")
+    locs = {loc["attributes"].get("locale"): loc for loc in client.all(
+        f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations",
+        params={"limit": 50})}
+    for locale in LOCALES:
+        path = f"store/ios/search/{locale}.png"
+        image_id = upload_image(client, lib_id, path, f"yds search {locale}")
+        if not image_id or locale not in locs:
+            continue
+        status, body = client.call("POST", "/v1/appAssetLibraryPlacements", {
+            "data": {"type": "appAssetLibraryPlacements",
+                     "attributes": {
+                         "placementType": "APP_STORE_SEARCH_RESULTS_ASSET"},
+                     "relationships": {
+                         "image": {"data": {"type": "appAssetLibraryImages",
+                                            "id": image_id}},
+                         "appStoreVersionLocalization": {
+                             "data": {"type": "appStoreVersionLocalizations",
+                                      "id": locs[locale]["id"]}}}}})
+        print(f"PLACE search {locale} status={status}")
+        print(json.dumps(body)[:1000])
+    print("SEARCH final state:")
+    inspect_app(client, BUNDLE)
+    return 0
+
+
 def combine_mode(client):
     """Add the withdrawn version to the existing 7-item draft submission
     (2 IAP + 4 subscriptions + subscription group) and submit it as one."""
@@ -578,6 +614,8 @@ def main():
     client = Client()
     if mode == "header":
         return header_mode(client)
+    if mode == "search":
+        return search_mode(client)
     if mode == "combine":
         return combine_mode(client)
     if mode == "prepare":
