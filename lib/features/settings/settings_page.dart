@@ -239,7 +239,11 @@ class SettingsPage extends ConsumerWidget {
                     TextButton.icon(
                       icon: const Icon(Icons.chat),
                       label: Text(context.tr('contactWhatsapp')),
-                      onPressed: () => _openUrl(AppConfig.whatsapp),
+                      onPressed: () => _openUrl(
+                          AppConfig.getWhatsappUrl(
+                            Localizations.localeOf(context).languageCode,
+                          ),
+                        ),
                     ),
                     TextButton.icon(
                       icon: const Icon(Icons.language),
