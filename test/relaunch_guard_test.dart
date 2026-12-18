@@ -41,12 +41,15 @@ void main() {
     expect(AppConfig.packageName, 'com.roidnet.yds');
   });
 
-  test('store rating is never requested on the second launch', () {
-    final main = File('lib/main.dart').readAsStringSync();
-    expect(main, isNot(contains('opens == 2')));
-    expect(main, contains('opens >= 5'));
-    expect(main, contains('review_prompt_shown'));
-    expect(main, contains('Duration(seconds: 30)'));
-    expect(main, contains('.timeout(const Duration(seconds: 5)'));
+  test('rate button falls back to the store page, every press responds', () {
+    final settings = File(
+      'lib/features/settings/settings_page.dart',
+    ).readAsStringSync();
+    expect(settings, contains('_reviewSheetTried'));
+    expect(settings, contains('openStoreListing'));
+    expect(settings, contains('AppConfig.playStoreUrl'));
+    expect(settings, contains('AppConfig.appStoreUrl'));
+    expect(settings, contains('.timeout('));
+    expect(settings, contains('onTap: _rateApp'));
   });
 }
