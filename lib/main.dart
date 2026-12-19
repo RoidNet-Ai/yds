@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,24 +51,6 @@ Future<void> main() async {
         }
         debugPrint('Ads: consent not granted after ${attempt + 1} checks');
         return;
-      }
-      if (attempt == 0 && defaultTargetPlatform == TargetPlatform.iOS) {
-        // Ask for tracking permission once, before the ads SDK starts. If it is
-        // not granted, only non-personalized ads are requested.
-        try {
-          // Apple expects the ATT prompt after the app is active, not during
-          // launch: wait at least 1.2 s before asking.
-          await Future<void>.delayed(const Duration(milliseconds: 1200));
-          var status =
-              await AppTrackingTransparency.trackingAuthorizationStatus;
-          if (status == TrackingStatus.notDetermined) {
-            status =
-                await AppTrackingTransparency.requestTrackingAuthorization();
-          }
-          AdConfig.nonPersonalized = status != TrackingStatus.authorized;
-        } catch (_) {
-          AdConfig.nonPersonalized = true;
-        }
       }
       try {
         await MobileAds.instance.initialize();

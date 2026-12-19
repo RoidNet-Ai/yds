@@ -7,11 +7,6 @@ import 'package:flutter/foundation.dart';
 class AdConfig {
   AdConfig._();
 
-  // Google's public test banner unit IDs.
-  static const String _testBannerAndroid =
-      'ca-app-pub-3940256099942544/6300978111';
-  static const String _testBannerIos = 'ca-app-pub-3940256099942544/2934735716';
-
   static const String _definedBannerAndroid = String.fromEnvironment(
     'ADMOB_BANNER_ANDROID',
   );
@@ -21,7 +16,7 @@ class AdConfig {
 
   /// True on iOS when tracking permission was not granted: request
   /// non-personalized ads only.
-  static bool nonPersonalized = false;
+  static bool nonPersonalized = true;
 
   /// Set once the consent flow allows ads and the SDK is initialised.
   static final ValueNotifier<bool> adsReady = ValueNotifier<bool>(false);
@@ -30,11 +25,9 @@ class AdConfig {
 
   static String get bannerUnitId {
     if (_ios) {
-      return _definedBannerIos.isNotEmpty ? _definedBannerIos : _testBannerIos;
+      return _definedBannerIos;
     }
-    return _definedBannerAndroid.isNotEmpty
-        ? _definedBannerAndroid
-        : _testBannerAndroid;
+    return _definedBannerAndroid;
   }
 
   // Interstitial, app open and rewarded: real ids from CI secrets via
@@ -58,41 +51,25 @@ class AdConfig {
     'ADMOB_REWARDED_IOS',
   );
 
-  static const String _testInterAndroid =
-      'ca-app-pub-3940256099942544/1033173712';
-  static const String _testInterIos = 'ca-app-pub-3940256099942544/4411468910';
-  static const String _testAppopenAndroid =
-      'ca-app-pub-3940256099942544/9257395921';
-  static const String _testAppopenIos =
-      'ca-app-pub-3940256099942544/5575463023';
-  static const String _testRewardedAndroid =
-      'ca-app-pub-3940256099942544/5224354917';
-  static const String _testRewardedIos =
-      'ca-app-pub-3940256099942544/1712485313';
-
   static String get interstitialUnitId {
     if (_ios) {
-      return _prodInterIos.isNotEmpty ? _prodInterIos : _testInterIos;
+      return _prodInterIos;
     }
-    return _prodInterAndroid.isNotEmpty ? _prodInterAndroid : _testInterAndroid;
+    return _prodInterAndroid;
   }
 
   static String get appOpenUnitId {
     if (_ios) {
-      return _prodAppopenIos.isNotEmpty ? _prodAppopenIos : _testAppopenIos;
+      return _prodAppopenIos;
     }
-    return _prodAppopenAndroid.isNotEmpty
-        ? _prodAppopenAndroid
-        : _testAppopenAndroid;
+    return _prodAppopenAndroid;
   }
 
   static String get rewardedUnitId {
     if (_ios) {
-      return _prodRewardedIos.isNotEmpty ? _prodRewardedIos : _testRewardedIos;
+      return _prodRewardedIos;
     }
-    return _prodRewardedAndroid.isNotEmpty
-        ? _prodRewardedAndroid
-        : _testRewardedAndroid;
+    return _prodRewardedAndroid;
   }
 
   static bool get hasInterstitial => interstitialUnitId.isNotEmpty;
@@ -108,18 +85,17 @@ class AdConfig {
     'ADMOB_NATIVE_IOS',
   );
 
-  static const String _testNativeAndroid =
-      'ca-app-pub-3940256099942544/2247696110';
-  static const String _testNativeIos = 'ca-app-pub-3940256099942544/3986624511';
-
   static String get nativeUnitId {
     if (_ios) {
-      return _prodNativeIos.isNotEmpty ? _prodNativeIos : _testNativeIos;
+      return _prodNativeIos;
     }
-    return _prodNativeAndroid.isNotEmpty
-        ? _prodNativeAndroid
-        : _testNativeAndroid;
+    return _prodNativeAndroid;
   }
 
   static bool get hasNative => nativeUnitId.isNotEmpty;
+
+  /// True only when a real unit id is configured for this build.
+  /// No test id is ever used as a fallback: without a real unit the app
+  /// shows no ads at all.
+  static bool get isConfigured => bannerUnitId.isNotEmpty;
 }

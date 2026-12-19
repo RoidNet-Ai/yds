@@ -1,3 +1,5 @@
+import '../ads/ad_config.dart';
+
 /// Central app configuration. All app-wide values flow through here;
 /// nothing is hardcoded in widgets.
 class AppConfig {
@@ -23,8 +25,7 @@ class AppConfig {
 
   /// Practice answers a free user can check per day. Pro is unlimited.
   static const int freePracticePerDay = 25;
-  static const bool adsEnabled =
-      true; // banner only; IDs in core/ads/ad_config.dart
+  static bool get adsEnabled => AdConfig.isConfigured;
   static const bool iapEnabled =
       true; // billing is live: BillingConfig reads RC_IOS_KEY at build time
 

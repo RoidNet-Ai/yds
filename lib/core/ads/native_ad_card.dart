@@ -56,7 +56,7 @@ class _NativeAdCardState extends ConsumerState<NativeAdCard> {
           _ad = null;
         },
       ),
-      request: const AdRequest(),
+      request: const AdRequest(nonPersonalizedAds: true),
       nativeTemplateStyle: NativeTemplateStyle(
         templateType: TemplateType.small,
       ),
