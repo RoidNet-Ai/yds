@@ -158,13 +158,18 @@ void main() {
         'themeCode': 'system',
         'dailyGoal': 20,
         'onboarded': true,
-        'targetClass': 'Vocabulary',
+        'targetClass': 'B',
         'endorsements': <String>[],
         'disclaimerAccepted': true,
         'lastCategory': 'vocab1',
       }),
     });
     final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
+    // What the seed wrote, before any frame is drawn. The capture drives the
+    // app to reach the screens it photographs, so the store is compared against
+    // this after the last frame: a frame whose numbers moved is a frame of the
+    // harness rather than of the seed.
+    final seeded = prefs.getString('progress_v1');
 
     // Category titles come from the app's own manifest and its own localizer,
     // so a second language pass cannot pick up an English category name.
@@ -280,6 +285,20 @@ void main() {
       );
       await answered(dq, 'daily', true);
       await shot('11_daily');
+
+      // The app fills its own defaults into the store on load (practiceDaily,
+      // localeCode, the paywall flags), so the comparison is the answers the
+      // frame's numbers are computed from - not the whole blob.
+      Map<String, dynamic> answers(String? raw) {
+        final m = jsonDecode(raw!) as Map<String, dynamic>;
+        return {
+          for (final k in ['attempts', 'correct', 'missedStreak', 'daily', 'exams'])
+            k: m[k],
+        };
+      }
+
+      expect(answers(prefs.getString('progress_v1')), answers(seeded),
+          reason: 'the capture changed the answers: the frame is not the seed');
     }
   }, skip: Platform.environment['STORE_SHOTS'] != '1');
 }

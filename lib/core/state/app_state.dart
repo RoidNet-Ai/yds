@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -316,11 +317,21 @@ class ProgressNotifier extends Notifier<ProgressData> {
 
   /// Record one answered question. Returns nothing; updates stats,
   /// missed queue and daily activity.
+  /// True while the store screenshots are being rendered.
+  ///
+  /// A capture drives the app to reach the screens it photographs, and a tap on
+  /// a quiz records an answer - which made the accuracy in a frame a fact about
+  /// the harness rather than about the seed. `!kReleaseMode` is part of the
+  /// constant: a flag a release build can reach is one this app refuses.
+  static const bool captureMode =
+      bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
+
   Future<void> recordAnswer(
     String questionId,
     bool isCorrect, {
     bool practice = true,
   }) async {
+    if (captureMode) return;
     final s = state;
     final attempts = Map<String, int>.from(s.attempts)
       ..[questionId] = (s.attempts[questionId] ?? 0) + 1;
