@@ -226,8 +226,14 @@ void main() {
       );
     }
 
+    // Every question the walk itself answers. The capture has to answer to
+    // photograph an answered question, so those writes are expected - and only
+    // those. Anything else moving is the harness changing the app's state.
+    final walkAnswers = <String, int>{};
+
     Future<void> answered(List<Question> qs, String cat, bool right) async {
       final q = qs.first;
+      walkAnswers[q.id] = (walkAnswers[q.id] ?? 0) + 1;
       final pick = right
           ? q.answerIndex
           : (q.answerIndex + 1) % q.choices.length;
@@ -236,6 +242,11 @@ void main() {
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
     }
+
+    // The seed must be intact before the first frame is drawn: a golden
+    // regenerated in a recording state makes the pixel comparison agree with
+    // itself, and a check that only runs at the end is never reached.
+    expectStoreUnchanged();
 
     // Warm the question cache so the first screen renders loaded data.
     await _pumpScreen(tester, const HomePage(), prefs);
@@ -318,7 +329,23 @@ void main() {
       );
       await answered(dq, 'daily', true);
       await shot('11_daily');
-      expectStoreUnchanged();
+      // After the walk, the store is the seed plus one attempt for each answer
+      // the walk made - it answers once per language pass. Nothing else may
+      // move: a frame whose other numbers changed is a frame of the harness
+      // rather than of the seed.
+      final seededAttempts =
+          (jsonDecode(seeded!) as Map<String, dynamic>)['attempts']
+              as Map<String, dynamic>;
+      final afterAttempts =
+          (jsonDecode(prefs.getString('progress_v1')!) as Map<String, dynamic>)
+                  ['attempts']
+              as Map<String, dynamic>;
+      for (final id in {...seededAttempts.keys, ...afterAttempts.keys}) {
+        final expected = (seededAttempts[id] as int? ?? 0) +
+            (walkAnswers[id] ?? 0);
+        expect(afterAttempts[id] ?? 0, expected,
+            reason: 'question $id moved by something other than the walk');
+      }
     }
   }, skip: Platform.environment['STORE_SHOTS'] != '1');
 }
