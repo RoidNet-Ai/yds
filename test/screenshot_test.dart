@@ -132,7 +132,8 @@ void main() {
     // wrong ones have a home in the missed queue.
     if (cats.length > rightPerSection.length) {
       final qs = (await tester.runAsync(
-              () => repo.questionsFor(cats[rightPerSection.length].id)))!;
+        () => repo.questionsFor(cats[rightPerSection.length].id),
+      ))!;
       for (var i = 0; i < 2 && i < qs.length; i++) {
         demoAttempts[qs[i].id] = 1;
         demoMissed[qs[i].id] = 0;
@@ -202,13 +203,22 @@ void main() {
       Map<String, dynamic> answers(String? raw) {
         final m = jsonDecode(raw!) as Map<String, dynamic>;
         return {
-          for (final k in ['attempts', 'correct', 'missedStreak', 'daily', 'exams'])
+          for (final k in [
+            'attempts',
+            'correct',
+            'missedStreak',
+            'daily',
+            'exams',
+          ])
             k: m[k],
         };
       }
 
-      expect(answers(prefs.getString('progress_v1')), answers(seeded),
-          reason: 'the capture changed the answers: the frame is not the seed');
+      expect(
+        answers(prefs.getString('progress_v1')),
+        answers(seeded),
+        reason: 'the capture changed the answers: the frame is not the seed',
+      );
     }
 
     Future<void> answered(List<Question> qs, String cat, bool right) async {
@@ -304,7 +314,6 @@ void main() {
       await answered(dq, 'daily', true);
       await shot('11_daily');
       expectStoreUnchanged();
-
     }
   }, skip: Platform.environment['STORE_SHOTS'] != '1');
 }

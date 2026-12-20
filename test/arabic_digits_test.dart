@@ -30,7 +30,6 @@ final _exempt = RegExp(r'https?://|\$\{[^}]*\}|\{[^{}]*\}|%[sdf]');
 // numbers in them are parsed rather than printed, so the guard leaves them out.
 final _bank = RegExp(r'(^|/)(data/questions|questions|content_data)\.dart$');
 
-
 void main() {
   final offenders = <String>[];
   for (final entity in Directory('lib').listSync(recursive: true)) {
