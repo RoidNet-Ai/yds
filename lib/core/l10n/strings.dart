@@ -17,22 +17,39 @@ class Strings {
       final forms = formMap == null ? null : formMap[k];
       final n = forms == null ? null : int.tryParse(v);
       if (forms != null && n != null) {
-        var f = n == 1
-            ? forms[0]
-            : n == 2
-            ? forms[1]
-            : (n >= 3 && n <= 10)
-            ? forms[2]
-            : forms[3];
-        if (n == 2 && forms.length > 4 && _arObliqueContext(value, '{$k}')) {
-          f = forms[4];
+        if (n == 0) {
+          value = value.replaceAll('{$k}', _zeroPhrase(forms));
+        } else {
+          var f = n == 1
+              ? forms[0]
+              : n == 2
+              ? forms[1]
+              : (n >= 3 && n <= 10)
+              ? forms[2]
+              : forms[3];
+          if (n == 2 && forms.length > 4 && _arObliqueContext(value, '{$k}')) {
+            f = forms[4];
+          }
+          value = value.replaceAll('{$k}', f.replaceAll('N', '$n'));
         }
-        value = value.replaceAll('{$k}', f.replaceAll('N', '$n'));
       } else {
         value = value.replaceAll('{$k}', v);
       }
     });
     return value;
+  }
+
+  /// A count of nothing is a sentence, not a numeral with a noun.
+  ///
+  /// Zero is not in the three-to-ten bucket and not in the eleven-plus bucket,
+  /// so the picker used to hand it the many form, which is the accusative
+  /// singular a count above ten takes. Arabic says "لا توجد أسئلة بعد" instead,
+  /// and the plural comes from the table's own few form so the wording stays
+  /// inside the table rather than being written again here.
+  static String _zeroPhrase(List<String> forms) {
+    final few = forms.length > 2 ? forms[2] : '';
+    final noun = few.replaceFirst(RegExp(r'^N\s*'), '');
+    return noun.isEmpty ? 'لا شيء بعد' : 'لا توجد $noun بعد';
   }
 
   /// Arabic prepositions and construct (idafa) heads that put a following
@@ -204,6 +221,7 @@ class Strings {
       'homeDailyProgress': '{done} / {goal} today',
       'homeGreeting': 'Ready for the YDS?',
       'homeOfBank': '{done} of {total} questions answered',
+      'homeOfBankNone': 'No questions answered yet',
       'homePassChance': 'Your practice accuracy',
       'homePassChanceNeed': 'Answer 20 questions to see your practice accuracy',
       'homePassChanceNote': 'Based on your accuracy and how much of the bank you covered. Your own practice accuracy, not a prediction.',
@@ -445,6 +463,7 @@ class Strings {
       'onboardingDone': 'Planımı oluştur',
       'homeReadiness': 'Hazırlık',
       'homeOfBank': '{total} sorudan {done} tanesi çözüldü',
+      'homeOfBankNone': 'Henüz soru çözülmedi',
       'homeContinue': 'Devam et',
       'homeDailyGoal': 'Günlük hedef',
       'homeDailyProgress': 'Bugün {done} / {goal}',
@@ -761,6 +780,7 @@ class Strings {
       'homeDailyProgress': 'اليوم {done} / {goal}',
       'homeGreeting': 'هل أنت جاهز لـ \u2066YDS\u2069؟',
       'homeOfBank': 'تمت الإجابة عن {done} من {total}',
+      'homeOfBankNone': 'لم تحل أي سؤال بعد',
       'homePassChance': 'دقتك في التدريب',
       'homePassChanceNeed': 'أجب عن 20 سؤالًا لترى دقتك في التدريب',
       'homePassChanceNote': 'يعتمد على دقتك وعلى مقدار ما غطيته من البنك. هذه دقتك أنت في التدريب وليست توقعاً.',

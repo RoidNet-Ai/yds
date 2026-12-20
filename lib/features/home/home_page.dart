@@ -323,15 +323,18 @@ class _Hero extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      context.tr('homeOfBank', {
-                        'done': '${progress.answeredCount}',
-                        'total': '$total',
-                      }),
+                      progress.answeredCount == 0
+                          ? context.tr('homeOfBankNone')
+                          : context.tr('homeOfBank', {
+                              'done': '${progress.answeredCount}',
+                              'total': '$total',
+                            }),
                       style: t.bodyMedium?.copyWith(color: Colors.white70),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${context.tr('homeDailyProgress', {'done': '${progress.todayCount}', 'goal': '${progress.dailyGoal}'})}  ·  ${context.tr('homeStreak', {'n': '${progress.streak}'})}',
+                      '${context.tr('homeDailyProgress', {'done': '${progress.todayCount}', 'goal': '${progress.dailyGoal}'})}'
+                      '${progress.streak == 0 ? '' : '  ·  ${context.tr('homeStreak', {'n': '${progress.streak}'})}'}',
                       style: t.bodySmall?.copyWith(color: Colors.white70),
                     ),
                   ],
