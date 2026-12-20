@@ -37,6 +37,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.3
           cache: true
       - name: Fail on dart format drift
         # Drift is invisible in a review and cheap to fix, so it fails here instead of
