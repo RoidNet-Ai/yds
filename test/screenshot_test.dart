@@ -193,6 +193,24 @@ void main() {
       matchesGoldenFile('screenshots/$_lang/$name.png'),
     );
 
+    // The store is checked BEFORE the first frame is drawn, not after the last.
+    // A golden that is regenerated in a recording state would make the pixel
+    // comparison agree with itself, and an assertion that runs after it would
+    // never be reached - a guard that quietly stops guarding. This runs first,
+    // so a tap write is caught even on a day the goldens were re-shot wrong.
+    void expectStoreUnchanged() {
+      Map<String, dynamic> answers(String? raw) {
+        final m = jsonDecode(raw!) as Map<String, dynamic>;
+        return {
+          for (final k in ['attempts', 'correct', 'missedStreak', 'daily', 'exams'])
+            k: m[k],
+        };
+      }
+
+      expect(answers(prefs.getString('progress_v1')), answers(seeded),
+          reason: 'the capture changed the answers: the frame is not the seed');
+    }
+
     Future<void> answered(List<Question> qs, String cat, bool right) async {
       final q = qs.first;
       final pick = right
@@ -285,20 +303,8 @@ void main() {
       );
       await answered(dq, 'daily', true);
       await shot('11_daily');
+      expectStoreUnchanged();
 
-      // The app fills its own defaults into the store on load (practiceDaily,
-      // localeCode, the paywall flags), so the comparison is the answers the
-      // frame's numbers are computed from - not the whole blob.
-      Map<String, dynamic> answers(String? raw) {
-        final m = jsonDecode(raw!) as Map<String, dynamic>;
-        return {
-          for (final k in ['attempts', 'correct', 'missedStreak', 'daily', 'exams'])
-            k: m[k],
-        };
-      }
-
-      expect(answers(prefs.getString('progress_v1')), answers(seeded),
-          reason: 'the capture changed the answers: the frame is not the seed');
     }
   }, skip: Platform.environment['STORE_SHOTS'] != '1');
 }
