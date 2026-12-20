@@ -90,3 +90,69 @@ checked structurally and sampled; 24 glossary pairs sampled.
 
 Gates, run here: Flutter 3.50.3, `flutter analyze` no issues, `flutter test` 85
 passed, 3 skipped. No l10n generation in this repo (the table is hand-written).
+
+## Third read, 21 December 2026 (a third reader, full table)
+
+The table now holds 270 keys in en and 270 in ar (it was 260 when the pass above
+was written). All 270 pairs were read again, key by key.
+
+Strings changed: 11 Arabic. Ten are the same defect the earlier pass began to fix
+and did not finish - a count with its noun dropped - plus two dropped claims and
+one idiom.
+
+Counts with no noun, so the reader sees a bare number:
+
+- `planSuggested` read الهدف اليومي المقترح: {n} for "Suggested daily goal: {n}
+  questions". Now عدد الأسئلة المقترحة يوميًا: {n}.
+- `settingsDailyGoalSub` read {n} يوميًا for "{n} questions per day". Now عدد
+  الأسئلة يوميًا: {n}.
+- `goalPlan` read {n} يوميًا تغطي كل الأسئلة ({total}) في نحو {days} for "{n}
+  questions a day covers all {total} questions in about {days} days" - both
+  numbers bare. Now عدد الأسئلة اليومي {n} يغطي كل الأسئلة ({total}) في نحو
+  {days} يومًا.
+- `planDaysLeft` read متبقٍ {n} for "{n} days left" and `examResumeBody` ended
+  متبقي نحو {min} for "about {min} min left". Now أيام متبقية: {n} and متبقي نحو
+  {min} دقيقة.
+- `homeOfBank` read تمت الإجابة عن {done} من {total} for "{done} of {total}
+  questions answered". Now من أصل {total} سؤالًا.
+- `planReminderBody` read هدف اليوم: {n} for "Today's goal: {n} questions". Now
+  هدف اليوم: {n} من الأسئلة.
+
+The phrasing with عدد and أيام متبقية is the same device the earlier pass used,
+and for the same reason: "عدد الأسئلة: 5" is right at one, two, five and forty
+where "{n} سؤالًا" is wrong at one and at five.
+
+Dropped claims, both about the app's own selling point:
+
+- `welcomeSub` said وكل إجابة مشروحة for "every answer explained with its Turkish
+  meaning" - the Turkish meaning, which is the whole promise of the app, was
+  missing. Now بمعناها التركي.
+- `tagline` said "with Turkish meanings and mini tests" in English and left the
+  Turkish meanings out in Arabic. Added.
+
+Idiom and title:
+
+- `statsWorstCategory` read يحتاج عملًا for "Needs work" - a calque that says the
+  topic needs a job. Now يحتاج تحسينًا.
+- `welcomeTitle` read تحضّر لامتحان YDS, an instruction, for the title "YDS
+  Vocabulary Prep". Now تحضير مفردات YDS.
+
+Left alone: the app name drops YÖKDİL in Arabic, as recorded above; `disclaimerBody`
+opens with the Turkish in-app name (YDS Kelime) where the English opens with
+"YDS & YÖKDİL" - the next sentence names YÖKDİL in both languages, so nothing is
+lost.
+
+## How much was looked at (third read)
+
+270 of 270 keys, pair by key. The content glosses (`assets/questions/i18n/ar.json`,
+540 glosses) and `assets/glossary.json` (24 pairs) were not re-read in this pass -
+the earlier pass checked them structurally and sampled them, and that is still the
+limit. No UI string is outside the table.
+
+Gates, run here on Flutter 3.50.3: `flutter analyze --no-fatal-infos` reports no
+issues. `flutter test` did not finish in this environment: with 16 parallel
+workers the Dart compiler crashed loading `test/null_extra_test.dart` ("The Dart
+compiler exited unexpectedly"), which is the toolchain running out of room, not a
+test result - that file passes on its own in five seconds. The full suite is
+still to be run on a machine with more memory, and this is declared as a gap
+rather than reported as green.
