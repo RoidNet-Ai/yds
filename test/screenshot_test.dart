@@ -99,23 +99,50 @@ void main() {
     await _loadFonts();
     // Seed realistic progress so the home screenshot shows a live app.
     final today = DateTime.now().toIso8601String().substring(0, 10);
-    final demoAttempts = <String, int>{
-      for (var i = 1; i <= 22; i++) 'v${i.toString().padLeft(3, '0')}': 1,
-      'g001': 1,
-      'g002': 1,
-      'x001': 1,
-      'x002': 1,
-    };
-    final demoCorrect = <String, int>{
-      for (var i = 1; i <= 18; i++) 'v${i.toString().padLeft(3, '0')}': 1,
-      'v030': 1,
-      'v031': 1,
-    };
+    // The exam in the history row is a past exam, so it carries the date it was
+    // taken. Seeding it as "today" made the frame change every day for no
+    // reason a reader could see; a fixed past date is both true and repeatable.
+    const examTaken = '2026-12-18';
+
+    // Answers across the sections a learner would actually have touched. The
+    // exam below says 42 of 50, and the app writes an attempt for every
+    // question an exam asked before it writes the result, so 50 questions are
+    // answered and 42 are right. They are spread unevenly on purpose: a learner
+    // is strong where they have studied and weak where they have not, and a
+    // screen with 26 answers in two sections and eight empty rows is a state no
+    // person is in.
+    final repo = QuestionRepository(debugShuffleSeed: 42);
+    final cats = (await tester.runAsync(() => repo.categories()))!;
+    final demoAttempts = <String, int>{};
+    final demoCorrect = <String, int>{};
+    final demoMissed = <String, int>{};
+    const rightPerSection = [6, 6, 6, 6, 5, 5, 4, 4]; // 42 right of 48
+    for (var c = 0; c < rightPerSection.length && c < cats.length; c++) {
+      final qs = (await tester.runAsync(() => repo.questionsFor(cats[c].id)))!;
+      for (var i = 0; i < 6 && i < qs.length; i++) {
+        demoAttempts[qs[i].id] = 1;
+        if (i < rightPerSection[c]) {
+          demoCorrect[qs[i].id] = 1;
+        } else {
+          demoMissed[qs[i].id] = 0;
+        }
+      }
+    }
+    // Two more answered wrong, so the total is the exam's 50 and the eight
+    // wrong ones have a home in the missed queue.
+    if (cats.length > rightPerSection.length) {
+      final qs = (await tester.runAsync(
+              () => repo.questionsFor(cats[rightPerSection.length].id)))!;
+      for (var i = 0; i < 2 && i < qs.length; i++) {
+        demoAttempts[qs[i].id] = 1;
+        demoMissed[qs[i].id] = 0;
+      }
+    }
     SharedPreferences.setMockInitialValues({
       'progress_v1': jsonEncode({
         'attempts': demoAttempts,
         'correct': demoCorrect,
-        'missedStreak': {'v020': 0, 'v021': 0},
+        'missedStreak': demoMissed,
         'bookmarks': <String>[],
         'exams': <dynamic>[
           {
@@ -124,7 +151,7 @@ void main() {
             'total': 50,
             'passed': true,
             'secondsUsed': 1500,
-            'dateIso': today,
+            'dateIso': examTaken,
           },
         ],
         'daily': {today: 14},
@@ -139,8 +166,6 @@ void main() {
     });
     final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
 
-    final repo = QuestionRepository(debugShuffleSeed: 42);
-    final cats = (await tester.runAsync(() => repo.categories()))!;
     // Category titles come from the app's own manifest and its own localizer,
     // so a second language pass cannot pick up an English category name.
     String catTitle(String lang, String id) {
