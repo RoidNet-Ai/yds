@@ -29,6 +29,21 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Fail on dart format drift
+        # The Gates leg was the first place anyone heard about unformatted Dart: it went
+        # red in 36 seconds on f367eda while this workflow passed on the same commit.
+        # A check that runs in one workflow and not the other is a check that reports
+        # late by design, so the same step runs here now. Same file list and the same
+        # two exclusions as the gate, so the two answers cannot disagree.
+        run: |
+          files=$(git ls-files lib test integration_test test_driver 2>/dev/null \
+            | grep '\.dart$' \
+            | grep -vxE 'lib/core/l10n/text_direction\.dart|test/walker_stack_test\.dart')
+          if [ -z "$files" ]; then
+            echo 'the format gate found no Dart files to check, which is a broken gate'
+            exit 1
+          fi
+          dart format --output=none --set-exit-if-changed $files
       - run: flutter pub get
       - run: flutter analyze
       # flutter analyze skips dot-directories, so .github/ci/shots_test.dart - the capture
