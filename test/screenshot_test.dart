@@ -51,7 +51,9 @@ Future<void> _loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
   final icons = root == null || root.isEmpty
       ? null
-      : File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+      : File(
+          '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+        );
   if (icons == null || !icons.existsSync()) {
     throw StateError('MaterialIcons font not found under FLUTTER_ROOT: $root');
   }
@@ -337,14 +339,17 @@ void main() {
           (jsonDecode(seeded!) as Map<String, dynamic>)['attempts']
               as Map<String, dynamic>;
       final afterAttempts =
-          (jsonDecode(prefs.getString('progress_v1')!) as Map<String, dynamic>)
-                  ['attempts']
+          (jsonDecode(prefs.getString('progress_v1')!)
+                  as Map<String, dynamic>)['attempts']
               as Map<String, dynamic>;
       for (final id in {...seededAttempts.keys, ...afterAttempts.keys}) {
-        final expected = (seededAttempts[id] as int? ?? 0) +
-            (walkAnswers[id] ?? 0);
-        expect(afterAttempts[id] ?? 0, expected,
-            reason: 'question $id moved by something other than the walk');
+        final expected =
+            (seededAttempts[id] as int? ?? 0) + (walkAnswers[id] ?? 0);
+        expect(
+          afterAttempts[id] ?? 0,
+          expected,
+          reason: 'question $id moved by something other than the walk',
+        );
       }
     }
   }, skip: Platform.environment['STORE_SHOTS'] != '1');
