@@ -54,11 +54,24 @@ none with the term left untranslated) and spot-read, not read in full.
 `assets/glossary.json` holds 24 termAr/defAr pairs; spot-read. Latin words inside
 a gloss ("to", "ing") are deliberate - it is a grammar explanation about English.
 
-Digits: this app writes Arabic-Indic numerals inside Arabic strings (١٠, ٢٠) and
-formats numbers with a decimal comma for ar and tr. That differs from the Latin-
-digits rule the owner set on 15 December 2026 for the rest of the fleet. Not
-changed here - it is the app's own convention throughout, and switching it is a
-decision, not a correction. Flagged in the report.
+## Digits: Latin, and the separator stays as the locale has it
+
+This app used to write Arabic-Indic numerals inside Arabic strings (١٠, ٢٠) and
+its `test/arabic_digits_test.dart` enforced that. The owner's rule of 15 December
+2026 is the opposite and is fleet-wide: every screen, screenshot and store asset
+shows 0-9. Applied here.
+
+- 25 digit characters in the Arabic table and 6 in glossary.json are Latin now.
+- The guard was inverted rather than deleted: it now fails on Arabic-Indic digits
+  in Arabic text, with the same exemptions (URLs, {n} placeholders, interpolation,
+  format specifiers). Deleting a guard because it points the wrong way leaves the
+  next person with none.
+- The decimal and thousands separators stay as the locale writes them - a comma in
+  Turkish and Arabic is correct. The rule is about digit glyphs, not punctuation.
+  Do not "fix" a comma to a point: that would be a new defect made while fixing an
+  old one.
+- The screenshots did not move: the numbers on those screens come from `intl` at
+  runtime and were already Latin, so only literals changed.
 
 ## The three cross-string checks
 
