@@ -208,3 +208,12 @@ Gates: `flutter analyze --no-fatal-infos` no issues. `flutter test` was run in t
 halves at three workers - 41 and 46 tests, all passing, 3 skipped. The whole suite
 in one command still crashes the Dart compiler in this environment; that is
 written up separately in `docs/dart-compiler-crash.md`.
+
+## A note on the base, for the next agent
+
+The push for the gloss pass was rejected because `origin/main` moved while the
+reading was going on: a commit pinning Flutter to 3.50.3 in both workflows landed
+at a56eef0 between the fetch and the push. The change was re-cut on the new base
+rather than forced, which is why the base sha in that commit message is a56eef0
+and not the commit the work started from. The base in this repo can move under a
+reader; fetch again before committing and do not force a push.
