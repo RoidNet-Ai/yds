@@ -167,3 +167,44 @@ member in the same file before you close the app - the next reader will not
 re-open it, and a half-fixed class reads exactly like a finished one. In this
 fleet the count strings are the ones most often left half-fixed: check every
 string whose English contains a number.
+
+## Third read, continued: the 540 glosses
+
+Provenance first, because it changes what "verified" can mean here. `ar.json` is
+not a machine translation of a source text and not inherited from a dictionary:
+it is one hand-written gloss per question, keyed by question id, with its own
+rules in `assets/questions/i18n/README.md` (nine words maximum, Arabic required,
+no Latin the term does not name) and a guard, `test/gloss_asset_test.dart`, that
+enforces them. So each gloss was written for its own question. What this pass can
+check is that the gloss gives the meaning the question turns on - not that it
+matches an authoritative Arabic dictionary, which nobody has compared it to.
+
+All 540 glosses were read, term and gloss together. Then, because a gloss can be
+right as a phrase and wrong for its sentence, 30 were drawn at random and checked
+against their question and its key. All 30 fit, including the ones where a word
+has several senses: `layout` in "the layout of the old quarter" (تخطيط), `field`
+as a verb (يتلقّى), `measured` as a person's manner (متّزن), `outstanding` as a
+performance (بارز).
+
+Strings changed: 2, both the same defect - a gloss that repeated its own verb
+instead of adding anything.
+
+- `v061` protect: يحمي، يحمي من -> يحمي، يقي من
+- `v281` halt: يوقف، يوقف التقدّم -> يوقف، يعطّل الحركة
+
+A mechanical sweep over all 540 found no other gloss that repeats its own first
+word, and the five pairs that share a gloss text are real synonyms (exceptional /
+phenomenal, raise / hike, confluence / junction, proclaimed / declared, Despite /
+in spite of).
+
+## How much was looked at (now complete for this app)
+
+UI: 270 of 270 keys. Content: 540 of 540 glosses read, 30 of them cross-checked
+against their question and key; `assets/glossary.json` (24 term/definition pairs)
+was not re-read in this pass and stands on the earlier spot-read. Nothing in this
+app is unread except those 24 pairs.
+
+Gates: `flutter analyze --no-fatal-infos` no issues. `flutter test` was run in two
+halves at three workers - 41 and 46 tests, all passing, 3 skipped. The whole suite
+in one command still crashes the Dart compiler in this environment; that is
+written up separately in `docs/dart-compiler-crash.md`.
