@@ -156,3 +156,14 @@ compiler exited unexpectedly"), which is the toolchain running out of room, not 
 test result - that file passes on its own in five seconds. The full suite is
 still to be run on a machine with more memory, and this is declared as a gap
 rather than reported as green.
+
+## A class half-fixed looks done
+
+Read the strings as a class, not one at a time. Three classes have bitten this
+audit four separate times: a count with its noun dropped ("{n}" where the English
+says "{n} questions"), one label for two different actions, and one thing named
+two ways in the same app. When you fix one member of a class, find every other
+member in the same file before you close the app - the next reader will not
+re-open it, and a half-fixed class reads exactly like a finished one. In this
+fleet the count strings are the ones most often left half-fixed: check every
+string whose English contains a number.
