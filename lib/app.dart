@@ -101,7 +101,7 @@ class YdsApp extends ConsumerWidget {
       locale: progress.localeCode == 'system'
           ? null
           : Locale(progress.localeCode),
-      supportedLocales: const [Locale('tr'), Locale('en'), Locale('ar')],
+      supportedLocales: kAppLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => _FirstRunGate(child: child!),
     );
@@ -139,6 +139,10 @@ class _Shell extends StatefulWidget {
   @override
   State<_Shell> createState() => _ShellState();
 }
+
+/// The languages the app ships, in one place: the capture harness reads
+/// this too, so a frame cannot be rendered in a language the app lacks.
+const kAppLocales = <Locale>[Locale('tr'), Locale('en'), Locale('ar')];
 
 class _ShellState extends State<_Shell> {
   DateTime? _lastBack;

@@ -16,6 +16,10 @@ jobs:
       - name: Render screenshots
         # --dart-define, not an environment variable: bool.fromEnvironment reads a
         # compile-time define, and an env var of the same name does nothing at all.
+        # The harness skips unless STORE_SHOTS is set, so the job must set it or it
+        # uploads nothing and still goes green.
+        env:
+          STORE_SHOTS: '1'
         run: flutter test test/screenshot_test.dart --update-goldens --dart-define=CAPTURE_MODE=true
       - uses: actions/upload-artifact@v4
         with:
