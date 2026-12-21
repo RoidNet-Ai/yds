@@ -45,11 +45,16 @@ jobs:
         env:
           LANG_CODE: ${{ github.event.inputs.lang }}
         run: |
+          LANGS="$(bash tool/app_langs.sh)"
+          case " $LANGS " in
+            *" $LANG_CODE "*) ;;
+            *) echo "::error::lang must be one of: $LANGS; got '$LANG_CODE'"; exit 1 ;;
+          esac
           case "$LANG_CODE" in
             ar) LOC=ar_SA ;;
             tr) LOC=tr_TR ;;
             en) LOC=en_US ;;
-            *) echo "::error::lang must be en, ar or tr; got '$LANG_CODE'"; exit 1 ;;
+            *) LOC="$LANG_CODE" ;;
           esac
           PHONE=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
           PAD=$(xcrun simctl list devices available | grep -E "iPad Pro 13" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
