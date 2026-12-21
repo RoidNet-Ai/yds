@@ -16,8 +16,21 @@ import '../../core/l10n/strings.dart';
 import '../paywall/paywall_page.dart';
 import '../../core/state/app_state.dart';
 
-class SettingsPage extends ConsumerWidget {
+class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  late final Future<PackageInfo> _packageInfo;
+
+  @override
+  void initState() {
+    super.initState();
+    _packageInfo = PackageInfo.fromPlatform();
+  }
 
   Future<void> _openUrl(String url) async {
     final uri = Uri.parse(url);
@@ -81,7 +94,7 @@ class SettingsPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final progress = ref.watch(progressProvider);
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('settingsTitle'))),
@@ -329,7 +342,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           FutureBuilder<PackageInfo>(
-            future: PackageInfo.fromPlatform(),
+            future: _packageInfo,
             builder: (context, snap) => Center(
               child: Text(
                 context.tr('version', {'v': snap.data?.version ?? ''}),
