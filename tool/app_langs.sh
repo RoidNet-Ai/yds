@@ -17,6 +17,9 @@ if [ -z "$codes" ] && [ -f lib/core/l10n/strings.dart ]; then
   codes=$(grep -m1 -A3 "supportedLangCodes *= *\[" lib/core/l10n/strings.dart | tr '\n' ' ' | sed 's/.*\[//;s/\].*//' | grep -o "'[a-z-]*'" | tr -d "'" | tr '\n' ' ' | sed 's/ *$//' || true)
 fi
 if [ -z "$codes" ] && [ -f lib/app.dart ]; then
+  codes=$(grep -m1 -A6 "kAppLocales *=" lib/app.dart | tr '\n' ' ' | sed 's/.*\[//;s/\].*//' | grep -o "Locale('[a-z-]*')" | sed "s/Locale('//;s/')//" | tr '\n' ' ' | sed 's/ *$//' || true)
+fi
+if [ -z "$codes" ] && [ -f lib/app.dart ]; then
   codes=$(grep -m1 "supportedLocales:" lib/app.dart | grep -o "Locale('[a-z-]*')" | sed "s/Locale('//;s/')//" | tr '\n' ' ' | sed 's/ *$//' || true)
 fi
 if [ -z "$codes" ]; then
