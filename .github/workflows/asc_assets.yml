@@ -43,6 +43,12 @@ jobs:
       - name: Install Arabic font
         if: ${{ inputs.mode == 'header' || inputs.mode == 'prepare' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core > /dev/null
+      - name: Release type gate (releaseType must be AFTER_APPROVAL)
+        if: inputs.mode == 'combine'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_release_type_gate.py "com.roidnet.yds" "*"
+
       - name: Run ASC assets ${{ inputs.mode }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
