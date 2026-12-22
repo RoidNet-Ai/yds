@@ -428,7 +428,7 @@ def submit_for_review(client, app, ver, dry_run):
         return state
     client.call('PATCH', '/v1/appStoreVersions/%s' % ver,
                 {'data': {'type': 'appStoreVersions', 'id': ver,
-                          'attributes': {'releaseType': 'MANUAL'}}})
+                          'attributes': {'releaseType': 'AFTER_APPROVAL'}}})
     say('submit', 'releaseType set to MANUAL')
 
     # API-fillable submission requirements: content rights + free pricing.
