@@ -216,10 +216,19 @@ class ProgressData {
   static const themeCodes = {'system', 'light', 'dark'};
   static const localeCodes = {'system', 'tr', 'en', 'ar'};
 
+  /// Whether the stored class is one this build offers.
+  bool get hasKnownTargetClass => AppConfig.classCodes.contains(targetClass);
+
+  /// The class the UI may show. A stored code this build does not offer is
+  /// kept exactly as stored and drawn as the default class, because rewriting
+  /// it would take a person's setting away without telling them: the store is
+  /// the record of what they chose, and a build that no longer knows the code
+  /// is the thing that is wrong. [ProgressNotifier.build] says so out loud in
+  /// debug instead of looking healthy.
+  String get targetClassForDisplay =>
+      hasKnownTargetClass ? targetClass : AppConfig.classCodes.first;
+
   ProgressData sanitized() => copyWith(
-    targetClass: AppConfig.classCodes.contains(targetClass)
-        ? targetClass
-        : AppConfig.classCodes.first,
     themeCode: themeCodes.contains(themeCode) ? themeCode : 'system',
     localeCode: localeCodes.contains(localeCode) ? localeCode : 'system',
     dailyGoal: AppConfig.dailyGoalOptions.contains(dailyGoal)
@@ -269,15 +278,30 @@ class ProgressNotifier extends Notifier<ProgressData> {
         resultPaywallShown: j['resultPaywallShown'] as bool? ?? false,
         welcomeShown: j['welcomeShown'] as bool? ?? false,
       );
+      // An unrecognised class code is not repaired: it stays in the store and
+      // the UI reads targetClassForDisplay. It is still an error - a value the
+      // app cannot act on means a setting the person set and cannot see - so a
+      // debug build says which value and which codes, rather than loading
+      // quietly with the setting already overwritten.
+      assert(
+        data.hasKnownTargetClass,
+        'stored targetClass "${data.targetClass}" is not one of '
+        '${AppConfig.classCodes}: kept as stored, shown as '
+        '"${data.targetClassForDisplay}"',
+      );
       final clean = data.sanitized();
       if (clean.themeCode != data.themeCode ||
           clean.localeCode != data.localeCode ||
-          clean.dailyGoal != data.dailyGoal ||
-          clean.targetClass != data.targetClass) {
+          clean.dailyGoal != data.dailyGoal) {
         // Write the defaults back once the notifier has its state.
         Future.microtask(_save);
       }
       return clean;
+    } on AssertionError {
+      // The loud half of the check above: a debug build must not swallow it in
+      // the catch below, which exists for corrupt progress, not for a value the
+      // app can read but cannot act on.
+      rethrow;
     } catch (_) {
       // Exception AND TypeError: a stored value of the wrong type (older
       // build, restored backup) throws a cast TypeError, which is an Error,

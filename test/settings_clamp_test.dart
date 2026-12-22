@@ -19,11 +19,23 @@ void main() {
     },
   );
 
-  test('a stored class outside the class list falls back to the first one', () {
+  test('a stored class the app does not offer is kept, and shown as the first',
+      () {
     final bad = const ProgressData().copyWith(targetClass: 'English');
-    expect(bad.sanitized().targetClass, AppConfig.classCodes.first);
+    final clean = bad.sanitized();
+    // The store is the record of what the person chose. A build that no longer
+    // knows the code is the thing that is wrong, so the value is not rewritten:
+    // only the display falls back.
+    expect(clean.targetClass, 'English');
+    expect(clean.hasKnownTargetClass, isFalse);
+    expect(clean.targetClassForDisplay, AppConfig.classCodes.first);
+  });
+
+  test('a stored class the app offers is shown as it is', () {
     final good = const ProgressData().copyWith(targetClass: 'C');
     expect(good.sanitized().targetClass, 'C');
+    expect(good.hasKnownTargetClass, isTrue);
+    expect(good.targetClassForDisplay, 'C');
   });
 
   test('a stored setting the control offers is kept as it is', () {
