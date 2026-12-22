@@ -32,6 +32,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet pyjwt cryptography requests
+      - name: Release type gate (releaseType must be AFTER_APPROVAL)
+        if: inputs.mode == 'apply'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_release_type_gate.py "$BUNDLE_ID" "${{ inputs.version }}"
+
       - name: EULA fix + resubmit (${{ inputs.mode }})
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
