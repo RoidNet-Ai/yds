@@ -11,7 +11,7 @@ Modes:
            description terms+privacy presence, privacyPolicyUrl field,
            App Review Notes length, releaseType, attached build.
   apply    sync the three descriptions from the repo, ensure the privacy
-           URL field, App Review Notes and MANUAL release, cancel the
+           URL field, App Review Notes and automatic release after approval, cancel the
            UNRESOLVED_ISSUES submission, then create ONE new review
            submission with version + subscription group version + every
            subscription version + every IAP version and submit it.
@@ -234,7 +234,7 @@ def main():
         if st >= 300:
             return 1
 
-    # 3) App Review Notes + MANUAL release (Muhammad's standing rules).
+    # 3) App Review Notes + automatic release after approval (Muhammad's rule of 2026-12-21: never MANUAL).
     notes = read_text(NOTES_FILE)
     cur_notes = ((detail or {}).get('attributes') or {}).get('notes') or ''
     if cur_notes == notes:
@@ -254,15 +254,15 @@ def main():
         print('REVIEW_NOTES PATCH ->', st)
         if st >= 300:
             return 1
-    if ver['attributes'].get('releaseType') != 'MANUAL':
+    if ver['attributes'].get('releaseType') != 'AFTER_APPROVAL':
         st, _ = call('PATCH', '/v1/appStoreVersions/%s' % ver['id'],
                      {'data': {'type': 'appStoreVersions', 'id': ver['id'],
-                               'attributes': {'releaseType': 'MANUAL'}}})
-        print('RELEASE_TYPE MANUAL PATCH ->', st)
+                               'attributes': {'releaseType': 'AFTER_APPROVAL'}}})
+        print('RELEASE_TYPE AFTER_APPROVAL PATCH ->', st)
         if st >= 300:
             return 1
     else:
-        print('RELEASE_TYPE already MANUAL')
+        print('RELEASE_TYPE already AFTER_APPROVAL')
 
     # 4) Cancel the unresolved (rejected) or still-waiting submission of
     #    the superseded version to free its items (the target version
