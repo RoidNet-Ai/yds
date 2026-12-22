@@ -87,6 +87,12 @@ jobs:
       - name: Prepare iOS screenshots from in-repo framed assets
         run: python3 tools/ios/make_screenshots.py
 
+      - name: Release type gate (releaseType must be AFTER_APPROVAL)
+        if: inputs.submit == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/ios/asc_release_type_gate.py "$BUNDLE_ID" "*"
+
       - name: Publish to App Store Connect
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
