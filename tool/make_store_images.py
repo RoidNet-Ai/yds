@@ -26,13 +26,38 @@ LB = f'{R}/assets/fonts/roboto/Roboto-Bold.ttf'
 LR = f'{R}/assets/fonts/roboto/Roboto-Regular.ttf'
 files = ['01_home', '02_quiz', '11_daily', '04_exam', '06_practice', '05_stats',
          '07_dark_quiz', '08_dark_home']
-caps = {
-    'tr-TR': [('YDS ve YÖKDİL\'e hazırlan', 'Bugünkü hedefin tek ekranda'), ('Cevabı gör, nedenini öğren', 'Her soruda açıklama'), ('Günün sorusu', 'Her gün bir adım'), ('Süreli deneme sınavı', 'Gerçek sınav gibi çalış'), ('Kelime ve dil bilgisi', 'Hızlı, zor ve seviye testleri'), ('İlerlemeni takip et', 'Konuya göre doğruluk oranın'), ('Koyu tema', 'Gece çalışmak için rahat'), ('Gün boyu hazır', 'Açık ve koyu temada net ekran')],
-    'en-US': [('Get ready for YDS and YÖKDİL', 'Today\'s goal on one screen'), ('See the answer, learn why', 'An explanation on every question'), ('Question of the day', 'One step every day'), ('Timed mock exams', 'Practice like the real test'), ('Vocabulary and grammar', 'Quick, hard and level tests'), ('Track your progress', 'Accuracy by topic'), ('Dark theme', 'Comfortable for night study'), ('Ready all day', 'Clear in light and dark')],
-    'ar': [('استعد لاختبار YDS', 'هدفك اليوم في شاشة واحدة'), ('اعرف الإجابة وافهم السبب', 'شرح لكل سؤال'), ('سؤال اليوم', 'خطوة كل يوم'), ('اختبارات تجريبية مؤقتة', 'تدرب كأنه الامتحان الحقيقي'), ('مفردات وقواعد', 'اختبارات سريعة وصعبة وبحسب المستوى'), ('تابع تقدمك', 'نسبة الصواب لكل موضوع'), ('الوضع الداكن', 'مريح للدراسة ليلاً'), ('جاهز طوال اليوم', 'واضح في الفاتح والداكن')]}
-ft = {'tr-TR': ('YDS & YÖKDİL', 'Kelime ve dil bilgisi, açıklamalı sorular'),
-      'en-US': ('YDS & YÖKDİL', 'Vocabulary and grammar with explanations'),
-      'ar': ('YDS', 'مفردات وقواعد مع الشرح')}
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location(
+    "set_config", os.path.join(R, "store", "screenshots", "tools", "set_config.py"))
+_cfg = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(_cfg)
+caps = {k: list(v) for k, v in _cfg.CAPTIONS.items()}
+
+
+def refuse_claims():
+    """Run the fleet's copy gates before drawing anything.
+
+    Refuses rather than skipping when the sheet is not importable: a gate that
+    silently skips is how a free claim shipped in another app's art.
+    """
+    sheet = os.environ.get("SHEET_DIR") or os.path.abspath(
+        os.path.join(R, "..", "roidnet-workflows", "store-sheet"))
+    if os.path.isdir(os.path.join(sheet, "store-sheet")):
+        sheet = os.path.join(sheet, "store-sheet")
+    if not os.path.isdir(os.path.join(sheet, "sheet")):
+        raise SystemExit("copy gates not importable: set SHEET_DIR to a "
+                         "roidnet-workflows checkout (looked in %s)" % sheet)
+    sys.path.insert(0, sheet)
+    from sheet import gates
+    bad = gates.no_price_claims(_cfg.as_frames()) or []
+    if bad:
+        for x in (bad if isinstance(bad, (list, tuple)) else [bad]):
+            print("REFUSED:", x)
+        raise SystemExit(1)
+    print("copy gates: clean")
+
+refuse_claims()
+ft = _cfg.FEATURE
 
 for loc, raw in (('tr-TR', 'tr'), ('en-US', 'en'), ('ar', 'ar')):
     rtl = loc == 'ar'
