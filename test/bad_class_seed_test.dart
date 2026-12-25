@@ -16,27 +16,33 @@ import 'package:yds/core/state/app_state.dart';
 /// is the shape this test pins: the read throws, and the store still holds what
 /// it held.
 void main() {
-  test('a stored class the app does not offer is kept and rejected loudly',
-      () async {
-    const seed = '{"targetClass":"Vocabulary","onboarded":true}';
-    SharedPreferences.setMockInitialValues({'progress_v1': seed});
-    final prefs = await SharedPreferences.getInstance();
-    final container = ProviderContainer(
-      overrides: [prefsProvider.overrideWithValue(prefs)],
-    );
-    addTearDown(container.dispose);
+  test(
+    'a stored class the app does not offer is kept and rejected loudly',
+    () async {
+      const seed = '{"targetClass":"Vocabulary","onboarded":true}';
+      SharedPreferences.setMockInitialValues({'progress_v1': seed});
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [prefsProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
 
-    // Riverpod wraps a throwing build in a ProviderException; what matters is
-    // that the load fails and the message names the value it refused.
-    expect(
-      () => container.read(progressProvider),
-      throwsA(predicate((e) => e
-          .toString()
-          .contains('stored targetClass "Vocabulary" is not one of [A, B, C]'))),
-      reason: 'an unrecognised class code must not load quietly',
-    );
-    // Not repaired and not rewritten: the value is still there to be found,
-    // which is what lets a store-equals-seed check see it at all.
-    expect(prefs.getString('progress_v1'), seed);
-  });
+      // Riverpod wraps a throwing build in a ProviderException; what matters is
+      // that the load fails and the message names the value it refused.
+      expect(
+        () => container.read(progressProvider),
+        throwsA(
+          predicate(
+            (e) => e.toString().contains(
+              'stored targetClass "Vocabulary" is not one of [A, B, C]',
+            ),
+          ),
+        ),
+        reason: 'an unrecognised class code must not load quietly',
+      );
+      // Not repaired and not rewritten: the value is still there to be found,
+      // which is what lets a store-equals-seed check see it at all.
+      expect(prefs.getString('progress_v1'), seed);
+    },
+  );
 }

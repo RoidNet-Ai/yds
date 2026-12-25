@@ -354,11 +354,17 @@ void main() {
         final before = seededAttempts[id] as int? ?? 0;
         final after = afterAttempts[id] ?? 0;
         if (walkAnswers[id] == null) {
-          expect(after, before,
-              reason: 'question $id moved without the walk touching it');
+          expect(
+            after,
+            before,
+            reason: 'question $id moved without the walk touching it',
+          );
         } else {
-          expect(after, greaterThanOrEqualTo(before),
-              reason: 'question $id went backwards');
+          expect(
+            after,
+            greaterThanOrEqualTo(before),
+            reason: 'question $id went backwards',
+          );
         }
       }
     }
