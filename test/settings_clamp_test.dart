@@ -19,8 +19,7 @@ void main() {
     },
   );
 
-  test('a stored class the app does not offer is kept, and shown as the first',
-      () {
+  test('a stored class the app does not offer is kept, and shown as the first', () {
     final bad = const ProgressData().copyWith(targetClass: 'English');
     final clean = bad.sanitized();
     // The store is the record of what the person chose. A build that no longer
