@@ -13,6 +13,7 @@ import '../../core/plan/readiness.dart';
 import '../../core/plan/reminder_service.dart';
 import '../../core/state/app_state.dart';
 import '../quiz/session.dart';
+import '../../core/format.dart';
 
 /// Computes readiness from the loaded bank and the progress record.
 final readinessProvider = FutureProvider<Readiness>((ref) async {
@@ -191,11 +192,13 @@ class PlanPage extends ConsumerWidget {
                     leading: const Icon(Icons.schedule),
                     title: Text(
                       latinDigits(
-                        MaterialLocalizations.of(context).formatTimeOfDay(
-                          TimeOfDay(
+                        formatTime(
+                            context,
+                            TimeOfDay(
                             hour: plan.reminderHour,
                             minute: plan.reminderMinute,
-                          ),
+                            ),
+                            Localizations.localeOf(context).languageCode,
                         ),
                       ),
                     ),
