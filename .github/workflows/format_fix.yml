@@ -1,0 +1,26 @@
+name: Format fix (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      - run: dart format lib test integration_test
+      - name: Commit formatting back to the branch
+        run: |
+          git config user.name "Muse"
+          git config user.email "info@roidnet.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "dart format"
+          git push
