@@ -430,7 +430,17 @@ void main() {
     // already holds an earlier pass is how a manifest ends up naming every screen
     // twice while only half of them exist as files.
     final manifestLines = <String>[];
-    File('$dirPath/manifest.txt').writeAsStringSync('');
+    // Which device kind this set was drawn on. The verifier matches a set to a
+    // table row by this line, and without it the whole set is unmeasurable: a
+    // complete capture that nothing can compare, which is what happened on the
+    // first dispatch. The workflow declares the kind because it booted the
+    // simulator and cannot be wrong about it, and there is deliberately no
+    // default here - a run that forgot to say which device writes no line at
+    // all, and the verifier keeps refusing that set rather than filing it under
+    // a guess.
+    const shotKind = String.fromEnvironment('SHOT_KIND');
+    File('$dirPath/manifest.txt')
+        .writeAsStringSync(shotKind.isEmpty ? '' : '# kind: $shotKind\n');
     var n = 0;
     // Frames already captured in this pass, by their bytes. Two shots that
     // produce the same image are the same screen however the widget tree got

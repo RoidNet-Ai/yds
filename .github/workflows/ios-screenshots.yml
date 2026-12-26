@@ -61,6 +61,13 @@ jobs:
           echo "phone=$PHONE pad=$PAD lang=$LANG_CODE"
           for entry in "phone:$PHONE" "pad:$PAD"; do
             kind=${entry%%:*}; UDID=${entry#*:}
+            # Fail closed before the walker runs: a capture that was never told
+            # which device it is on produces a set the verifier cannot match, and
+            # the run would then read as "the capture failed" rather than "you
+            # forgot to say which device".
+            if [ -z "$kind" ]; then
+              echo "::error title=SHOT_KIND missing::this workflow booted a simulator but did not say whether it is a phone or a pad, so the capture would produce a set the verifier cannot match to a table row"; exit 1
+            fi
             if [ "${{ github.event.inputs.device || 'both' }}" != "both" ] && [ "${{ github.event.inputs.device }}" != "$kind" ]; then continue; fi
             xcrun simctl boot "$UDID" || true
             sleep 25
@@ -90,7 +97,7 @@ jobs:
             attempt=0
             while [ "$attempt" -lt 2 ]; do
               attempt=$((attempt + 1))
-              if perl -e "alarm $CAPTURE_ALARM_SECONDS; exec @ARGV" flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR="$SHOTS" --dart-define=SHOT_LANG=${LANG_CODE}; then
+              if perl -e "alarm $CAPTURE_ALARM_SECONDS; exec @ARGV" flutter test integration_test/shots_test.dart -d "$UDID" --dart-define=SHOT_DIR="$SHOTS" --dart-define=SHOT_LANG=${LANG_CODE} --dart-define=SHOT_KIND=$kind; then
                 break
               fi
               if capture_done "$SHOTS"; then
