@@ -71,6 +71,17 @@ jobs:
               sleep 5
               xcrun simctl boot "$UDID" || true
               sleep 40
+              # The frames below are named after $LANG_CODE, so the device has to
+              # be in that language. The two writes above are deliberately soft (a
+              # second write of the same value can fail harmlessly); this read-back
+              # is the hard half: if the language did not take, every frame would be
+              # captured in the device's default language under a directory named
+              # for the one that was asked for.
+              got=$(perl -e 'alarm 90; exec @ARGV' xcrun simctl spawn "$UDID" defaults read -g AppleLanguages 2>/dev/null | tr -d ' \n"()' || true)
+              case "$got" in
+                *"$LANG_CODE"*) echo "device language after restart: $got" ;;
+                *) echo "::error::device language is '$got', not '$LANG_CODE': the write did not take, so the frames would not be in the language they are named for"; exit 1 ;;
+              esac
             fi
             SHOTS=/tmp/shots/${kind}_${LANG_CODE}
             # The capture rule is one script, shared by every repo and pinned by
