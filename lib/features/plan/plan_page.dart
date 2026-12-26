@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/billing/billing.dart';
 import '../../core/config/free_tier.dart';
 import '../../core/data/question_repository.dart';
-import '../../core/l10n/num_format.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/question.dart';
 import '../../core/plan/plan_state.dart';
