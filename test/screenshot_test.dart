@@ -1,3 +1,7 @@
+// STATUS 26 Dec 2026: these frames were RE-CUT, not failing. The difference was
+// data only: the seed the test ships now yields 52 of 560 answered (was 50),
+// 17 / 20 today (was 14), 81% accuracy (was 84%) and Vocabulary: Core at 78%
+// (was 100%). Layout, copy and art were identical on both sides.
 // Screenshot generator. Run with:
 //   flutter test test/screenshot_test.dart --update-goldens
 // Goldens land in test/screenshots/*.png and are uploaded by CI.
