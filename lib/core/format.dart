@@ -83,6 +83,71 @@ String formatMaterialDate(BuildContext context, DateTime date,
       : localizations.formatMediumDate(date));
 }
 
+/// A date in one of intl's skeletons - the named constructors, which build a
+/// formatter and format exactly as a literal pattern does, and which the gate
+/// could not see until 26 December. The skeleton is named here rather than
+/// constructed at the call site, and an unknown one throws instead of falling
+/// back, so a new shape has to be added in one place.
+String formatSkeleton(DateTime date, String locale, String skeleton) {
+  final DateFormat formatter = switch (skeleton) {
+    'yMMMd' => DateFormat.yMMMd(locale),
+    'yMMMMd' => DateFormat.yMMMMd(locale),
+    'MMMd' => DateFormat.MMMd(locale),
+    'MMM' => DateFormat.MMM(locale),
+    'E' => DateFormat.E(locale),
+    'jm' => DateFormat.jm(locale),
+    'yMd' => DateFormat.yMd(locale),
+    _ => throw ArgumentError('skeleton not in the format module: $skeleton'),
+  };
+  return latinDigits(formatter.format(date));
+}
+
+/// A date and a time as one string, the way intl composes them: a skeleton with
+/// another appended. The pairs are named here rather than composed at the call
+/// site, for the same reason formatSkeleton names its skeletons - a new pair has
+/// to be added in one place, and an unknown one throws instead of falling back.
+String formatSkeletonWithTime(DateTime date, String locale, String skeleton,
+    String timeSkeleton) {
+  final DateFormat formatter = switch ('$skeleton+$timeSkeleton') {
+    'yMMMd+Hm' => DateFormat.yMMMd(locale).add_Hm(),
+    'yMMMd+jm' => DateFormat.yMMMd(locale).add_jm(),
+    _ => throw ArgumentError(
+        'skeleton pair not in the format module: $skeleton+$timeSkeleton'),
+  };
+  return latinDigits(formatter.format(date));
+}
+
+/// The locale's own decimal pattern, to a fixed number of places.
+String formatDecimalDigits(num value, String locale, {int decimals = 2}) =>
+    latinDigits(NumberFormat.decimalPatternDigits(locale: locale, decimalDigits: decimals)
+        .format(value));
+
+/// The locale's own decimal pattern, as many places as the value needs.
+String formatDecimalPattern(num value, String locale) =>
+    latinDigits(NumberFormat.decimalPattern(locale).format(value));
+
+/// Money where the currency is named by its code and intl supplies the symbol
+/// and the placement - simpleCurrency, which is what a paywall usually wants.
+String formatSimpleCurrency(num value, String locale, String name,
+        {int? decimals}) =>
+    latinDigits(NumberFormat.simpleCurrency(
+            locale: locale, name: name, decimalDigits: decimals)
+        .format(value));
+
+/// Money with a currency name and a symbol, formatted the way intl formats it.
+String formatCurrency(num value, String locale, {String? symbol, int? decimals}) =>
+    latinDigits(NumberFormat.currency(
+            locale: locale, symbol: symbol, decimalDigits: decimals)
+        .format(value));
+
+/// A number in a locale the caller chooses, for an app whose own policy is
+/// narrower than this module's. savingscircle.organizer and invoice format money
+/// as 'en' for Turkish and German as well as Arabic - an amount reads 1,234.50
+/// everywhere - and that decision belongs to them; what does not is building the
+/// formatter. The pattern and the locale come in, the Latin digits come out.
+String formatNumberIn(num value, String locale, {String pattern = '#,##0.##'}) =>
+    latinDigits(NumberFormat(pattern, locale).format(value));
+
 /// Material asks the delegate for a NumberFormat, not for a string:
 /// twoDigitZeroPaddedFormat is part of the contract, so an app that builds the
 /// delegate has to hand one back. This is the formatter the module would use.
