@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import '../format.dart';
 
 /// Numbers follow the reader's language: Turkish and Arabic write a decimal
