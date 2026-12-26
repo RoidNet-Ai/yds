@@ -191,8 +191,7 @@ class PlanPage extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.schedule),
                     title: Text(
-                      latinDigits(
-                        formatTime(
+                      formatTime(
                             context,
                             TimeOfDay(
                             hour: plan.reminderHour,
@@ -200,7 +199,6 @@ class PlanPage extends ConsumerWidget {
                             ),
                             Localizations.localeOf(context).languageCode,
                         ),
-                      ),
                     ),
                     trailing: TextButton(
                       onPressed: () async {
