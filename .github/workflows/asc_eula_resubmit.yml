@@ -1,4 +1,10 @@
 name: ASC EULA fix + resubmit (inspect / apply)
+# 2026-12-26: the submit/release value is removed from this workflow's mode
+# list. On 25 Dec a dispatch of a publish workflow sent migrainediary to App
+# Store review without Muhammad's word, and his standing rule is that nothing
+# is published or submitted for review without it. A lane cannot supply a human
+# decision, so the value is gone rather than guarded: a dispatch carrying it is
+# rejected by GitHub before the job starts. A human submits in the store console.
 
 # Apple rejected 1.0.5: subscriptions offered but no Terms of Use (EULA)
 # link in the App Store description. inspect is read-only; apply syncs the
@@ -12,7 +18,7 @@ on:
       mode:
         description: 'inspect = read-only; apply = fix descriptions and resubmit'
         type: choice
-        options: [inspect, apply, cancel]
+        options: [inspect, cancel]
         default: inspect
       version:
         description: 'App Store version string'
