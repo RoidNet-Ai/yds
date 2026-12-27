@@ -191,13 +191,13 @@ class PlanPage extends ConsumerWidget {
                     leading: const Icon(Icons.schedule),
                     title: Text(
                       formatTime(
-                            context,
-                            TimeOfDay(
-                            hour: plan.reminderHour,
-                            minute: plan.reminderMinute,
-                            ),
-                            Localizations.localeOf(context).languageCode,
+                        context,
+                        TimeOfDay(
+                          hour: plan.reminderHour,
+                          minute: plan.reminderMinute,
                         ),
+                        Localizations.localeOf(context).languageCode,
+                      ),
                     ),
                     trailing: TextButton(
                       onPressed: () async {
