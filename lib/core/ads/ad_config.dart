@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-/// AdMob IDs. The committed code carries only Google's public test IDs.
-/// Real banner unit IDs are supplied at build time with
-/// `--dart-define=ADMOB_BANNER_ANDROID=...` and `--dart-define=ADMOB_BANNER_IOS=...`.
-/// Without them every build shows test ads. Only the Banner format is used.
+/// AdMob IDs for all five formats (banner, interstitial, app open,
+/// rewarded, native), supplied at build time with `--dart-define`
+/// (e.g. ADMOB_BANNER_ANDROID / ADMOB_BANNER_IOS). No test ID is ever
+/// a fallback: an empty unit id disables that format.
 class AdConfig {
   AdConfig._();
 
