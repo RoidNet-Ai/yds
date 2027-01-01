@@ -34,6 +34,9 @@ try:
         names.append(b.name)
         print("bucket:", b.name, "| location:", b.location)
     print("bucket count:", len(names))
+    if not names:
+        print("note: an empty list here means the account holds no project-level Storage permission")
+        print("      (a refused call would raise 403 instead of returning nothing)")
 except Exception as e:
     print("ERROR listing buckets:", type(e).__name__, str(e))
 
@@ -85,7 +88,72 @@ else:
         except Exception as e:
             print("   ERROR reading bucket", bucket_name + ":", type(e).__name__, str(e))
 
-print("\n=== 3. BigQuery ===")
+print("\n=== 2b. Direct try on the Play report bucket name ===")
+for bucket_name in [
+    os.environ.get("CANDIDATE_BUCKET", ""),
+    "pubsite_prod_rev_4902784816999063741",
+]:
+    if not bucket_name or client is None:
+        continue
+    print("\n-- trying bucket:", bucket_name)
+    try:
+        b = client.bucket(bucket_name)
+        root = list(client.list_blobs(b, max_results=20))
+        print("   root objects:", len(root))
+        for bl in root:
+            print("   object:", bl.name, bl.size, "bytes")
+        inst = list(client.list_blobs(b, prefix="stats/installs/", max_results=400))
+        print("   stats/installs/ objects:", len(inst))
+        for bl in inst[:40]:
+            print("   file:", bl.name, bl.size, "bytes", bl.updated)
+        mine = [bl for bl in inst if PKG in bl.name]
+        print("   objects for", PKG, ":", len(mine))
+        country = sorted([bl for bl in mine if bl.name.endswith("_country.csv")], key=lambda x: x.name)
+        for bl in country[-2:]:
+            print("\n   --- downloading", bl.name, "---")
+            text = bl.download_as_bytes().decode("utf-8", "replace").splitlines()
+            for line in text[:12]:
+                print("   |", line)
+            print("   | total lines:", len(text))
+    except Exception as e:
+        print("   ERROR:", type(e).__name__, str(e))
+
+print("\n=== 3. Play Developer API (does this account know the app at all?) ===")
+try:
+    import urllib.error
+    import urllib.request
+
+    from google.auth.transport.requests import Request as GRequest
+
+    for label, scope, url in [
+        (
+            "androidpublisher reviews.list",
+            "https://www.googleapis.com/auth/androidpublisher",
+            "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"
+            + PKG
+            + "/reviews?maxResults=1",
+        ),
+        (
+            "playdeveloperreporting apps.search",
+            "https://www.googleapis.com/auth/playdeveloperreporting",
+            "https://playdeveloperreporting.googleapis.com/v1beta1/apps:search?pageSize=10",
+        ),
+    ]:
+        try:
+            c2 = service_account.Credentials.from_service_account_file(path, scopes=[scope])
+            c2.refresh(GRequest())
+            r = urllib.request.Request(url, headers={"Authorization": "Bearer " + c2.token})
+            try:
+                with urllib.request.urlopen(r, timeout=30) as resp:
+                    print(label, ":", resp.status, resp.read().decode("utf-8", "replace")[:300])
+            except urllib.error.HTTPError as he:
+                print(label, ": HTTP", he.code, he.read().decode("utf-8", "replace")[:400].replace("\n", " "))
+        except Exception as e:
+            print(label, ": ERROR", type(e).__name__, str(e))
+except Exception as e:
+    print("ERROR calling the Play APIs:", type(e).__name__, str(e))
+
+print("\n=== 4. BigQuery ===")
 for project in [info.get("project_id"), "playconsole"]:
     try:
         bq = bigquery.Client(project=project, credentials=creds)
