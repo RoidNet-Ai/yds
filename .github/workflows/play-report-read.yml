@@ -1,0 +1,137 @@
+name: play-report-read
+# Read-only probe of the Play Console report exports for com.roidnet.nusuk.hajj.omra.
+# It authenticates with the repo's service-account secret, never prints it, and only
+# performs list/get calls: Cloud Storage buckets and objects, and BigQuery datasets.
+# No writes, no uploads, no changes to any Google resource.
+
+on:
+  push:
+    branches: ["read/play-country-split"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install Google client libraries
+        run: python3 -m pip install --quiet --disable-pip-version-check google-auth google-cloud-storage google-cloud-bigquery
+
+      - name: Write the credential to a private file (value never printed)
+        env:
+          SA_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SA_JSON:-}" ]; then
+            echo "NO SECRET: GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is empty or unset in this repo"
+            exit 1
+          fi
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          chmod 600 "$RUNNER_TEMP/sa.json"
+          echo "credential file written: $(wc -c < "$RUNNER_TEMP/sa.json") bytes"
+
+      - name: Probe buckets, report files and BigQuery
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+import json, os
+from google.oauth2 import service_account
+from google.cloud import storage, bigquery
+
+PKG = "com.roidnet.nusuk.hajj.omra"
+path = os.path.join(os.environ["RUNNER_TEMP"], "sa.json")
+info = json.load(open(path))
+print("service account :", info.get("client_email"))
+print("key project     :", info.get("project_id"))
+print("package         :", PKG)
+
+creds = service_account.Credentials.from_service_account_file(
+    path,
+    scopes=[
+        "https://www.googleapis.com/auth/devstorage.read_only",
+        "https://www.googleapis.com/auth/bigquery.readonly",
+        "https://www.googleapis.com/auth/cloud-platform.read-only",
+    ],
+)
+
+print("\n=== 1. Cloud Storage buckets visible to this account ===")
+names = []
+try:
+    client = storage.Client(project=info.get("project_id"), credentials=creds)
+    for b in client.list_buckets():
+        names.append(b.name)
+        print("bucket:", b.name, "| location:", b.location)
+    print("bucket count:", len(names))
+except Exception as e:
+    print("ERROR listing buckets:", type(e).__name__, str(e))
+
+play = [n for n in names if n.startswith("pubsite_prod_rev_")]
+print("pubsite_prod_rev_* buckets:", play if play else "NONE")
+
+print("\n=== 2. Play Console report exports ===")
+if not play:
+    print("skipped: no pubsite_prod_rev_* bucket is visible, so there is no report export to read")
+else:
+    for bucket_name in play:
+        print("\n-- bucket:", bucket_name)
+        try:
+            bucket = client.bucket(bucket_name)
+            for prefix in ("stats/installs/", "stats/store_performance/"):
+                blobs = list(client.list_blobs(bucket, prefix=prefix, max_results=2000))
+                print("   prefix", prefix, "objects:", len(blobs))
+                for bl in blobs:
+                    print("   file:", bl.name, bl.size, "bytes", bl.updated)
+            all_blobs = list(client.list_blobs(bucket, prefix="stats/installs/"))
+            mine = [b for b in all_blobs if PKG in b.name]
+            print("   installs objects for", PKG, ":", len(mine))
+            wanted = [b for b in mine if b.name.endswith("_country.csv")]
+            wanted.sort(key=lambda b: b.name)
+            for bl in wanted[-2:]:
+                print("\n   --- downloading", bl.name, "---")
+                try:
+                    text = bl.download_as_bytes().decode("utf-8", "replace").splitlines()
+                    for line in text[:15]:
+                        print("   |", line)
+                    print("   | total lines:", len(text))
+                except Exception as e:
+                    print("   ERROR downloading:", type(e).__name__, str(e))
+            perf = [b for b in client.list_blobs(bucket, prefix="stats/store_performance/") if PKG in b.name]
+            print("\n   store_performance objects for", PKG, ":", len(perf))
+            perf.sort(key=lambda b: b.name)
+            for bl in perf[-1:]:
+                print("\n   --- downloading", bl.name, "---")
+                try:
+                    text = bl.download_as_bytes().decode("utf-8", "replace").splitlines()
+                    for line in text[:15]:
+                        print("   |", line)
+                    print("   | total lines:", len(text))
+                except Exception as e:
+                    print("   ERROR downloading:", type(e).__name__, str(e))
+        except Exception as e:
+            print("   ERROR reading bucket", bucket_name + ":", type(e).__name__, str(e))
+
+print("\n=== 3. BigQuery ===")
+for project in [info.get("project_id"), "playconsole"]:
+    try:
+        bq = bigquery.Client(project=project, credentials=creds)
+        ds = list(bq.list_datasets())
+        print("project", project, "datasets:", [d.dataset_id for d in ds])
+        for d in ds:
+            try:
+                tables = list(bq.list_tables(d))
+                print("   dataset", d.dataset_id, "tables:", [t.table_id for t in tables][:40])
+            except Exception as e:
+                print("   ERROR listing tables in", d.dataset_id, ":", type(e).__name__, str(e))
+    except Exception as e:
+        print("ERROR listing datasets in project", project + ":", type(e).__name__, str(e))
+
+try:
+    bq = bigquery.Client(project=info.get("project_id"), credentials=creds)
+    rows = list(bq.query("SELECT 1 AS ok").result())
+    print("query test: OK", [dict(r) for r in rows])
+except Exception as e:
+    print("ERROR running a trivial query:", type(e).__name__, str(e))
+PY
