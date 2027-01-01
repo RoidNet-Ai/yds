@@ -36,4 +36,6 @@ jobs:
           echo "credential file written: $(wc -c < "$RUNNER_TEMP/sa.json") bytes"
 
       - name: Probe buckets, report files and BigQuery
+        env:
+          PLAY_BUCKET: ${{ vars.PLAY_BUCKET }}
         run: python3 .github/scripts/play_probe.py

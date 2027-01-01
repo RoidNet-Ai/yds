@@ -90,6 +90,7 @@ else:
 
 print("\n=== 2b. Direct try on the Play report bucket name ===")
 for bucket_name in [
+    os.environ.get("PLAY_BUCKET", ""),
     os.environ.get("CANDIDATE_BUCKET", ""),
     "pubsite_prod_rev_4902784816999063741",
 ]:
